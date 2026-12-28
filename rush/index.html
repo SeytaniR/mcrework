@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#090d18">
+  <title>Etheria Rush — Auto-Battler Vertical</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Persistent Top Resource Bar (Lobby) -->
+    <header id="top-bar">
+      <div class="tb-power" id="tb-power-pill" title="Poder do Esquadrão">
+        <span class="tb-icon">⚔️</span>
+        <span id="res-power">0</span>
+      </div>
+      <div class="tb-resources">
+        <div class="res-pill" title="Ouro">
+          <span class="res-emoji">🪙</span>
+          <span id="res-gold">0</span>
+        </div>
+        <div class="res-pill res-crystal" title="Cristais">
+          <span class="res-emoji">💎</span>
+          <span id="res-crystals">0</span>
+        </div>
+        <div class="res-pill res-xp" title="Essência XP">
+          <span class="res-emoji">🧪</span>
+          <span id="res-xp">0</span>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <button id="btn-mute" class="icon-btn" aria-label="Som" title="Som">🔊</button>
+        <button id="btn-settings" class="icon-btn" aria-label="Configurações" title="Configurações">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Lobby Views -->
+    <main id="lobby-views">
+      <!-- CAMPAIGN TAB -->
+      <section id="view-campaign" class="tab-view active">
+        <div class="campaign-hero-card">
+          <div class="brand-row">
+            <div>
+              <div class="brand-kicker">AUTO-BATTLER VERTICAL</div>
+              <h1 class="brand-title">Etheria Rush</h1>
+            </div>
+            <button id="btn-afk-chest" class="afk-chest-btn" title="Baú de Patrulha AFK">
+              <span class="chest-icon">🧰</span>
+              <span class="chest-label">AFK</span>
+              <span id="afk-badge" class="chest-badge hidden">!</span>
+            </button>
+          </div>
+
+          <div class="squad-strip-wrap">
+            <div class="squad-strip-header">
+              <span>Seu Esquadrão (<span id="squad-count">4</span>/5)</span>
+              <button id="btn-quick-squad" class="link-btn">Editar</button>
+            </div>
+            <div id="lobby-squad-strip" class="squad-strip"></div>
+          </div>
+        </div>
+
+        <div id="chapter-list" class="chapter-list"></div>
+      </section>
+
+      <!-- HEROES TAB -->
+      <section id="view-heroes" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>Heróis & Esquadrão</h2>
+            <p class="section-sub">Toque para evoluir, subir estrelas ou escalar (máx. 5).</p>
+          </div>
+          <div class="owned-pill"><span id="heroes-owned-count">4</span>/10</div>
+        </div>
+        <div class="filter-row" id="hero-filter-row">
+          <button class="filter-chip active" data-filter="all">Todos</button>
+          <button class="filter-chip" data-filter="front">Frente</button>
+          <button class="filter-chip" data-filter="back">Fundo</button>
+          <button class="filter-chip" data-filter="squad">No Time</button>
+        </div>
+        <div id="hero-grid" class="hero-grid"></div>
+      </section>
+
+      <!-- SUMMON TAB -->
+      <section id="view-summon" class="tab-view">
+        <div class="summon-banner">
+          <div class="summon-glow"></div>
+          <div class="summon-badge">TAVERNA DE INVOCAÇÃO</div>
+          <h2>Convoque Lendas</h2>
+          <p>Duplicatas viram <strong>+20 Fragmentos</strong> para despertar até 5★!</p>
+          <div class="summon-rates">
+            <span class="rate-chip rate-r">R 48%</span>
+            <span class="rate-chip rate-sr">SR 38%</span>
+            <span class="rate-chip rate-ssr">SSR 14%</span>
+          </div>
+          <div class="summon-featured" id="summon-featured-row"></div>
+        </div>
+
+        <div class="summon-buttons">
+          <button id="btn-summon-1" class="btn-summon primary">
+            <span class="s-title">Invocar 1×</span>
+            <span class="s-cost" id="summon-1-cost">🎁 GRÁTIS</span>
+          </button>
+          <button id="btn-summon-5" class="btn-summon gold">
+            <span class="s-title">Invocar 5×</span>
+            <span class="s-cost">💎 650 · Garante SR+</span>
+          </button>
+        </div>
+
+        <div class="summon-tip-card">
+          <h3>Dica Rápida</h3>
+          <p>Comece com a invocação grátis para fechar seu 5º herói no esquadrão! Fases da Campanha e andares da Torre rendem Cristais 💎 o tempo todo.</p>
+        </div>
+      </section>
+
+      <!-- TOWER TAB -->
+      <section id="view-tower" class="tab-view">
+        <div class="tower-hero">
+          <div class="tower-spire-icon">🗼</div>
+          <div class="tower-kicker">DESAFIO INFINITO</div>
+          <h2 id="tower-floor-title">Andar 1</h2>
+          <p class="tower-sub">Chefes a cada 3 andares · Recompensa crescente em Cristais e Ouro.</p>
+          <div class="tower-best-pill">Recorde: Andar <strong id="tower-best-num">0</strong></div>
+          <div class="tower-rewards-preview" id="tower-rewards-preview"></div>
+          <button id="btn-tower-fight" class="btn-primary btn-lg">
+            ⚔️ Desafiar Andar <span id="tower-btn-floor">1</span>
+          </button>
+        </div>
+        <div id="tower-preview-waves" class="tower-preview-card"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav">
+      <button class="nav-tab active" data-tab="campaign">
+        <span class="nt-icon">🗺️</span>
+        <span class="nt-label">Campanha</span>
+      </button>
+      <button class="nav-tab" data-tab="heroes">
+        <span class="nt-icon">🛡️</span>
+        <span class="nt-label">Heróis</span>
+        <span id="nav-heroes-dot" class="nav-dot hidden"></span>
+      </button>
+      <button class="nav-tab" data-tab="summon">
+        <span class="nt-icon">✨</span>
+        <span class="nt-label">Invocar</span>
+        <span id="nav-summon-dot" class="nav-dot hidden"></span>
+      </button>
+      <button class="nav-tab" data-tab="tower">
+        <span class="nt-icon">🗼</span>
+        <span class="nt-label">Torre</span>
+      </button>
+    </nav>
+
+    <!-- Full-Screen Battle View -->
+    <section id="battle-screen" class="hidden">
+      <div id="battle-hud-top">
+        <div class="bh-left">
+          <div class="bh-stage" id="bh-stage-name">1-1 · Clareira Inicial</div>
+          <div class="bh-meta">
+            <span class="bh-wave" id="bh-wave-text">Onda 1/3</span>
+            <span class="bh-timer" id="bh-timer-text">01:30</span>
+          </div>
+        </div>
+        <div class="bh-controls">
+          <button id="btn-battle-speed" class="bh-btn">1×</button>
+          <button id="btn-battle-auto" class="bh-btn">AUTO</button>
+          <button id="btn-battle-pause" class="bh-btn bh-icon">⏸</button>
+        </div>
+      </div>
+
+      <!-- Boss HP Overlay -->
+      <div id="boss-bar-wrap" class="hidden">
+        <div class="boss-label-row">
+          <span class="boss-crown">👑</span>
+          <span id="boss-name-text">Chefe</span>
+          <span id="boss-hp-pct">100%</span>
+        </div>
+        <div class="boss-hp-track">
+          <div id="boss-hp-fill" class="boss-hp-fill"></div>
+        </div>
+        <div class="boss-energy-track">
+          <div id="boss-energy-fill" class="boss-energy-fill"></div>
+        </div>
+      </div>
+
+      <!-- Wave Banner -->
+      <div id="wave-banner" class="hidden">ONDA 1/3</div>
+
+      <!-- Ultimate Flash Banner -->
+      <div id="ult-banner" class="hidden">
+        <img id="ult-banner-portrait" src="" alt="">
+        <div class="ult-banner-text">
+          <div id="ult-banner-hero">Herói</div>
+          <div id="ult-banner-skill">SUPREMA</div>
+        </div>
+      </div>
+
+      <!-- PixiJS Vertical Arena Container -->
+      <div id="battle-canvas-wrap">
+        <div id="battle-loader" class="hidden">
+          <div class="loader-spinner"></div>
+          <div id="battle-loader-text">Carregando arena...</div>
+        </div>
+      </div>
+
+      <!-- 5-Hero Bottom Ultimate Dock -->
+      <div id="ult-dock-wrap">
+        <div id="ult-dock"></div>
+        <div class="ult-hint" id="ult-hint-text">Toque no retrato dourado para soltar a Suprema!</div>
+      </div>
+    </section>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- Modal Backdrop & Dialogs -->
+    <div id="modal-overlay" class="hidden">
+      <!-- Pre-Battle Squad Launch Modal -->
+      <div id="modal-prebattle" class="modal-card hidden">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker" id="pb-kicker">FASE</div>
+            <h3 id="pb-title">1-1 · Clareira</h3>
+          </div>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="pb-power-row">
+            <span>Seu Poder: <strong id="pb-your-power">0</strong></span>
+            <span>Recomendado: <strong id="pb-rec-power">0</strong></span>
+          </div>
+          <div class="pb-section-label">Inimigos da Fase</div>
+          <div id="pb-enemies" class="pb-enemies-row"></div>
+          <div class="pb-section-label">Seu Esquadrão (toque para alternar · máx. 5)</div>
+          <div id="pb-squad-picker" class="pb-squad-picker"></div>
+          <div class="pb-section-label">Recompensas</div>
+          <div id="pb-rewards" class="pb-rewards-row"></div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-launch-battle" class="btn-primary btn-lg btn-block">⚔️ INICIAR BATALHA</button>
+        </div>
+      </div>
+
+      <!-- Hero Detail Modal -->
+      <div id="modal-hero" class="modal-card hidden">
+        <div class="modal-head">
+          <div class="hd-title-wrap">
+            <img id="hd-portrait" class="hd-portrait" src="" alt="">
+            <div>
+              <div class="hd-badges">
+                <span id="hd-rarity" class="rarity-tag">SR</span>
+                <span id="hd-line" class="line-tag">Frente</span>
+                <span id="hd-role" class="role-tag">Tanque</span>
+              </div>
+              <h3 id="hd-name">Aldric</h3>
+              <div id="hd-stars" class="stars-row">⭐</div>
+            </div>
+          </div>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="hd-stats-grid">
+            <div class="hd-stat"><span>Nível</span><strong id="hd-lvl">1</strong></div>
+            <div class="hd-stat"><span>Poder</span><strong id="hd-pwr">0</strong></div>
+            <div class="hd-stat"><span>Vida (HP)</span><strong id="hd-hp">0</strong></div>
+            <div class="hd-stat"><span>Ataque</span><strong id="hd-atk">0</strong></div>
+            <div class="hd-stat"><span>Defesa</span><strong id="hd-def">0</strong></div>
+            <div class="hd-stat"><span>Fragmentos</span><strong id="hd-shards">0/20</strong></div>
+          </div>
+          <div class="hd-ult-box">
+            <img id="hd-ult-icon" src="" alt="">
+            <div>
+              <div class="hd-ult-name">Suprema: <strong id="hd-ult-title">-</strong></div>
+              <p id="hd-ult-desc">-</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot hd-foot-actions">
+          <button id="btn-hd-squad" class="btn-secondary">No Esquadrão</button>
+          <button id="btn-hd-level" class="btn-primary">Subir Nível</button>
+          <button id="btn-hd-star" class="btn-gold">Despertar ★</button>
+        </div>
+      </div>
+
+      <!-- AFK Patrol Loot Modal -->
+      <div id="modal-afk" class="modal-card hidden">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker">PATRULHA AUTOMÁTICA</div>
+            <h3>Recompensas AFK</h3>
+          </div>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body center-col">
+          <div class="afk-big-icon">🧰</div>
+          <p class="muted-txt">Tempo acumulado: <strong id="afk-elapsed">0m</strong> (máx. 12h)</p>
+          <div class="afk-loot-grid">
+            <div class="afk-loot-item"><span>🪙</span><strong id="afk-gold">0</strong><small>Ouro</small></div>
+            <div class="afk-loot-item"><span>🧪</span><strong id="afk-xp">0</strong><small>XP</small></div>
+            <div class="afk-loot-item"><span>💎</span><strong id="afk-crystals">0</strong><small>Cristais</small></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-claim-afk" class="btn-gold btn-lg btn-block">Coletar Tudo</button>
+        </div>
+      </div>
+
+      <!-- Summon Result Modal -->
+      <div id="modal-summon" class="modal-card hidden">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker">INVOCAÇÃO CONCLUÍDA</div>
+            <h3>Heróis Convocados!</h3>
+          </div>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="summon-results-grid" class="summon-results-grid"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-primary btn-block" data-close-modal>Continuar</button>
+        </div>
+      </div>
+
+      <!-- Battle Result Modal -->
+      <div id="modal-result" class="modal-card hidden">
+        <div class="modal-head center-head">
+          <div>
+            <div id="res-kicker" class="modal-kicker">RESULTADO</div>
+            <h3 id="res-title">VITÓRIA!</h3>
+            <div id="res-stars" class="res-stars"></div>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div id="res-rewards" class="pb-rewards-row center"></div>
+          <div class="pb-section-label">Desempenho da Equipe (Dano / Cura)</div>
+          <div id="res-meter" class="res-meter"></div>
+        </div>
+        <div class="modal-foot result-foot">
+          <button id="btn-res-lobby" class="btn-secondary">Voltar</button>
+          <button id="btn-res-retry" class="btn-secondary">Repetir</button>
+          <button id="btn-res-next" class="btn-gold">Próxima ➔</button>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="modal-pause" class="modal-card hidden">
+        <div class="modal-head">
+          <h3>Batalha Pausada</h3>
+        </div>
+        <div class="modal-body center-col">
+          <p class="muted-txt">Deseja retomar o combate ou voltar ao mapa?</p>
+        </div>
+        <div class="modal-foot result-foot">
+          <button id="btn-pause-quit" class="btn-danger">Sair</button>
+          <button id="btn-pause-restart" class="btn-secondary">Reiniciar</button>
+          <button id="btn-pause-resume" class="btn-primary">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" class="modal-card hidden">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker">ETHERIA RUSH MVP</div>
+            <h3>Configurações</h3>
+          </div>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <span>Efeitos Sonoros (Web Audio)</span>
+            <button id="btn-settings-mute" class="btn-secondary">Ligado</button>
+          </div>
+          <div class="setting-row">
+            <span>Progresso salvo localmente</span>
+            <small class="muted-txt">localStorage</small>
+          </div>
+          <div class="setting-row danger-row">
+            <div>
+              <strong>Resetar Save</strong>
+              <div class="muted-txt">Reinicia heróis, moedas e fases.</div>
+            </div>
+            <button id="btn-reset-save" class="btn-danger">Resetar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js?v=1.0.0"></script>
+</body>
+</html>
