@@ -9,33 +9,45 @@ export const FRAMES_REL = {
   BACK: "assets/frames/card_back.webp"
 };
 
+export const VFX_REL = {
+  fire_burst: "assets/vfx/vfx_fire_burst.webp",
+  sword_slash: "assets/vfx/vfx_sword_slash.webp",
+  magic_circle: "assets/vfx/vfx_magic_circle.webp",
+  void_vortex: "assets/vfx/vfx_void_vortex.webp",
+  pedestal: "assets/ui/hud_pedestal.webp"
+};
+
 export const ICONS_REL = {
-  taunt: "assets/icons/kw_taunt.webp?v=3.3.0",
-  rush: "assets/icons/kw_rush.webp?v=3.3.0",
-  ranged: "assets/icons/kw_ranged.webp?v=3.3.0",
-  divine_shield: "assets/icons/kw_divine_shield.webp?v=3.3.0",
-  lifesteal: "assets/icons/kw_lifesteal.webp?v=3.3.0",
-  venom: "assets/icons/kw_venom.webp?v=3.3.0",
-  double_strike: "assets/icons/kw_double_strike.webp?v=3.3.0",
-  battlecry: "assets/icons/kw_battlecry.webp?v=3.3.0",
-  deathrattle: "assets/icons/kw_deathrattle.webp?v=3.3.0",
-  mana: "assets/icons/ic_mana.webp?v=3.3.0",
-  sound_on: "assets/icons/ic_sound_on.webp?v=3.3.0",
-  sound_off: "assets/icons/ic_sound_off.webp?v=3.3.0",
-  menu: "assets/icons/ic_menu.webp?v=3.3.0",
-  deck: "assets/icons/ic_deck.webp?v=3.3.0",
-  save: "assets/icons/ic_save.webp?v=3.3.0",
-  map: "assets/icons/ic_map.webp?v=3.3.0",
+  taunt: "assets/icons/kw_taunt.webp",
+  rush: "assets/icons/kw_rush.webp",
+  ranged: "assets/icons/kw_ranged.webp",
+  divine_shield: "assets/icons/kw_divine_shield.webp",
+  lifesteal: "assets/icons/kw_lifesteal.webp",
+  venom: "assets/icons/kw_venom.webp",
+  double_strike: "assets/icons/kw_double_strike.webp",
+  battlecry: "assets/icons/kw_battlecry.webp",
+  deathrattle: "assets/icons/kw_deathrattle.webp",
+  mana: "assets/icons/ic_mana.webp",
+  sound_on: "assets/icons/ic_sound_on.webp",
+  sound_off: "assets/icons/ic_sound_off.webp",
+  menu: "assets/icons/ic_menu.webp",
+  deck: "assets/icons/ic_deck.webp",
+  save: "assets/icons/ic_save.webp",
+  map: "assets/icons/ic_map.webp",
   gold: "assets/ui/gold_coin.png",
   crystal: "assets/ui/crystal_gem.png",
   duel: "assets/ui/nav_duel.webp",
   nav_deck: "assets/ui/nav_deck.webp",
   packs: "assets/ui/nav_packs.webp",
+  pack_booster: "assets/ui/pack_booster.webp",
+  hud_turn_plaque: "assets/ui/hud_turn_plaque.webp",
+  hud_hp_shield: "assets/ui/hud_hp_shield.webp",
+  hud_mana_crystal: "assets/ui/hud_mana_crystal.webp",
   gm: "assets/ui/icon_gm.webp",
   settings: "assets/ui/icon_settings.webp",
   medal: "assets/ui/icon_medal.webp",
   brand: "assets/ui/brand_crest.webp",
-  logo: "assets/ui/logo_magic_etheria.webp?v=3.3.0",
+  logo: "assets/ui/logo_magic_etheria.webp",
   constellation: "assets/ui/icon_constellation.webp",
   victory: "assets/ui/crest_victory.webp",
   defeat: "assets/ui/crest_defeat.webp",
@@ -46,7 +58,7 @@ export const ICONS_REL = {
   fac_feral: "assets/factions/fac_feral.webp",
   fac_arcane: "assets/factions/fac_arcane.webp",
   fac_mecha: "assets/factions/fac_mecha.webp",
-  combo: "assets/icons/kw_rush.webp?v=3.3.0",
+  combo: "assets/icons/kw_rush.webp",
   bond: "assets/ui/icon_constellation.webp"
 };
 
@@ -106,6 +118,9 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   for (const fk of FACTION_KEYS) {
     tasks.push({ key: `faction:${fk}`, kind: "tex", path: ICONS_REL[`fac_${fk}`] });
   }
+  for (const [vk, vp] of Object.entries(VFX_REL)) {
+    tasks.push({ key: `vfx:${vk}`, kind: "tex", path: vp });
+  }
 
   const allCardIds = [...new Set([...playerDeckIds, ...enemyDeckIds])];
   const spriteMap = new Map();
@@ -127,7 +142,7 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   for (const [id, p] of spriteMap.entries()) tasks.push({ key: `sprite:${id}`, kind: "sheet", path: p });
   for (const eid of effIds) tasks.push({ key: `eff:${eid}`, kind: "sheet", path: `../assets/effects/${eid}/atlas.json` });
 
-  const bundle = { arena: null, frames: {}, icons: {}, factions: {}, arts: {}, sprites: {}, effects: {} };
+  const bundle = { arena: null, frames: {}, icons: {}, factions: {}, vfx: {}, arts: {}, sprites: {}, effects: {} };
   let done = 0;
   const total = tasks.length;
 
@@ -140,6 +155,7 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
           else if (t.key.startsWith("frame:")) bundle.frames[t.key.slice(6)] = tex;
           else if (t.key.startsWith("icon:")) bundle.icons[t.key.slice(5)] = tex;
           else if (t.key.startsWith("faction:")) bundle.factions[t.key.slice(8)] = tex;
+          else if (t.key.startsWith("vfx:")) bundle.vfx[t.key.slice(4)] = tex;
           else if (t.key.startsWith("art:")) bundle.arts[t.key.slice(4)] = tex;
         } else {
           const sheet = await loadSheet(t.path);

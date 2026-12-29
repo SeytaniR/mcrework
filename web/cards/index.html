@@ -11,13 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.3.0">
+  <link rel="stylesheet" href="styles.css?v=4.0.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
   <script>window.ETHERIA_ROUTE = "player"; window.ETHERIA_BASE = "./";</script>
 </head>
 <body>
   <div id="app-shell">
     <canvas id="ui-vfx-canvas" aria-hidden="true"></canvas>
+    <div id="pack-rip-flash" class="hidden" aria-hidden="true"></div>
     <!-- Hidden in player route -->
     <div id="gm-route-bar" class="hidden">
       <span class="gm-bar-title"><img class="mini-ico" src="assets/ui/icon_gm.webp" alt=""> MODO GM</span>
@@ -153,7 +154,9 @@
             <h2>Abra 3 Cartas</h2>
             <p>Conquiste Heróis, Monstros e Chefes icônicos e eleve o nível das suas cartas duplicadas (<strong>+1/+1</strong>).</p>
             <div class="pack-card-visual" id="pack-visual-btn">
-              <img src="assets/frames/card_back.webp" alt="Pacote Magic Etheria">
+              <img class="pack-ring-bg ring-vortex" src="assets/vfx/vfx_void_vortex.webp?v=4.0.0" alt="" aria-hidden="true">
+              <img class="pack-ring-bg ring-circle" src="assets/vfx/vfx_magic_circle.webp?v=4.0.0" alt="" aria-hidden="true">
+              <img class="pack-booster-img" src="assets/ui/pack_booster.webp?v=4.0.0" alt="Pacote Magic Etheria">
               <div class="pack-ribbon">3 CARTAS</div>
             </div>
             <div class="pack-rates" id="pack-rates-box"></div>
@@ -363,6 +366,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="src/main.js?v=3.3.0"></script>
+  <script type="module" src="src/main.js?v=4.0.0"></script>
 </body>
 </html>
