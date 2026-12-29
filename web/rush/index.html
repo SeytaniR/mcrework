@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#090d18">
   <title>Etheria Rush — Auto-Battler Vertical</title>
-  <link rel="stylesheet" href="styles.css?v=1.0.0">
+  <link rel="stylesheet" href="styles.css?v=1.1.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
 </head>
 <body>
@@ -21,11 +21,11 @@
       </div>
       <div class="tb-resources">
         <div class="res-pill" title="Ouro">
-          <span class="res-emoji">🪙</span>
+          <img class="res-icon-img" src="assets/ui/gold_coin.png" alt="Ouro">
           <span id="res-gold">0</span>
         </div>
         <div class="res-pill res-crystal" title="Cristais">
-          <span class="res-emoji">💎</span>
+          <img class="res-icon-img" src="assets/ui/crystal_gem.png" alt="Cristais">
           <span id="res-crystals">0</span>
         </div>
         <div class="res-pill res-xp" title="Essência XP">
@@ -50,7 +50,7 @@
               <h1 class="brand-title">Etheria Rush</h1>
             </div>
             <button id="btn-afk-chest" class="afk-chest-btn" title="Baú de Patrulha AFK">
-              <span class="chest-icon">🧰</span>
+              <img class="chest-img" src="assets/ui/chest_legendary.png" alt="AFK">
               <span class="chest-label">AFK</span>
               <span id="afk-badge" class="chest-badge hidden">!</span>
             </button>
@@ -75,7 +75,7 @@
             <h2>Heróis & Esquadrão</h2>
             <p class="section-sub">Toque para evoluir, subir estrelas ou escalar (máx. 5).</p>
           </div>
-          <div class="owned-pill"><span id="heroes-owned-count">4</span>/10</div>
+          <div class="owned-pill"><span id="heroes-owned-count">4</span>/12</div>
         </div>
         <div class="filter-row" id="hero-filter-row">
           <button class="filter-chip active" data-filter="all">Todos</button>
@@ -298,7 +298,7 @@
           <button class="modal-close" data-close-modal>✕</button>
         </div>
         <div class="modal-body center-col">
-          <div class="afk-big-icon">🧰</div>
+          <div class="afk-big-icon"><img src="assets/ui/chest_legendary.png" alt="AFK" style="width:78px;height:78px;object-fit:contain;"></div>
           <p class="muted-txt">Tempo acumulado: <strong id="afk-elapsed">0m</strong> (máx. 12h)</p>
           <div class="afk-loot-grid">
             <div class="afk-loot-item"><span>🪙</span><strong id="afk-gold">0</strong><small>Ouro</small></div>
@@ -394,6 +394,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=1.0.0"></script>
+  <script type="module" src="src/main.js?v=1.1.0"></script>
 </body>
 </html>
