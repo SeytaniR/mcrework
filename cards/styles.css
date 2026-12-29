@@ -996,3 +996,150 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* ===== v2.0.0: 343-Card Deck Controls, GM Mode & Routes ===== */
+.deck-tools-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.deck-search-input, .deck-select {
+  background: var(--bg-card);
+  border: 1px solid var(--line-soft);
+  color: var(--txt);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  outline: none;
+  min-width: 0;
+}
+.deck-search-input:focus, .deck-select:focus { border-color: var(--gold); }
+.deck-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 8px 4px;
+}
+.deck-pager span { font-size: 12px; font-weight: 800; color: var(--txt-dim); }
+.rate-sp { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+.kw-chip.bc { border-color: rgba(168, 85, 247, 0.5); color: #d8b4fe; }
+.kw-chip.dr { border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }
+
+/* Route switcher pill bar */
+.route-links {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.route-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-decoration: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(18, 24, 41, 0.9);
+  border: 1px solid var(--line-soft);
+  color: var(--txt-dim);
+}
+.route-pill.gm { border-color: rgba(245, 197, 66, 0.55); color: var(--gold); }
+.route-pill.admin { border-color: rgba(168, 85, 247, 0.55); color: #d8b4fe; }
+
+/* GM Mode Top Bar */
+#gm-route-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 10px;
+  background: linear-gradient(90deg, #3b0764, #713f12);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.55);
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #fde68a;
+  z-index: 12;
+}
+#gm-route-bar .gm-nav-links { display: flex; gap: 6px; }
+#gm-route-bar a {
+  color: #fff;
+  text-decoration: none;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+}
+.gm-presets-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+.gm-preset-btn {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(113, 63, 18, 0.45);
+  color: #fde68a;
+  cursor: pointer;
+}
+.gm-duel-fab {
+  position: absolute;
+  top: calc(54px + var(--safe-top));
+  right: 10px;
+  z-index: 15;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #fbbf24;
+  background: linear-gradient(135deg, #581c87, #b45309);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+}
+.gm-cheats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.gm-spawner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 250px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+.gm-spawn-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #0c1221;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 5px 7px;
+}
+.gm-spawn-row img { width: 32px; height: 32px; border-radius: 7px; object-fit: cover; object-position: top; background: #172038; }
+.gm-sr-info { flex: 1; min-width: 0; }
+.gm-sr-info strong { display: block; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-sr-info small { display: block; font-size: 10px; color: var(--txt-dim); }
+.gm-mini-btn { min-height: 30px !important; padding: 4px 7px !important; font-size: 10.5px !important; border-radius: 8px !important; }
+.gm-lvl-row { display: flex; gap: 5px; align-items: center; margin-top: 6px; }
+.gm-lvl-btn {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(113, 63, 18, 0.35);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}

@@ -1,10 +1,9 @@
-// Etheria Cards — 2.5D Tactical Card Duel Engine (PixiJS)
-// Cards rest flat on rune pedestals; when summoned or fighting, characters
-// LITERALLY RISE OUT OF THEIR CARD into full 2.5D animated combat sprites!
-import { getAnyCard } from "./data.js";
+// Etheria Cards — 2.5D Tactical Card Duel Engine (PixiJS v7)
+// Supports ALL 7 keywords, 8 battlecries, 4 deathrattles, 12 spells, and GM live tools!
+import { getCard, getConfig } from "./db.js";
 import { cardState } from "./state.js";
 import { sound } from "./audio.js";
-import { calculateDirection, getAnimFrames } from "./assets.js";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -13,8 +12,6 @@ const ENEMY_Y = 166;
 const PLAYER_Y = 384;
 const ENEMY_CMD_POS = { x: ARENA_W / 2, y: 40 };
 const PLAYER_CMD_POS = { x: ARENA_W / 2, y: 512 };
-const MAX_HAND = 5;
-const MAX_MANA = 8;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -34,7 +31,7 @@ export class DuelEngine {
 
     this.active = false;
     this.busy = false;
-    this.turn = "player"; // "player" | "enemy"
+    this.turn = "player";
     this.turnNum = 1;
     this.arena = null;
     this.assets = null;
@@ -44,10 +41,12 @@ export class DuelEngine {
     this.playerMaxHp = 24;
     this.enemyHp = 22;
     this.enemyMaxHp = 22;
-    this.playerMana = 1;
-    this.playerMaxMana = 1;
+    this.playerMana = 2;
+    this.playerMaxMana = 2;
     this.enemyMana = 1;
     this.enemyMaxMana = 1;
+    this.maxManaCap = 8;
+    this.maxHand = 5;
 
     this.playerDeck = [];
     this.enemyDeck = [];
@@ -58,10 +57,7 @@ export class DuelEngine {
       player: [null, null, null, null],
       enemy: [null, null, null, null]
     };
-    this.pedestals = {
-      player: [],
-      enemy: []
-    };
+    this.pedestals = { player: [], enemy: [] };
 
     this.selectedHandIdx = null;
     this.selectedAttackerSlot = null;
@@ -75,7 +71,6 @@ export class DuelEngine {
     this.baseRootX = 0;
     this.baseRootY = 0;
     this.pulseTimer = 0;
-
     this.boundResize = () => this.resize();
   }
 
@@ -103,14 +98,9 @@ export class DuelEngine {
     this.textLayer = new PIXI.Container();
 
     this.root.addChild(
-      this.bgLayer,
-      this.ambientLayer,
-      this.pedestalLayer,
-      this.boardLayer,
-      this.unitLayer,
-      this.projLayer,
-      this.vfxLayer,
-      this.textLayer
+      this.bgLayer, this.ambientLayer, this.pedestalLayer,
+      this.boardLayer, this.unitLayer, this.projLayer,
+      this.vfxLayer, this.textLayer
     );
     this.app.stage.addChild(this.root);
 
@@ -164,6 +154,7 @@ export class DuelEngine {
   startDuel(arena, playerDeckIds, assets, callbacks) {
     this.ensureApp();
     this.clearLayers();
+    const cfg = getConfig();
 
     this.arena = arena;
     this.assets = assets;
@@ -173,17 +164,19 @@ export class DuelEngine {
     this.turn = "player";
     this.turnNum = 1;
 
-    this.playerHp = 24;
-    this.playerMaxHp = 24;
-    this.enemyHp = arena.commanderHp;
-    this.enemyMaxHp = arena.commanderHp;
-    this.playerMaxMana = 2; // Start at 2 mana so turn 1 is immediately exciting!
-    this.playerMana = 2;
+    this.playerHp = cfg.playerHp || 24;
+    this.playerMaxHp = this.playerHp;
+    this.enemyHp = arena.commanderHp || 22;
+    this.enemyMaxHp = this.enemyHp;
+    this.maxManaCap = cfg.maxMana || 8;
+    this.maxHand = cfg.maxHand || 5;
+    this.playerMaxMana = Math.min(this.maxManaCap, cfg.startMana || 2);
+    this.playerMana = this.playerMaxMana;
     this.enemyMaxMana = 1;
     this.enemyMana = 1;
 
     this.playerDeck = this.shuffle(playerDeckIds);
-    this.enemyDeck = this.shuffle(arena.deck);
+    this.enemyDeck = this.shuffle(arena.deck || []);
     this.playerHand = [];
     this.enemyHand = [];
     this.selectedHandIdx = null;
@@ -194,7 +187,6 @@ export class DuelEngine {
     this.buildAmbientParticles(arena.ambient);
     this.resize();
 
-    // Draw opening hands
     for (let i = 0; i < 4; i++) this.drawCard("player");
     for (let i = 0; i < 3; i++) this.drawCard("enemy");
 
@@ -220,8 +212,6 @@ export class DuelEngine {
       sp.on("pointertap", () => this.onArenaBgTap());
       this.bgLayer.addChild(sp);
     }
-
-    // Subtle dark edge tint for crisp card readability
     const tint = new PIXI.Graphics();
     tint.beginFill(0x060914, 0.16);
     tint.drawRect(0, 0, ARENA_W, ARENA_H);
@@ -303,10 +293,10 @@ export class DuelEngine {
     const hand = side === "player" ? this.playerHand : this.enemyHand;
     if (deck.length === 0) return false;
     const id = deck.pop();
-    if (hand.length >= MAX_HAND) return false;
-    const def = side === "player" ? cardState.getEffectiveCard(id) : getAnyCard(id);
+    if (hand.length >= this.maxHand) return false;
+    const def = side === "player" ? cardState.getEffectiveCard(id) : getCard(id);
     if (!def) return false;
-    hand.push(def);
+    hand.push({ ...def, keywords: [...(def.keywords || [])] });
     return true;
   }
 
@@ -341,7 +331,6 @@ export class DuelEngine {
   async onSlotTap(side, slotIdx) {
     if (!this.active || this.busy || this.turn !== "player") return;
 
-    // 1. If a card in hand is selected:
     if (this.selectedHandIdx !== null) {
       const card = this.playerHand[this.selectedHandIdx];
       if (!card) return;
@@ -359,7 +348,6 @@ export class DuelEngine {
       return;
     }
 
-    // 2. If an attacker is already selected:
     if (this.selectedAttackerSlot !== null) {
       const att = this.board.player[this.selectedAttackerSlot];
       if (side === "player" && slotIdx === this.selectedAttackerSlot) {
@@ -370,7 +358,7 @@ export class DuelEngine {
       }
       if (side === "enemy" && this.board.enemy[slotIdx] && att) {
         const hasTaunt = this.enemyHasTaunt();
-        if (hasTaunt && !this.board.enemy[slotIdx].card.keywords.includes("taunt")) {
+        if (hasTaunt && !this.board.enemy[slotIdx].keywords.includes("taunt")) {
           if (this.callbacks.onHint) this.callbacks.onHint("Ataque a unidade com 🛡️ Provocar primeiro!");
           return;
         }
@@ -380,7 +368,7 @@ export class DuelEngine {
         await this.runAttackSequence("player", attIdx, "enemy", slotIdx);
         return;
       }
-      if (side === "player" && this.board.player[slotIdx]?.canAttack && !this.board.player[slotIdx].frozen) {
+      if (side === "player" && this.board.player[slotIdx]?.attacksLeft > 0 && !this.board.player[slotIdx].frozen) {
         this.selectedAttackerSlot = slotIdx;
         sound.playClick();
         this.updateHighlights();
@@ -389,18 +377,17 @@ export class DuelEngine {
       }
     }
 
-    // 3. Otherwise select ready player unit to attack
     if (side === "player") {
       const u = this.board.player[slotIdx];
-      if (u && u.canAttack && !u.frozen) {
+      if (u && u.attacksLeft > 0 && !u.frozen) {
         this.selectedAttackerSlot = slotIdx;
         sound.playClick();
         this.updateHighlights();
         this.emitState();
       } else if (u && u.frozen) {
         if (this.callbacks.onHint) this.callbacks.onHint("Congelado neste turno!");
-      } else if (u && !u.canAttack) {
-        if (this.callbacks.onHint) this.callbacks.onHint("Esta unidade já agiu ou aguarda o próximo turno.");
+      } else if (u && u.attacksLeft <= 0) {
+        if (this.callbacks.onHint) this.callbacks.onHint("Aguarda o próximo turno para atacar.");
       }
     }
   }
@@ -424,11 +411,7 @@ export class DuelEngine {
   }
 
   enemyHasTaunt() {
-    return this.board.enemy.some(u => u && !u.dead && u.card.keywords?.includes("taunt"));
-  }
-
-  playerHasTaunt() {
-    return this.board.player.some(u => u && !u.dead && u.card.keywords?.includes("taunt"));
+    return this.board.enemy.some(u => u && !u.dead && u.keywords.includes("taunt"));
   }
 
   updateHighlights() {
@@ -440,30 +423,27 @@ export class DuelEngine {
       const pPed = this.pedestals.player[i];
       const ePed = this.pedestals.enemy[i];
       pPed.highlight.visible = !!(selHand && selHand.kind === "unit" && !this.board.player[i]);
-
       const eUnit = this.board.enemy[i];
-      const validEnemyTarget = !!(selAtt && eUnit && (!enemyTaunt || eUnit.card.keywords?.includes("taunt")));
-      ePed.highlight.visible = validEnemyTarget;
+      ePed.highlight.visible = !!(selAtt && eUnit && (!enemyTaunt || eUnit.keywords.includes("taunt")));
     }
 
-    const canHitCmd = !!(selAtt && !enemyTaunt);
-    if (this.callbacks.onEnemyCmdTargetable) this.callbacks.onEnemyCmdTargetable(canHitCmd);
-
+    if (this.callbacks.onEnemyCmdTargetable) {
+      this.callbacks.onEnemyCmdTargetable(!!(selAtt && !enemyTaunt));
+    }
     if (this.callbacks.onHint) {
-      if (selHand && selHand.kind === "unit") {
-        this.callbacks.onHint("Toque em um espaço verde para invocar!");
-      } else if (selHand && selHand.kind === "spell") {
-        this.callbacks.onHint("Toque na arena para conjurar a magia!");
-      } else if (selAtt) {
-        this.callbacks.onHint(enemyTaunt ? "Ataque o inimigo com 🛡️ Provocar!" : "Toque em um inimigo ou no Comandante!");
-      } else {
-        this.callbacks.onHint("");
-      }
+      if (selHand && selHand.kind === "unit") this.callbacks.onHint("Toque em um espaço verde para invocar!");
+      else if (selHand && selHand.kind === "spell") this.callbacks.onHint("Toque na arena para conjurar a magia!");
+      else if (selAtt) this.callbacks.onHint(enemyTaunt ? "Ataque o inimigo com 🛡️ Provocar!" : "Toque em um inimigo ou no Comandante!");
+      else this.callbacks.onHint("");
     }
   }
 
+  kwIconStr(keywords) {
+    const map = { taunt: "🛡️", rush: "⚡", ranged: "🏹", divine_shield: "💠", lifesteal: "🩸", venom: "☠️", double_strike: "⚔️" };
+    return (keywords || []).map(k => map[k] || "").join("");
+  }
+
   createBoardVisual(cardDef, side, x, y) {
-    // 1. Lying Ornate Card Container (resting state on pedestal)
     const cardWrap = new PIXI.Container();
     cardWrap.x = x;
     cardWrap.y = y;
@@ -474,7 +454,6 @@ export class DuelEngine {
     glow.visible = false;
     cardWrap.addChild(glow);
 
-    // Art clipped behind frame window
     const artTex = this.assets.arts[cardDef.art];
     if (artTex) {
       const art = new PIXI.Sprite(artTex);
@@ -489,13 +468,11 @@ export class DuelEngine {
         : Math.max(68 / artTex.width, 62 / artTex.height);
       art.scale.set(scaleCover);
       art.anchor.set(0.5);
-      art.x = 0;
       art.y = -16;
       art.mask = mask;
       cardWrap.addChild(art);
     }
 
-    // Ornate painted frame overlay (transparent center window!)
     const fTex = this.assets.frames[cardDef.rarity] || this.assets.frames.R;
     if (fTex) {
       const fSp = new PIXI.Sprite(fTex);
@@ -505,63 +482,47 @@ export class DuelEngine {
       cardWrap.addChild(fSp);
     }
 
-    // Card Name on nameplate
     const nameTxt = new PIXI.Text(cardDef.name, {
-      fontFamily: "system-ui, sans-serif",
-      fontSize: 8.5,
-      fontWeight: "900",
-      fill: 0xffffff,
-      stroke: 0x000000,
-      strokeThickness: 2.5
+      fontFamily: "system-ui, sans-serif", fontSize: 8.5, fontWeight: "900",
+      fill: 0xffffff, stroke: 0x000000, strokeThickness: 2.5
     });
     nameTxt.anchor.set(0.5);
     nameTxt.y = 30;
     cardWrap.addChild(nameTxt);
 
-    // Keywords indicator strip
-    const kwIcons = (cardDef.keywords || []).map(k => k === "taunt" ? "🛡️" : (k === "rush" ? "⚡" : (k === "ranged" ? "🏹" : ""))).join("");
-    const kwTxt = new PIXI.Text(kwIcons, { fontSize: 11 });
+    const kwTxt = new PIXI.Text("", { fontSize: 11 });
     kwTxt.anchor.set(0.5);
     kwTxt.y = -46;
     cardWrap.addChild(kwTxt);
 
-    // ATK Badge (bottom-left)
     const atkBg = new PIXI.Graphics();
     atkBg.beginFill(0xd97706);
     atkBg.lineStyle(1.5, 0xffffff);
     atkBg.drawCircle(-31, 44, 11);
     atkBg.endFill();
     cardWrap.addChild(atkBg);
-    const atkTxt = new PIXI.Text(String(cardDef.atk), {
-      fontSize: 11.5, fontWeight: "900", fill: 0xffffff
-    });
+    const atkTxt = new PIXI.Text(String(cardDef.atk), { fontSize: 11.5, fontWeight: "900", fill: 0xffffff });
     atkTxt.anchor.set(0.5);
     atkTxt.x = -31; atkTxt.y = 44;
     cardWrap.addChild(atkTxt);
 
-    // HP Badge (bottom-right)
     const hpBg = new PIXI.Graphics();
     hpBg.beginFill(0xb91c1c);
     hpBg.lineStyle(1.5, 0xffffff);
     hpBg.drawCircle(31, 44, 11);
     hpBg.endFill();
     cardWrap.addChild(hpBg);
-    const hpTxt = new PIXI.Text(String(cardDef.hp), {
-      fontSize: 11.5, fontWeight: "900", fill: 0xffffff
-    });
+    const hpTxt = new PIXI.Text(String(cardDef.hp), { fontSize: 11.5, fontWeight: "900", fill: 0xffffff });
     hpTxt.anchor.set(0.5);
     hpTxt.x = 31; hpTxt.y = 44;
     cardWrap.addChild(hpTxt);
 
-    // Shield & Freeze visual overlays
     const statusOverlay = new PIXI.Graphics();
     cardWrap.addChild(statusOverlay);
-
-    // Gentle 2.5D card perspective tilt while resting on board
     cardWrap.scale.set(1, 0.96);
     this.boardLayer.addChild(cardWrap);
 
-    // 2. 2.5D STAND-UP ANIMATED CHARACTER SPRITE (hidden inside card until rising!)
+    // 2.5D Stand-Up animated sprite
     const standWrap = new PIXI.Container();
     standWrap.x = x;
     standWrap.y = y + 10;
@@ -579,7 +540,7 @@ export class DuelEngine {
     let sprite;
     if (frames && frames.length > 0) {
       sprite = new PIXI.AnimatedSprite(frames);
-      sprite.anchor.set(cardDef.anchor[0], cardDef.anchor[1]);
+      sprite.anchor.set(cardDef.anchor?.[0] ?? 0.5, cardDef.anchor?.[1] ?? 0.85);
       const fh = sprite.texture?.height || 100;
       const sc = Math.max(0.5, Math.min(1.6, (cardDef.targetH || 84) / fh));
       sprite.scale.set(sc);
@@ -594,24 +555,25 @@ export class DuelEngine {
     standWrap.addChild(sprite);
     this.unitLayer.addChild(standWrap);
 
-    return { cardWrap, glow, atkTxt, hpTxt, statusOverlay, standWrap, sprite, sheet, dir: initDir, action: 0 };
+    return { cardWrap, glow, atkTxt, hpTxt, kwTxt, statusOverlay, standWrap, sprite, sheet, dir: initDir, action: 0 };
   }
 
   refreshUnitCard(u) {
     if (!u || u.dead) return;
     u.atkTxt.text = String(u.atk);
     u.hpTxt.text = String(u.hp);
+    u.kwTxt.text = this.kwIconStr(u.keywords);
     u.statusOverlay.clear();
     if (u.shield) {
-      u.statusOverlay.lineStyle(2.5, 0x38bdf8, 0.9);
+      u.statusOverlay.lineStyle(2.8, 0x38bdf8, 0.95);
       u.statusOverlay.drawRoundedRect(-38, -50, 76, 100, 9);
     }
     if (u.frozen) {
-      u.statusOverlay.beginFill(0x7dd3fc, 0.28);
+      u.statusOverlay.beginFill(0x7dd3fc, 0.30);
       u.statusOverlay.drawRoundedRect(-38, -50, 76, 100, 9);
       u.statusOverlay.endFill();
     }
-    u.glow.visible = u.side === "player" && this.turn === "player" && u.canAttack && !u.frozen;
+    u.glow.visible = u.side === "player" && this.turn === "player" && u.attacksLeft > 0 && !u.frozen;
   }
 
   setSpriteAnim(u, dir, action, loop = true, speed = 0.18) {
@@ -670,7 +632,6 @@ export class DuelEngine {
     const dist = Math.hypot(tx - sx, ty - sy);
     if (dist < 4) return;
     const dir = calculateDirection(tx - sx, ty - sy);
-    // Uses REAL 4-frame run/walk spritesheet (action 2)
     this.setSpriteAnim(u, dir, 2, true, 0.24);
     const dur = Math.max(160, Math.min(540, (dist / speedPx) * 1000));
     await this.tween(dur, (t) => {
@@ -703,12 +664,8 @@ export class DuelEngine {
 
   spawnFloater(x, y, text, color = 0xffffff, big = false) {
     const t = new PIXI.Text(text, {
-      fontFamily: "system-ui, sans-serif",
-      fontSize: big ? 24 : 16,
-      fontWeight: "900",
-      fill: color,
-      stroke: 0x050914,
-      strokeThickness: 4.5
+      fontFamily: "system-ui, sans-serif", fontSize: big ? 23 : 15, fontWeight: "900",
+      fill: color, stroke: 0x050914, strokeThickness: 4.5
     });
     t.anchor.set(0.5);
     t.x = x + (Math.random() - 0.5) * 14;
@@ -724,18 +681,13 @@ export class DuelEngine {
       g.beginFill(i % 2 === 0 ? color : 0xf8fafc, 0.95);
       g.drawPolygon([0, -6, 5, 2, -4, 5]);
       g.endFill();
-      g.x = x;
-      g.y = y;
+      g.x = x; g.y = y;
       this.vfxLayer.addChild(g);
       const ang = Math.random() * Math.PI * 2;
       const spd = 70 + Math.random() * 140;
       this.shardParticles.push({
-        g,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 45,
-        rot: (Math.random() - 0.5) * 10,
-        life: 0.72,
-        maxLife: 0.72
+        g, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45,
+        rot: (Math.random() - 0.5) * 10, life: 0.72, maxLife: 0.72
       });
     }
   }
@@ -747,18 +699,13 @@ export class DuelEngine {
     if (!frames || frames.length === 0) return;
     const sp = new PIXI.AnimatedSprite(frames);
     sp.anchor.set(0.5);
-    sp.x = x;
-    sp.y = y;
+    sp.x = x; sp.y = y;
     const maxDim = Math.max(sp.texture?.width || 120, sp.texture?.height || 120);
-    const sc = (opts.targetSize || 150) / maxDim;
-    sp.scale.set(Math.min(1.25, Math.max(0.45, sc)));
+    sp.scale.set(Math.min(1.25, Math.max(0.45, (opts.targetSize || 150) / maxDim)));
     sp.blendMode = PIXI.BLEND_MODES.ADD;
     sp.loop = false;
     sp.animationSpeed = opts.speed || 0.48;
-    sp.onComplete = () => {
-      if (sp.parent) sp.parent.removeChild(sp);
-      sp.destroy();
-    };
+    sp.onComplete = () => { if (sp.parent) sp.parent.removeChild(sp); sp.destroy(); };
     this.vfxLayer.addChild(sp);
     sp.play();
   }
@@ -769,43 +716,36 @@ export class DuelEngine {
   }
 
   async summonUnit(side, slotIdx, cardDef) {
+    await loadSingleCardAssets(cardDef, this.assets);
     const ped = this.pedestals[side][slotIdx];
     const vis = this.createBoardVisual(cardDef, side, ped.x, ped.y);
+    const kws = [...(cardDef.keywords || [])];
+    const hasRush = kws.includes("rush");
+    const maxAtk = kws.includes("double_strike") ? 2 : 1;
     const u = {
-      side,
-      slotIdx,
-      card: cardDef,
-      atk: cardDef.atk,
-      hp: cardDef.hp,
-      maxHp: cardDef.hp,
-      shield: false,
+      side, slotIdx, card: cardDef, keywords: kws,
+      atk: cardDef.atk, hp: cardDef.hp, maxHp: cardDef.hp,
+      shield: kws.includes("divine_shield"),
       frozen: false,
-      canAttack: cardDef.keywords?.includes("rush") || false,
+      attacksLeft: hasRush ? maxAtk : 0,
       dead: false,
-      homeX: ped.x,
-      homeY: ped.y,
+      homeX: ped.x, homeY: ped.y,
       ...vis
     };
     this.board[side][slotIdx] = u;
     this.refreshUnitCard(u);
 
     sound.playCardSlam();
-    // Card slam pop
     await this.tween(160, (t) => {
       const s = 1.45 - 0.45 * (1 - Math.pow(1 - t, 3));
       u.cardWrap.scale.set(s, s * 0.96);
     });
 
-    // Character RISES out of the card in 2.5D on entry!
     await this.riseFromCard(u);
     this.setSpriteAnim(u, side === "player" ? 4 : 0, cardDef.battlecry ? 7 : 0, false, 0.2);
 
-    // Battlecry effects
-    if (cardDef.battlecry) {
-      await this.triggerBattlecry(u);
-    } else {
-      await sleep(180);
-    }
+    if (cardDef.battlecry) await this.triggerBattlecry(u);
+    else await sleep(160);
 
     await this.foldIntoCard(u);
     this.emitState();
@@ -817,71 +757,134 @@ export class DuelEngine {
     const foes = this.board[foesSide].filter(x => x && !x.dead);
     const allies = this.board[u.side].filter(x => x && !x.dead);
     const bc = u.card.battlecry;
+    const p = Math.max(1, Number(u.card.bcPower) || 1);
 
-    if (bc === "aoe_1" || bc === "aoe_2") {
-      const dmg = bc === "aoe_2" ? 2 : 1;
-      sound.playSpell();
-      this.shake(6, 0.2);
+    if (bc === "aoe_dmg") {
+      sound.playSpell(); this.shake(6, 0.2);
       for (const f of foes) {
         this.playVfx(u.card.effectId || 410, f.homeX, f.homeY - 12, { targetSize: 130 });
-        await this.applyUnitDamage(f, dmg);
+        await this.applyUnitDamage(f, p);
       }
-    } else if (bc === "heal_cmd_3") {
-      sound.playHeal();
-      if (u.side === "player") this.playerHp = Math.min(this.playerMaxHp, this.playerHp + 3);
-      else this.enemyHp = Math.min(this.enemyMaxHp, this.enemyHp + 3);
-      this.spawnFloater(u.homeX, u.homeY - 22, "+3 HP!", 0x34d399, true);
-      for (const a of allies) {
-        if (a.hp < a.maxHp) {
-          a.hp = Math.min(a.maxHp, a.hp + 2);
-          this.refreshUnitCard(a);
-          this.spawnFloater(a.homeX, a.homeY, "+2", 0x34d399);
-        }
-      }
-    } else if (bc === "buff_all_1") {
-      sound.playHeal();
-      for (const a of allies) {
-        if (a === u) continue;
-        a.atk += 1;
-        a.hp += 1;
-        a.maxHp += 1;
-        this.refreshUnitCard(a);
-        this.playVfx(303, a.homeX, a.homeY - 10, { targetSize: 100 });
-        this.spawnFloater(a.homeX, a.homeY, "+1/+1", 0xfde047);
-      }
-    } else if (bc === "snipe_3" && foes.length > 0) {
+    } else if (bc === "snipe_dmg" && foes.length > 0) {
       const target = [...foes].sort((a, b) => b.hp - a.hp)[0];
       sound.playSpell();
       this.playVfx(425, target.homeX, target.homeY - 14, { targetSize: 150 });
-      await this.applyUnitDamage(target, 3);
+      await this.applyUnitDamage(target, p);
+    } else if (bc === "heal_all") {
+      sound.playHeal();
+      this.healCommander(u.side, p);
+      for (const a of allies) {
+        if (a.hp < a.maxHp) {
+          a.hp = Math.min(a.maxHp, a.hp + p);
+          this.refreshUnitCard(a);
+          this.spawnFloater(a.homeX, a.homeY, `+${p}`, 0x34d399);
+        }
+      }
+    } else if (bc === "buff_all") {
+      sound.playHeal();
+      for (const a of allies) {
+        if (a === u) continue;
+        a.atk += p; a.hp += p; a.maxHp += p;
+        this.refreshUnitCard(a);
+        this.playVfx(303, a.homeX, a.homeY - 10, { targetSize: 100 });
+        this.spawnFloater(a.homeX, a.homeY, `+${p}/+${p}`, 0xfde047);
+      }
+    } else if (bc === "shield_all") {
+      sound.playHeal();
+      for (const a of allies) {
+        a.shield = true;
+        this.refreshUnitCard(a);
+        this.playVfx(301, a.homeX, a.homeY - 10, { targetSize: 100 });
+        this.spawnFloater(a.homeX, a.homeY, "ESCUDO!", 0x7dd3fc);
+      }
+    } else if (bc === "freeze_all") {
+      sound.playSpell();
+      for (const f of foes) {
+        f.frozen = true;
+        this.refreshUnitCard(f);
+        this.playVfx(14, f.homeX, f.homeY - 10, { targetSize: 110 });
+        this.spawnFloater(f.homeX, f.homeY, "GELO!", 0x7dd3fc);
+      }
+    } else if (bc === "draw_card") {
+      sound.playCardDraw();
+      for (let i = 0; i < p; i++) this.drawCard(u.side);
+      this.spawnFloater(u.homeX, u.homeY - 20, `+${p} CARTA`, 0x7dd3fc);
+    } else if (bc === "dmg_cmd") {
+      sound.playSpell();
+      this.damageCommander(foesSide, p);
     }
     await sleep(220);
   }
 
-  async applyUnitDamage(u, dmg) {
-    if (!u || u.dead) return;
+  async triggerDeathrattle(u) {
+    const dr = u.card.deathrattle;
+    if (!dr) return;
+    const p = Math.max(1, Number(u.card.drPower) || 1);
+    const foesSide = u.side === "player" ? "enemy" : "player";
+    const foes = this.board[foesSide].filter(x => x && !x.dead);
+    const allies = this.board[u.side].filter(x => x && !x.dead);
+
+    if (dr === "death_aoe") {
+      sound.playSpell();
+      this.playVfx(404, u.homeX, u.homeY - 10, { targetSize: 160 });
+      for (const f of foes) await this.applyUnitDamage(f, p);
+    } else if (dr === "death_heal") {
+      sound.playHeal();
+      this.healCommander(u.side, p);
+    } else if (dr === "death_draw") {
+      sound.playCardDraw();
+      this.drawCard(u.side);
+      this.spawnFloater(u.homeX, u.homeY - 16, "+1 CARTA", 0x7dd3fc);
+    } else if (dr === "death_buff") {
+      sound.playHeal();
+      for (const a of allies) {
+        a.atk += p; a.hp += p; a.maxHp += p;
+        this.refreshUnitCard(a);
+        this.spawnFloater(a.homeX, a.homeY, `+${p}/+${p}`, 0xfde047);
+      }
+    }
+  }
+
+  healCommander(side, amt) {
+    if (side === "player") {
+      this.playerHp = Math.min(this.playerMaxHp, this.playerHp + amt);
+      this.spawnFloater(PLAYER_CMD_POS.x, PLAYER_CMD_POS.y - 20, `+${amt} HP`, 0x34d399, true);
+    } else {
+      this.enemyHp = Math.min(this.enemyMaxHp, this.enemyHp + amt);
+      this.spawnFloater(ENEMY_CMD_POS.x, ENEMY_CMD_POS.y + 30, `+${amt} HP`, 0x34d399, true);
+    }
+    this.emitState();
+  }
+
+  async applyUnitDamage(u, dmg, attacker = null) {
+    if (!u || u.dead) return 0;
     if (u.shield) {
       u.shield = false;
       this.spawnFloater(u.homeX, u.homeY - 12, "ESCUDO!", 0x7dd3fc, false);
       this.refreshUnitCard(u);
-      return;
+      return 0;
     }
-    u.hp = Math.max(0, u.hp - dmg);
-    this.spawnFloater(u.homeX, u.homeY - 16, `-${dmg}`, 0xf87171, dmg >= 4);
+    const isVenom = attacker?.keywords?.includes("venom") && dmg > 0;
+    const realDmg = isVenom ? u.hp : dmg;
+    u.hp = Math.max(0, u.hp - realDmg);
+    this.spawnFloater(u.homeX, u.homeY - 16, isVenom ? `☠ -${dmg}` : `-${dmg}`, isVenom ? 0x4ade80 : 0xf87171, dmg >= 4 || isVenom);
     this.refreshUnitCard(u);
+
     if (u.hp <= 0) {
       u.dead = true;
       this.board[u.side][u.slotIdx] = null;
       if (u.standWrap.visible) {
         this.setSpriteAnim(u, u.dir, 4, false, 0.2);
-        await sleep(340);
+        await sleep(320);
       }
       this.spawnShatter(u.homeX, u.homeY, u.card.rarity === "SSR" ? 0xfbbf24 : 0x38bdf8);
       this.boardLayer.removeChild(u.cardWrap);
       this.unitLayer.removeChild(u.standWrap);
       u.cardWrap.destroy({ children: true });
       u.standWrap.destroy({ children: true });
+      await this.triggerDeathrattle(u);
     }
+    return dmg;
   }
 
   async playPlayerUnit(handIdx, slotIdx) {
@@ -893,7 +896,6 @@ export class DuelEngine {
     this.selectedHandIdx = null;
     this.updateHighlights();
     this.emitState();
-
     await this.summonUnit("player", slotIdx, card);
     this.busy = false;
     this.checkEnd();
@@ -909,7 +911,6 @@ export class DuelEngine {
     this.selectedHandIdx = null;
     this.updateHighlights();
     this.emitState();
-
     await this.executeSpell("player", card);
     this.busy = false;
     this.checkEnd();
@@ -917,52 +918,115 @@ export class DuelEngine {
   }
 
   async executeSpell(side, card) {
+    await loadSingleCardAssets(card, this.assets);
     sound.playSpell();
     const foesSide = side === "player" ? "enemy" : "player";
     const foes = this.board[foesSide].filter(x => x && !x.dead);
     const allies = this.board[side].filter(x => x && !x.dead);
+    const midY = foesSide === "enemy" ? 175 : 375;
 
     if (this.callbacks.onBanner) this.callbacks.onBanner(card.name.toUpperCase());
-    this.shake(8, 0.28);
+    this.shake(8, 0.26);
 
-    if (card.spellType === "meteor") {
-      this.playVfx(410, ARENA_W / 2, foesSide === "enemy" ? 175 : 375, { targetSize: 300 });
-      for (const f of foes) await this.applyUnitDamage(f, 3);
-      this.damageCommander(foesSide, 2);
-    } else if (card.spellType === "heal") {
-      sound.playHeal();
-      if (side === "player") {
-        this.playerHp = Math.min(this.playerMaxHp, this.playerHp + 4);
-        this.spawnFloater(PLAYER_CMD_POS.x, PLAYER_CMD_POS.y - 20, "+4 HP", 0x34d399, true);
-      } else {
-        this.enemyHp = Math.min(this.enemyMaxHp, this.enemyHp + 4);
-        this.spawnFloater(ENEMY_CMD_POS.x, ENEMY_CMD_POS.y + 30, "+4 HP", 0x34d399, true);
-      }
-      for (const a of allies) {
-        a.hp = Math.min(a.maxHp, a.hp + 3);
-        this.playVfx(10, a.homeX, a.homeY - 12, { targetSize: 120 });
-        this.spawnFloater(a.homeX, a.homeY, "+3", 0x34d399);
-        this.refreshUnitCard(a);
-      }
-    } else if (card.spellType === "shield") {
-      for (const a of allies) {
-        a.atk += 2;
-        a.hp += 2;
-        a.maxHp += 2;
-        a.shield = true;
-        this.playVfx(301, a.homeX, a.homeY - 12, { targetSize: 120 });
-        this.spawnFloater(a.homeX, a.homeY, "+2/+2 ⛨", 0x7dd3fc);
-        this.refreshUnitCard(a);
-      }
-    } else if (card.spellType === "frost") {
-      this.playVfx(14, ARENA_W / 2, foesSide === "enemy" ? 175 : 375, { targetSize: 280 });
-      for (const f of foes) {
-        f.frozen = true;
-        await this.applyUnitDamage(f, 2);
-        this.refreshUnitCard(f);
-      }
+    switch (card.spellType) {
+      case "meteor":
+        this.playVfx(410, ARENA_W / 2, midY, { targetSize: 300 });
+        for (const f of foes) await this.applyUnitDamage(f, 3);
+        this.damageCommander(foesSide, 2);
+        break;
+      case "dragon_breath":
+        this.playVfx(410, ARENA_W / 2, midY, { targetSize: 320 });
+        for (const f of foes) await this.applyUnitDamage(f, 4);
+        break;
+      case "heal":
+        sound.playHeal();
+        this.healCommander(side, 4);
+        for (const a of allies) {
+          a.hp = Math.min(a.maxHp, a.hp + 3);
+          this.playVfx(10, a.homeX, a.homeY - 12, { targetSize: 120 });
+          this.spawnFloater(a.homeX, a.homeY, "+3", 0x34d399);
+          this.refreshUnitCard(a);
+        }
+        break;
+      case "heal_draw":
+        sound.playHeal();
+        this.healCommander(side, 5);
+        this.drawCard(side);
+        this.playVfx(10, ARENA_W / 2, side === "player" ? 430 : 120, { targetSize: 200 });
+        break;
+      case "shield":
+        for (const a of allies) {
+          a.atk += 2; a.hp += 2; a.maxHp += 2; a.shield = true;
+          this.playVfx(301, a.homeX, a.homeY - 12, { targetSize: 120 });
+          this.spawnFloater(a.homeX, a.homeY, "+2/+2 💠", 0x7dd3fc);
+          this.refreshUnitCard(a);
+        }
+        break;
+      case "frost":
+        this.playVfx(14, ARENA_W / 2, midY, { targetSize: 280 });
+        for (const f of foes) {
+          f.frozen = true;
+          await this.applyUnitDamage(f, 2);
+          this.refreshUnitCard(f);
+        }
+        break;
+      case "snipe":
+        if (foes.length > 0) {
+          const t = [...foes].sort((a, b) => b.hp - a.hp)[0];
+          this.playVfx(425, t.homeX, t.homeY - 14, { targetSize: 170 });
+          await this.applyUnitDamage(t, 4);
+        } else {
+          this.damageCommander(foesSide, 4);
+        }
+        break;
+      case "buff_venom":
+        if (allies.length > 0) {
+          const t = [...allies].sort((a, b) => b.atk - a.atk)[0];
+          t.atk += 2; t.hp += 1; t.maxHp += 1;
+          if (!t.keywords.includes("venom")) t.keywords.push("venom");
+          this.playVfx(10008, t.homeX, t.homeY - 14, { targetSize: 130 });
+          this.spawnFloater(t.homeX, t.homeY, "+2/+1 ☠️", 0x4ade80);
+          this.refreshUnitCard(t);
+        }
+        break;
+      case "draw":
+        sound.playCardDraw();
+        this.drawCard(side); this.drawCard(side);
+        if (side === "player") this.playerMana = Math.min(this.maxManaCap, this.playerMana + 1);
+        else this.enemyMana = Math.min(this.maxManaCap, this.enemyMana + 1);
+        this.playVfx(303, ARENA_W / 2, side === "player" ? 410 : 140, { targetSize: 180 });
+        this.spawnFloater(ARENA_W / 2, side === "player" ? 410 : 140, "+2 CARTAS · +1 MANA", 0xfde047, true);
+        break;
+      case "buff_taunt":
+        for (const a of allies) {
+          a.atk += 1; a.hp += 4; a.maxHp += 4;
+          if (!a.keywords.includes("taunt")) a.keywords.push("taunt");
+          this.playVfx(404, a.homeX, a.homeY - 12, { targetSize: 120 });
+          this.spawnFloater(a.homeX, a.homeY, "+1/+4 🛡️", 0xfde047);
+          this.refreshUnitCard(a);
+        }
+        break;
+      case "buff_fury":
+        for (const a of allies) {
+          a.atk += 3;
+          if (!a.keywords.includes("rush")) a.keywords.push("rush");
+          a.attacksLeft = Math.max(a.attacksLeft, a.keywords.includes("double_strike") ? 2 : 1);
+          this.playVfx(427, a.homeX, a.homeY - 12, { targetSize: 125 });
+          this.spawnFloater(a.homeX, a.homeY, "+3 ATK ⚡", 0xfb923c);
+          this.refreshUnitCard(a);
+        }
+        break;
+      case "execute":
+        if (foes.length > 0) {
+          const t = [...foes].sort((a, b) => a.hp - b.hp)[0];
+          this.playVfx(14, t.homeX, t.homeY - 12, { targetSize: 160 });
+          t.shield = false;
+          await this.applyUnitDamage(t, 999);
+        }
+        this.damageCommander(foesSide, 2);
+        break;
     }
-    await sleep(420);
+    await sleep(400);
   }
 
   damageCommander(side, dmg) {
@@ -977,31 +1041,25 @@ export class DuelEngine {
     this.emitState();
   }
 
-  // CHOREOGRAPHED 2.5D "STAND-UP FROM CARD" DUEL ATTACK
   async runAttackSequence(attSide, attSlot, defSide, defSlot) {
     const att = this.board[attSide][attSlot];
-    if (!att || att.dead || !att.canAttack) return;
+    if (!att || att.dead || att.attacksLeft <= 0) return;
 
     this.busy = true;
-    att.canAttack = false;
+    att.attacksLeft -= 1;
     this.refreshUnitCard(att);
 
     const isCmdTarget = defSide === "enemy_cmd" || defSide === "player_cmd";
     const def = isCmdTarget ? null : this.board[defSide][defSlot];
-    if (!isCmdTarget && (!def || def.dead)) {
-      this.busy = false;
-      return;
-    }
+    if (!isCmdTarget && (!def || def.dead)) { this.busy = false; return; }
 
     const tx = isCmdTarget ? (defSide === "enemy_cmd" ? ENEMY_CMD_POS.x : PLAYER_CMD_POS.x) : def.homeX;
     const ty = isCmdTarget ? (defSide === "enemy_cmd" ? ENEMY_CMD_POS.y + 24 : PLAYER_CMD_POS.y - 24) : def.homeY;
-    const isRanged = !!att.card.keywords?.includes("ranged");
+    const isRanged = att.keywords.includes("ranged");
 
-    // 1. STAND UP! Both attacker (and defender if unit) rise out of their cards in 2.5D
     await this.riseFromCard(att);
     if (def) await this.riseFromCard(def);
 
-    // 2. APPROACH (real 4-frame walk/run!) or CAST
     if (isRanged) {
       const dir = calculateDirection(tx - att.homeX, ty - att.homeY);
       this.setSpriteAnim(att, dir, 7, false, 0.22);
@@ -1015,18 +1073,18 @@ export class DuelEngine {
       await sleep(170);
     }
 
-    // 3. STRIKE + VFX
     sound.playCrit();
     this.shake(7, 0.2);
     this.playVfx(att.card.effectId || 10008, tx, ty - 20, { targetSize: 145 });
 
     if (isCmdTarget) {
       this.damageCommander(defSide === "enemy_cmd" ? "enemy" : "player", att.atk);
+      if (att.keywords.includes("lifesteal") && att.atk > 0) this.healCommander(attSide, att.atk);
     } else {
-      await this.applyUnitDamage(def, att.atk);
+      const dealt = await this.applyUnitDamage(def, att.atk, att);
+      if (att.keywords.includes("lifesteal") && dealt > 0) this.healCommander(attSide, dealt);
 
-      // 4. COUNTER-ATTACK if defender survived AND it's not a ranged hit against melee
-      const defIsRanged = !!def.card.keywords?.includes("ranged");
+      const defIsRanged = def.keywords.includes("ranged");
       if (!def.dead && (!isRanged || defIsRanged)) {
         await sleep(120);
         const cDir = calculateDirection(att.standWrap.x - def.standWrap.x, att.standWrap.y - def.standWrap.y);
@@ -1034,24 +1092,21 @@ export class DuelEngine {
         await sleep(140);
         sound.playHit();
         this.playVfx(10008, att.standWrap.x, att.standWrap.y - 24, { targetSize: 105 });
-        await this.applyUnitDamage(att, def.atk);
+        const cd = await this.applyUnitDamage(att, def.atk, def);
+        if (def.keywords.includes("lifesteal") && cd > 0) this.healCommander(defSide, cd);
       }
     }
 
-    await sleep(160);
-
-    // 5. SURVIVORS RUN BACK (4-frame walk!) AND FOLD BACK INTO THEIR CARDS
-    const returnJobs = [];
+    await sleep(150);
+    const jobs = [];
     if (!att.dead) {
-      returnJobs.push((async () => {
+      jobs.push((async () => {
         if (!isRanged) await this.runUnitTo(att, att.homeX, att.homeY + 12, 480);
         await this.foldIntoCard(att);
       })());
     }
-    if (def && !def.dead) {
-      returnJobs.push(this.foldIntoCard(def));
-    }
-    await Promise.all(returnJobs);
+    if (def && !def.dead) jobs.push(this.foldIntoCard(def));
+    await Promise.all(jobs);
 
     this.busy = false;
     this.checkEnd();
@@ -1059,10 +1114,9 @@ export class DuelEngine {
   }
 
   hasAnyReadyPlayerUnit() {
-    return this.board.player.some(u => u && !u.dead && u.canAttack && !u.frozen);
+    return this.board.player.some(u => u && !u.dead && u.attacksLeft > 0 && !u.frozen);
   }
 
-  // Primary CTA button: Attacks with all ready units sequentially, then passes turn!
   async triggerAttackAllOrEndTurn() {
     if (!this.active || this.busy || this.turn !== "player") return;
     this.selectedHandIdx = null;
@@ -1071,17 +1125,18 @@ export class DuelEngine {
 
     if (this.hasAnyReadyPlayerUnit()) {
       for (let i = 0; i < 4; i++) {
-        if (!this.active) return;
         const u = this.board.player[i];
-        if (!u || u.dead || !u.canAttack || u.frozen) continue;
-        const enemies = this.board.enemy.filter(e => e && !e.dead);
-        if (enemies.length > 0) {
-          const taunts = enemies.filter(e => e.card.keywords?.includes("taunt"));
-          const pool = taunts.length > 0 ? taunts : enemies;
-          const target = pool.sort((a, b) => a.hp - b.hp)[0];
-          await this.runAttackSequence("player", i, "enemy", target.slotIdx);
-        } else {
-          await this.runAttackSequence("player", i, "enemy_cmd", -1);
+        if (!u || u.dead || u.frozen) continue;
+        while (this.active && !u.dead && u.attacksLeft > 0) {
+          const enemies = this.board.enemy.filter(e => e && !e.dead);
+          if (enemies.length > 0) {
+            const taunts = enemies.filter(e => e.keywords.includes("taunt"));
+            const pool = taunts.length > 0 ? taunts : enemies;
+            const target = pool.sort((a, b) => a.hp - b.hp)[0];
+            await this.runAttackSequence("player", i, "enemy", target.slotIdx);
+          } else {
+            await this.runAttackSequence("player", i, "enemy_cmd", -1);
+          }
         }
         if (!this.active) return;
       }
@@ -1100,26 +1155,20 @@ export class DuelEngine {
     this.showBanner("TURNO INIMIGO");
     this.emitState();
 
-    await sleep(650);
+    await sleep(600);
     if (!this.active) return;
 
-    this.enemyMaxMana = Math.min(MAX_MANA, this.enemyMaxMana + 1);
+    this.enemyMaxMana = Math.min(this.maxManaCap, this.enemyMaxMana + 1);
     this.enemyMana = this.enemyMaxMana;
     this.drawCard("enemy");
 
-    // Refresh enemy units (thaw frozen)
     for (const u of this.board.enemy) {
       if (!u) continue;
-      if (u.frozen) {
-        u.frozen = false;
-        u.canAttack = false;
-      } else {
-        u.canAttack = true;
-      }
+      if (u.frozen) { u.frozen = false; u.attacksLeft = 0; }
+      else u.attacksLeft = u.keywords.includes("double_strike") ? 2 : 1;
       this.refreshUnitCard(u);
     }
 
-    // AI plays cards greedily highest-cost first
     let played = true;
     while (played && this.active) {
       played = false;
@@ -1134,57 +1183,123 @@ export class DuelEngine {
         this.enemyMana -= pick.c.cost;
         this.enemyHand.splice(pick.idx, 1);
         this.emitState();
-        if (pick.c.kind === "spell") {
-          await this.executeSpell("enemy", pick.c);
-        } else {
-          await this.summonUnit("enemy", openIdx, pick.c);
-        }
+        if (pick.c.kind === "spell") await this.executeSpell("enemy", pick.c);
+        else await this.summonUnit("enemy", openIdx, pick.c);
         played = true;
         if (this.checkEnd()) return;
-        await sleep(220);
+        await sleep(200);
       }
     }
 
-    // AI attacks with ready units
     for (let i = 0; i < 4; i++) {
-      if (!this.active) return;
       const u = this.board.enemy[i];
-      if (!u || u.dead || !u.canAttack || u.frozen) continue;
-      const foes = this.board.player.filter(p => p && !p.dead);
-      if (foes.length > 0) {
-        const taunts = foes.filter(p => p.card.keywords?.includes("taunt"));
-        const pool = taunts.length > 0 ? taunts : foes;
-        const target = pool.sort((a, b) => a.hp - b.hp)[0];
-        await this.runAttackSequence("enemy", i, "player", target.slotIdx);
-      } else {
-        await this.runAttackSequence("enemy", i, "player_cmd", -1);
+      if (!u || u.dead || u.frozen) continue;
+      while (this.active && !u.dead && u.attacksLeft > 0) {
+        const foes = this.board.player.filter(p => p && !p.dead);
+        if (foes.length > 0) {
+          const taunts = foes.filter(p => p.keywords.includes("taunt"));
+          const pool = taunts.length > 0 ? taunts : foes;
+          const target = pool.sort((a, b) => a.hp - b.hp)[0];
+          await this.runAttackSequence("enemy", i, "player", target.slotIdx);
+        } else {
+          await this.runAttackSequence("enemy", i, "player_cmd", -1);
+        }
       }
       if (!this.active || this.checkEnd()) return;
-      await sleep(160);
+      await sleep(140);
     }
 
-    // Back to Player Turn!
     this.turnNum += 1;
     this.turn = "player";
-    this.playerMaxMana = Math.min(MAX_MANA, this.playerMaxMana + 1);
+    this.playerMaxMana = Math.min(this.maxManaCap, this.playerMaxMana + 1);
     this.playerMana = this.playerMaxMana;
     this.drawCard("player");
     sound.playCardDraw();
 
     for (const u of this.board.player) {
       if (!u) continue;
-      if (u.frozen) {
-        u.frozen = false;
-        u.canAttack = false;
-      } else {
-        u.canAttack = true;
-      }
+      if (u.frozen) { u.frozen = false; u.attacksLeft = 0; }
+      else u.attacksLeft = u.keywords.includes("double_strike") ? 2 : 1;
       this.refreshUnitCard(u);
     }
 
     this.busy = false;
     this.showBanner(`TURNO ${this.turnNum} · SUA VEZ`);
     this.updateHighlights();
+    this.emitState();
+  }
+
+  // ---- GM LIVE DUEL CHEAT METHODS ----
+  async gmAddCardToHand(cardId) {
+    if (!this.active) return false;
+    const def = cardState.getEffectiveCard(cardId);
+    if (!def) return false;
+    await loadSingleCardAssets(def, this.assets);
+    if (this.playerHand.length >= 6) this.playerHand.shift();
+    this.playerHand.push({ ...def, keywords: [...(def.keywords || [])] });
+    sound.playCardDraw();
+    this.emitState();
+    return true;
+  }
+
+  async gmSpawnEnemy(cardId) {
+    if (!this.active) return false;
+    const openIdx = this.board.enemy.findIndex(x => x === null);
+    if (openIdx < 0) return false;
+    const def = getCard(cardId);
+    if (!def || def.kind !== "unit") return false;
+    this.busy = true;
+    await this.summonUnit("enemy", openIdx, { ...def, keywords: [...(def.keywords || [])] });
+    this.busy = false;
+    this.emitState();
+    return true;
+  }
+
+  gmRefillMana() {
+    this.playerMaxMana = this.maxManaCap;
+    this.playerMana = this.maxManaCap;
+    sound.playHeal();
+    this.emitState();
+  }
+
+  gmDrawCard() {
+    this.drawCard("player");
+    sound.playCardDraw();
+    this.emitState();
+  }
+
+  gmHealPlayer(amt = 10) {
+    this.playerHp = Math.min(this.playerMaxHp + 20, this.playerHp + amt);
+    this.spawnFloater(PLAYER_CMD_POS.x, PLAYER_CMD_POS.y - 20, `+${amt} HP`, 0x34d399, true);
+    sound.playHeal();
+    this.emitState();
+  }
+
+  gmDamageEnemyCmd(dmg = 10) {
+    this.damageCommander("enemy", dmg);
+    sound.playCrit();
+    this.checkEnd();
+  }
+
+  gmRefreshAttacks() {
+    for (const u of this.board.player) {
+      if (u && !u.dead) {
+        u.frozen = false;
+        u.attacksLeft = u.keywords.includes("double_strike") ? 2 : 1;
+        this.refreshUnitCard(u);
+      }
+    }
+    sound.playRise25D();
+    this.emitState();
+  }
+
+  async gmClearEnemyBoard() {
+    for (const u of [...this.board.enemy]) {
+      if (u && !u.dead) {
+        u.shield = false;
+        await this.applyUnitDamage(u, 999);
+      }
+    }
     this.emitState();
   }
 
@@ -1212,17 +1327,11 @@ export class DuelEngine {
   emitState() {
     if (!this.callbacks.onState) return;
     this.callbacks.onState({
-      turn: this.turn,
-      turnNum: this.turnNum,
-      busy: this.busy,
-      playerHp: this.playerHp,
-      enemyHp: this.enemyHp,
-      playerMana: this.playerMana,
-      playerMaxMana: this.playerMaxMana,
-      enemyMana: this.enemyMana,
-      enemyMaxMana: this.enemyMaxMana,
-      playerHand: this.playerHand,
-      enemyHandCount: this.enemyHand.length,
+      turn: this.turn, turnNum: this.turnNum, busy: this.busy,
+      playerHp: this.playerHp, enemyHp: this.enemyHp,
+      playerMana: this.playerMana, playerMaxMana: this.playerMaxMana,
+      enemyMana: this.enemyMana, enemyMaxMana: this.enemyMaxMana,
+      playerHand: this.playerHand, enemyHandCount: this.enemyHand.length,
       playerDeckLeft: this.playerDeck.length,
       selectedHandIdx: this.selectedHandIdx,
       hasReadyAttacker: this.hasAnyReadyPlayerUnit()
@@ -1234,7 +1343,6 @@ export class DuelEngine {
     const now = performance.now();
     this.pulseTimer += dt;
 
-    // Camera shake
     if (this.shakeTime > 0) {
       this.shakeTime -= dt;
       const k = Math.max(0, this.shakeTime / 0.25);
@@ -1246,24 +1354,18 @@ export class DuelEngine {
       this.shakeAmp = 0;
     }
 
-    // Active tweens
     for (let i = this.tweens.length - 1; i >= 0; i--) {
       const tw = this.tweens[i];
       const t = Math.min(1, (now - tw.start) / tw.durationMs);
       tw.onUpdate(t);
-      if (t >= 1) {
-        this.tweens.splice(i, 1);
-        tw.resolve();
-      }
+      if (t >= 1) { this.tweens.splice(i, 1); tw.resolve(); }
     }
 
-    // Gentle pulse on ready-to-attack player cards
     const pAlpha = 0.5 + 0.5 * Math.sin(this.pulseTimer * 5.5);
     for (const u of this.board.player) {
       if (u && u.glow.visible) u.glow.alpha = 0.55 + 0.45 * pAlpha;
     }
 
-    // Ambient arena particles
     for (const p of this.ambientParticles) {
       p.g.x += (p.vx + Math.sin(this.pulseTimer * 2 + p.phase) * 10) * dt;
       p.g.y += p.vy * dt;
@@ -1274,34 +1376,20 @@ export class DuelEngine {
       if (p.g.x < -10) p.g.x = ARENA_W + 10;
     }
 
-    // Shatter shards
     for (let i = this.shardParticles.length - 1; i >= 0; i--) {
       const s = this.shardParticles[i];
       s.life -= dt;
-      s.g.x += s.vx * dt;
-      s.g.y += s.vy * dt;
-      s.vy += 260 * dt;
+      s.g.x += s.vx * dt; s.g.y += s.vy * dt; s.vy += 260 * dt;
       s.g.rotation += s.rot * dt;
       s.g.alpha = Math.max(0, s.life / s.maxLife);
-      if (s.life <= 0) {
-        if (s.g.parent) s.g.parent.removeChild(s.g);
-        s.g.destroy();
-        this.shardParticles.splice(i, 1);
-      }
+      if (s.life <= 0) { if (s.g.parent) s.g.parent.removeChild(s.g); s.g.destroy(); this.shardParticles.splice(i, 1); }
     }
 
-    // Floating damage/heal text
     for (let i = this.floaters.length - 1; i >= 0; i--) {
       const f = this.floaters[i];
-      f.life -= dt;
-      f.sp.y += f.vy * dt;
-      f.vy *= 0.94;
+      f.life -= dt; f.sp.y += f.vy * dt; f.vy *= 0.94;
       f.sp.alpha = Math.max(0, f.life / f.maxLife);
-      if (f.life <= 0) {
-        if (f.sp.parent) f.sp.parent.removeChild(f.sp);
-        f.sp.destroy();
-        this.floaters.splice(i, 1);
-      }
+      if (f.life <= 0) { if (f.sp.parent) f.sp.parent.removeChild(f.sp); f.sp.destroy(); this.floaters.splice(i, 1); }
     }
   }
 }

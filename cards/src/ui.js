@@ -1,32 +1,54 @@
-// Etheria Cards — Mobile Vertical TCG UI Controller
-import { ARENAS_DB, CARDS_DB, CARD_MAP, FRAMES, KW_LABELS } from "./data.js";
+// Etheria Cards — Scalable Mobile Portrait UI Controller (343+ Cards · Jogador & GM)
+import {
+  getEnabledCards, getCard, getArenas, getConfig, getSkills, getKeywordMeta,
+  resolveAsset, getRouteMode, ROLE_LABELS
+} from "./db.js";
+import { FRAMES_REL, preloadDuelAssets } from "./assets.js";
 import { cardState } from "./state.js";
 import { sound } from "./audio.js";
-import { preloadDuelAssets } from "./assets.js";
+
+const PAGE_SIZE = 24;
 
 export class CardsUI {
   constructor(engine) {
     this.engine = engine;
+    this.isGm = getRouteMode() === "gm";
     this.currentTab = "duel";
     this.deckFilter = "all";
+    this.deckRarity = "all";
+    this.deckRole = "all";
+    this.deckSearch = "";
+    this.deckPage = 1;
+    this.gmSearch = "";
     this.activeArena = null;
     this.inspectedCardId = null;
     this.bannerTimer = null;
     this.toastTimer = null;
   }
 
-  $(id) {
-    return document.getElementById(id);
-  }
+  $(id) { return document.getElementById(id); }
 
   init() {
     sound.setMuted(cardState.data.muted);
     this.bindEvents();
+    this.setupGmChrome();
     this.renderAll();
+  }
+
+  setupGmChrome() {
+    const gmBadge = this.$("gm-route-bar");
+    if (gmBadge) gmBadge.classList.toggle("hidden", !this.isGm);
+    const gmDuelBtn = this.$("btn-gm-duel-open");
+    if (gmDuelBtn) gmDuelBtn.classList.toggle("hidden", !this.isGm);
+    const gmPresets = this.$("gm-deck-presets");
+    if (gmPresets) gmPresets.classList.toggle("hidden", !this.isGm);
+    const gmLvlBox = this.$("gm-ci-level-box");
+    if (gmLvlBox) gmLvlBox.classList.toggle("hidden", !this.isGm);
   }
 
   toast(msg) {
     const el = this.$("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(this.toastTimer);
@@ -44,11 +66,17 @@ export class CardsUI {
     document.querySelectorAll("#modal-overlay .modal-card").forEach(c => c.classList.add("hidden"));
   }
 
+  kwIconStr(keywords) {
+    const map = { taunt: "🛡️", rush: "⚡", ranged: "🏹", divine_shield: "💠", lifesteal: "🩸", venom: "☠️", double_strike: "⚔️" };
+    return (keywords || []).map(k => map[k] || "").join("");
+  }
+
   buildCardHtml(card, opts = {}) {
-    const frameSrc = FRAMES[card.rarity] || FRAMES.R;
+    const frameSrc = resolveAsset(FRAMES_REL[card.rarity] || FRAMES_REL.R);
+    const artSrc = resolveAsset(card.art);
     const kwIcons = card.kind === "spell"
       ? "MAGIA"
-      : (card.keywords || []).map(k => (k === "taunt" ? "🛡️" : k === "rush" ? "⚡" : k === "ranged" ? "🏹" : "✨")).join(" ");
+      : `${this.kwIconStr(card.keywords)}${card.battlecry ? "✨" : ""}${card.deathrattle ? "💫" : ""}`;
     const statsHtml = card.kind === "unit"
       ? `<div class="tcg-atk">${card.atk}</div><div class="tcg-hp">${card.hp}</div>`
       : "";
@@ -59,14 +87,14 @@ export class CardsUI {
     return `
       <div class="tcg-card${opts.locked ? " locked" : ""}">
         <div class="tcg-art-clip">
-          <img class="${card.isCreatureArt ? "creature-art" : ""}" src="${card.art}" alt="${card.name}">
+          <img loading="lazy" class="${card.isCreatureArt ? "creature-art" : ""}" src="${artSrc}" alt="${card.name}">
         </div>
-        <img class="tcg-frame" src="${frameSrc}" alt="">
+        <img loading="lazy" class="tcg-frame" src="${frameSrc}" alt="">
         <div class="tcg-mana">${card.cost}</div>
         ${topBadge}
         <div class="tcg-nameplate">
           <div class="tcg-name">${card.name}</div>
-          <div class="tcg-kw">${kwIcons}</div>
+          <div class="tcg-kw">${kwIcons || (ROLE_LABELS[card.role] || "")}</div>
         </div>
         ${statsHtml}
       </div>
@@ -106,7 +134,7 @@ export class CardsUI {
       cardState.resetSave();
       this.closeModals();
       this.renderAll();
-      this.toast("Coleção reiniciada!");
+      this.toast("Progresso reiniciado!");
     });
 
     document.querySelectorAll("[data-close-modal]").forEach(b => {
@@ -116,14 +144,27 @@ export class CardsUI {
       });
     });
 
+    // Deck filters & search
     document.querySelectorAll("#deck-filter-row .filter-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         sound.playClick();
         this.deckFilter = chip.dataset.filter;
+        this.deckPage = 1;
         document.querySelectorAll("#deck-filter-row .filter-chip").forEach(c => c.classList.toggle("active", c === chip));
         this.renderDeckTab();
       });
     });
+    const rSel = this.$("deck-rarity-select");
+    if (rSel) rSel.addEventListener("change", () => { this.deckRarity = rSel.value; this.deckPage = 1; this.renderDeckTab(); });
+    const roleSel = this.$("deck-role-select");
+    if (roleSel) roleSel.addEventListener("change", () => { this.deckRole = roleSel.value; this.deckPage = 1; this.renderDeckTab(); });
+    const searchEl = this.$("deck-search");
+    if (searchEl) searchEl.addEventListener("input", () => { this.deckSearch = searchEl.value.trim().toLowerCase(); this.deckPage = 1; this.renderDeckTab(); });
+
+    const prevBtn = this.$("btn-deck-prev");
+    const nextBtn = this.$("btn-deck-next");
+    if (prevBtn) prevBtn.addEventListener("click", () => { if (this.deckPage > 1) { this.deckPage--; this.renderDeckTab(); this.$("view-deck").scrollTop = 0; } });
+    if (nextBtn) nextBtn.addEventListener("click", () => { this.deckPage++; this.renderDeckTab(); this.$("view-deck").scrollTop = 0; });
 
     this.$("btn-ci-toggle").addEventListener("click", () => {
       if (!this.inspectedCardId) return;
@@ -135,6 +176,28 @@ export class CardsUI {
       }
       this.openCardInspector(this.inspectedCardId);
       this.renderAll();
+    });
+
+    // GM deck preset buttons
+    document.querySelectorAll("[data-gm-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sound.playClick();
+        cardState.gmBuildPresetDeck(btn.dataset.gmPreset);
+        this.deckPage = 1;
+        this.renderAll();
+        this.toast(`Baralho GM montado: ${btn.textContent.trim()}`);
+      });
+    });
+
+    // GM card level buttons in inspector
+    document.querySelectorAll("[data-gm-lvl]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!this.inspectedCardId) return;
+        cardState.gmSetCardLevel(this.inspectedCardId, Number(btn.dataset.gmLvl));
+        sound.playPackFlip();
+        this.openCardInspector(this.inspectedCardId);
+        this.renderDeckTab();
+      });
     });
 
     // Booster packs
@@ -152,24 +215,79 @@ export class CardsUI {
       sound.playClick();
       this.openModal("modal-duel-menu");
     });
-    this.$("btn-duel-resume").addEventListener("click", () => {
-      sound.playClick();
-      this.closeModals();
-    });
-    this.$("btn-duel-quit").addEventListener("click", () => {
-      sound.playClick();
-      this.closeModals();
-      this.exitDuel();
-    });
-    this.$("btn-res-lobby").addEventListener("click", () => {
-      sound.playClick();
-      this.closeModals();
-      this.exitDuel();
-    });
+    this.$("btn-duel-resume").addEventListener("click", () => { sound.playClick(); this.closeModals(); });
+    this.$("btn-duel-quit").addEventListener("click", () => { sound.playClick(); this.closeModals(); this.exitDuel(); });
+    this.$("btn-res-lobby").addEventListener("click", () => { sound.playClick(); this.closeModals(); this.exitDuel(); });
     this.$("btn-res-retry").addEventListener("click", () => {
       sound.playClick();
       this.closeModals();
       if (this.activeArena) this.startDuel(this.activeArena);
+    });
+
+    // GM Duel Modal bindings (exist in gm/index.html)
+    const gmOpen = this.$("btn-gm-duel-open");
+    if (gmOpen) {
+      gmOpen.addEventListener("click", () => {
+        sound.playClick();
+        this.renderGmSpawnerList();
+        this.openModal("modal-gm-duel");
+      });
+    }
+    const gmSearchEl = this.$("gm-spawner-search");
+    if (gmSearchEl) {
+      gmSearchEl.addEventListener("input", () => {
+        this.gmSearch = gmSearchEl.value.trim().toLowerCase();
+        this.renderGmSpawnerList();
+      });
+    }
+    const gmCheats = {
+      "btn-gm-mana": () => { this.engine.gmRefillMana(); this.toast("Mana no máximo!"); },
+      "btn-gm-draw": () => { this.engine.gmDrawCard(); this.toast("Carta comprada!"); },
+      "btn-gm-refresh": () => { this.engine.gmRefreshAttacks(); this.toast("Ataques restaurados!"); },
+      "btn-gm-heal": () => { this.engine.gmHealPlayer(10); this.toast("+10 HP!"); },
+      "btn-gm-dmg": () => { this.engine.gmDamageEnemyCmd(10); this.closeModals(); },
+      "btn-gm-clear": async () => { this.closeModals(); await this.engine.gmClearEnemyBoard(); this.toast("Inimigos limpos!"); },
+      "btn-gm-win": () => { this.closeModals(); this.engine.gmDamageEnemyCmd(999); }
+    };
+    for (const [id, fn] of Object.entries(gmCheats)) {
+      const b = this.$(id);
+      if (b) b.addEventListener("click", fn);
+    }
+  }
+
+  renderGmSpawnerList() {
+    const box = this.$("gm-spawner-list");
+    if (!box) return;
+    const q = this.gmSearch;
+    const all = getEnabledCards().filter(c => {
+      if (!q) return true;
+      return c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.rarity.toLowerCase().includes(q) || (c.role || "").includes(q);
+    }).slice(0, 30);
+
+    box.innerHTML = all.map(c => `
+      <div class="gm-spawn-row">
+        <img src="${resolveAsset(c.art)}" alt="">
+        <div class="gm-sr-info">
+          <strong>${c.name}</strong>
+          <small>${c.rarity} · ${c.cost} mana ${c.kind === "unit" ? `· ${c.atk}/${c.hp}` : "· Magia"}</small>
+        </div>
+        <button class="btn-primary gm-mini-btn" data-gm-hand="${c.id}">+Mão</button>
+        ${c.kind === "unit" ? `<button class="btn-danger gm-mini-btn" data-gm-foe="${c.id}">+Inim</button>` : ""}
+      </div>
+    `).join("");
+
+    box.querySelectorAll("[data-gm-hand]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const ok = await this.engine.gmAddCardToHand(btn.dataset.gmHand);
+        this.toast(ok ? "Carta adicionada à sua mão!" : "Erro ao adicionar.");
+      });
+    });
+    box.querySelectorAll("[data-gm-foe]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        this.closeModals();
+        const ok = await this.engine.gmSpawnEnemy(btn.dataset.gmFoe);
+        if (!ok) this.toast("Campo inimigo cheio (4/4)!");
+      });
     });
   }
 
@@ -187,27 +305,32 @@ export class CardsUI {
     this.renderDuelTab();
     this.renderDeckTab();
     this.renderPacksTab();
-    this.$("nav-packs-dot").classList.toggle("hidden", !cardState.data.freePackAvailable);
+    this.$("nav-packs-dot").classList.toggle("hidden", this.isGm || !cardState.data.freePackAvailable);
   }
 
   renderTopBar() {
-    this.$("res-gold").textContent = String(cardState.data.gold);
-    this.$("res-crystals").textContent = String(cardState.data.crystals);
+    this.$("res-gold").textContent = this.isGm ? "∞" : String(cardState.data.gold);
+    this.$("res-crystals").textContent = this.isGm ? "∞" : String(cardState.data.crystals);
     this.$("btn-mute").textContent = cardState.data.muted ? "🔇" : "🔊";
   }
 
   renderDuelTab() {
-    this.$("lobby-deck-count").textContent = String(cardState.data.deck.length);
+    const cfg = getConfig();
+    const totalCards = getEnabledCards().length;
+    this.$("lobby-deck-count").textContent = `${cardState.data.deck.length}/${cfg.maxDeck || 12}`;
+    const totalEl = this.$("lobby-total-cards");
+    if (totalEl) totalEl.textContent = String(totalCards);
+
     const list = this.$("arena-list");
     list.innerHTML = "";
-    ARENAS_DB.forEach(arena => {
+    getArenas().forEach(arena => {
       const wins = cardState.data.wins[arena.id] || 0;
       const card = document.createElement("div");
       card.className = `arena-card${wins > 0 ? " cleared" : ""}`;
       card.innerHTML = `
-        <img class="arena-bg" src="${arena.image}" alt="${arena.name}">
+        <img class="arena-bg" src="${resolveAsset(arena.image)}" alt="${arena.name}">
         <div class="arena-card-content">
-          <img class="arena-boss-thumb" src="${arena.commanderAvatar}" alt="${arena.commanderName}">
+          <img class="arena-boss-thumb" src="${resolveAsset(arena.commanderAvatar)}" alt="${arena.commanderName}">
           <div class="arena-info">
             <span class="arena-tag">${wins > 0 ? `✓ ${wins} VITÓRIA${wins > 1 ? "S" : ""}` : arena.difficulty.toUpperCase()}</span>
             <div class="arena-name">${arena.name}</div>
@@ -228,23 +351,46 @@ export class CardsUI {
   }
 
   renderDeckTab() {
+    const cfg = getConfig();
+    const maxDeck = cfg.maxDeck || 12;
     this.$("deck-count-num").textContent = String(cardState.data.deck.length);
-    const grid = this.$("deck-grid");
-    grid.innerHTML = "";
+    const maxEl = this.$("deck-max-num");
+    if (maxEl) maxEl.textContent = String(maxDeck);
 
-    let list = [...CARDS_DB];
+    let list = [...getEnabledCards()];
     if (this.deckFilter === "deck") list = list.filter(c => cardState.data.deck.includes(c.id));
+    if (this.deckFilter === "owned") list = list.filter(c => cardState.getCardProgress(c.id).owned);
     if (this.deckFilter === "unit") list = list.filter(c => c.kind === "unit");
     if (this.deckFilter === "spell") list = list.filter(c => c.kind === "spell");
+    if (this.deckRarity !== "all") list = list.filter(c => c.rarity === this.deckRarity);
+    if (this.deckRole !== "all") list = list.filter(c => c.role === this.deckRole);
+    if (this.deckSearch) {
+      list = list.filter(c =>
+        c.name.toLowerCase().includes(this.deckSearch) ||
+        (c.desc || "").toLowerCase().includes(this.deckSearch) ||
+        (c.id || "").toLowerCase().includes(this.deckSearch)
+      );
+    }
 
+    const rRank = { SSR: 0, SR: 1, SPELL: 2, R: 3 };
     list.sort((a, b) => {
       const oa = cardState.getCardProgress(a.id).owned ? 0 : 1;
       const ob = cardState.getCardProgress(b.id).owned ? 0 : 1;
       if (oa !== ob) return oa - ob;
+      const da = cardState.data.deck.includes(a.id) ? 0 : 1;
+      const db = cardState.data.deck.includes(b.id) ? 0 : 1;
+      if (da !== db) return da - db;
+      if (rRank[a.rarity] !== rRank[b.rarity]) return rRank[a.rarity] - rRank[b.rarity];
       return a.cost - b.cost;
     });
 
-    list.forEach(def => {
+    const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (this.deckPage > totalPages) this.deckPage = totalPages;
+    const slice = list.slice((this.deckPage - 1) * PAGE_SIZE, this.deckPage * PAGE_SIZE);
+
+    const grid = this.$("deck-grid");
+    grid.innerHTML = "";
+    slice.forEach(def => {
       const prog = cardState.getCardProgress(def.id);
       const eff = cardState.getEffectiveCard(def.id);
       const inDeck = cardState.data.deck.includes(def.id);
@@ -257,20 +403,41 @@ export class CardsUI {
       });
       grid.appendChild(wrap);
     });
+
+    const info = this.$("deck-page-info");
+    if (info) info.textContent = `${this.deckPage}/${totalPages} (${list.length} cartas)`;
+    const prevBtn = this.$("btn-deck-prev");
+    const nextBtn = this.$("btn-deck-next");
+    if (prevBtn) prevBtn.disabled = this.deckPage <= 1;
+    if (nextBtn) nextBtn.disabled = this.deckPage >= totalPages;
   }
 
   openCardInspector(cardId) {
     this.inspectedCardId = cardId;
     const prog = cardState.getCardProgress(cardId);
     const eff = cardState.getEffectiveCard(cardId);
+    if (!eff) return;
     const inDeck = cardState.data.deck.includes(cardId);
+    const skills = getSkills();
 
-    this.$("ci-kicker").textContent = `${eff.rarity === "SPELL" ? "MAGIA" : eff.rarity} · ${eff.kind === "unit" ? "UNIDADE 2.5D" : "FEITIÇO"}`;
+    this.$("ci-kicker").textContent = `${eff.rarity === "SPELL" ? "MAGIA" : eff.rarity} · ${ROLE_LABELS[eff.role] || eff.role}`;
     this.$("ci-title").textContent = eff.name;
     this.$("ci-card-preview").innerHTML = this.buildCardHtml(eff, { locked: !prog.owned });
-    this.$("ci-keywords").innerHTML = (eff.keywords || [])
-      .map(k => `<span class="kw-chip">${KW_LABELS[k] || k}</span>`).join("");
-    this.$("ci-desc").textContent = eff.desc;
+
+    const chips = (eff.keywords || []).map(k => {
+      const km = getKeywordMeta(k);
+      return `<span class="kw-chip">${km.icon} ${km.label}</span>`;
+    });
+    if (eff.battlecry) {
+      const bc = (skills.battlecries || []).find(x => x.id === eff.battlecry);
+      chips.push(`<span class="kw-chip bc">✨ ${bc ? bc.label : eff.battlecry} (${eff.bcPower || 1})</span>`);
+    }
+    if (eff.deathrattle) {
+      const dr = (skills.deathrattles || []).find(x => x.id === eff.deathrattle);
+      chips.push(`<span class="kw-chip dr">💫 ${dr ? dr.label : eff.deathrattle} (${eff.drPower || 1})</span>`);
+    }
+    this.$("ci-keywords").innerHTML = chips.join("");
+    this.$("ci-desc").textContent = eff.desc || "";
     this.$("ci-level").textContent = prog.owned
       ? (eff.kind === "unit" ? `Nível da carta: ${prog.level}/4 (+${prog.level - 1}/+${prog.level - 1})` : "Carta desbloqueada")
       : "Bloqueada — abra Pacotes para conquistar!";
@@ -278,10 +445,7 @@ export class CardsUI {
     const btn = this.$("btn-ci-toggle");
     if (!prog.owned) {
       btn.textContent = "Ir para Pacotes";
-      btn.onclick = () => {
-        this.closeModals();
-        this.switchTab("packs");
-      };
+      btn.onclick = () => { this.closeModals(); this.switchTab("packs"); };
     } else {
       btn.onclick = null;
       btn.textContent = inDeck ? "Remover do Baralho" : "Adicionar ao Baralho";
@@ -290,17 +454,27 @@ export class CardsUI {
   }
 
   renderPacksTab() {
-    this.$("pack-btn-label").textContent = cardState.data.freePackAvailable
-      ? "🎁 ABRIR PACOTE GRÁTIS"
-      : "💎 ABRIR PACOTE (200)";
+    const cfg = getConfig();
+    const rates = cfg.dropRates || { R: 50, SR: 32, SSR: 12, SPELL: 6 };
+    const total = Math.max(1, (rates.R || 0) + (rates.SR || 0) + (rates.SSR || 0) + (rates.SPELL || 0));
+    const pct = (v) => Math.round(((v || 0) / total) * 100);
+    const ratesBox = this.$("pack-rates-box");
+    if (ratesBox) {
+      ratesBox.innerHTML = `
+        <span class="rate-chip rate-r">R ${pct(rates.R)}%</span>
+        <span class="rate-chip rate-sr">SR ${pct(rates.SR)}%</span>
+        <span class="rate-chip rate-ssr">SSR ${pct(rates.SSR)}%</span>
+        <span class="rate-chip rate-sp">MAG ${pct(rates.SPELL)}%</span>
+      `;
+    }
+    this.$("pack-btn-label").textContent = this.isGm
+      ? "👑 ABRIR PACOTE GRÁTIS (GM)"
+      : (cardState.data.freePackAvailable ? "🎁 ABRIR PACOTE GRÁTIS" : `💎 ABRIR PACOTE (${cfg.packCost || 200})`);
   }
 
   openPackFlow() {
     const res = cardState.openBoosterPack();
-    if (!res.ok) {
-      this.toast(res.reason);
-      return;
-    }
+    if (!res.ok) { this.toast(res.reason); return; }
     sound.playCardDraw();
     this.renderAll();
 
@@ -318,7 +492,7 @@ export class CardsUI {
       slot.className = "flip-slot";
       slot.innerHTML = `
         <div class="flip-inner">
-          <div class="flip-face flip-back"><img src="${FRAMES.BACK}" alt=""></div>
+          <div class="flip-face flip-back"><img src="${resolveAsset(FRAMES_REL.BACK)}" alt=""></div>
           <div class="flip-face flip-front">
             ${this.buildCardHtml(eff)}
             <div class="reveal-tag">${tag}</div>
@@ -337,14 +511,13 @@ export class CardsUI {
       });
       grid.appendChild(slot);
     });
-
     this.openModal("modal-pack");
   }
 
   async startDuel(arena) {
     this.activeArena = arena;
     this.$("duel-screen").classList.remove("hidden");
-    this.$("enemy-cmd-avatar").src = arena.commanderAvatar;
+    this.$("enemy-cmd-avatar").src = resolveAsset(arena.commanderAvatar);
     this.$("enemy-cmd-name").textContent = arena.commanderName;
     this.$("enemy-hp-text").textContent = String(arena.commanderHp);
     this.$("duel-hint").classList.add("hidden");
@@ -354,10 +527,9 @@ export class CardsUI {
     loader.classList.remove("hidden");
     loaderTxt.textContent = `Carregando ${arena.name}...`;
 
-    const bundle = await preloadDuelAssets(arena, cardState.data.deck, arena.deck, (done, total) => {
+    const bundle = await preloadDuelAssets(arena, cardState.data.deck, arena.deck || [], (done, total) => {
       loaderTxt.textContent = `Carregando cartas 2.5D (${done}/${total})...`;
     });
-
     loader.classList.add("hidden");
 
     this.engine.startDuel(arena, cardState.data.deck, bundle, {
@@ -371,14 +543,9 @@ export class CardsUI {
       onHint: (txt) => {
         const h = this.$("duel-hint");
         if (!txt) h.classList.add("hidden");
-        else {
-          h.textContent = txt;
-          h.classList.remove("hidden");
-        }
+        else { h.textContent = txt; h.classList.remove("hidden"); }
       },
-      onEnemyCmdTargetable: (flag) => {
-        this.$("enemy-cmd-zone").classList.toggle("targetable", !!flag);
-      },
+      onEnemyCmdTargetable: (flag) => this.$("enemy-cmd-zone").classList.toggle("targetable", !!flag),
       onState: (st) => this.updateDuelHud(st),
       onDuelEnd: (win, ar) => this.showResult(win, ar)
     });
@@ -391,11 +558,8 @@ export class CardsUI {
     this.$("player-mana-text").textContent = `${st.playerMana}/${st.playerMaxMana}`;
     this.$("player-deck-left").textContent = String(st.playerDeckLeft);
     this.$("turn-badge").textContent = st.turn === "player" ? `TURNO ${st.turnNum}` : "INIMIGO";
-
-    // Enemy mini card backs
     this.$("enemy-hand-backs").innerHTML = `<span class="mini-back"></span>`.repeat(Math.min(5, st.enemyHandCount));
 
-    // Mana pips
     const pips = this.$("mana-pips");
     let pHtml = "";
     for (let i = 0; i < st.playerMaxMana; i++) {
@@ -403,32 +567,22 @@ export class CardsUI {
     }
     pips.innerHTML = pHtml;
 
-    // Action button
     const btn = this.$("btn-duel-action");
     btn.disabled = st.turn !== "player" || st.busy;
-    if (st.turn !== "player") {
-      btn.textContent = "AGUARDE...";
-      btn.classList.remove("attack-ready");
-    } else if (st.hasReadyAttacker) {
-      btn.textContent = "⚔️ ATAQUE TOTAL";
-      btn.classList.add("attack-ready");
-    } else {
-      btn.textContent = "PASSAR TURNO";
-      btn.classList.remove("attack-ready");
-    }
+    if (st.turn !== "player") { btn.textContent = "AGUARDE..."; btn.classList.remove("attack-ready"); }
+    else if (st.hasReadyAttacker) { btn.textContent = "⚔️ ATAQUE TOTAL"; btn.classList.add("attack-ready"); }
+    else { btn.textContent = "PASSAR TURNO"; btn.classList.remove("attack-ready"); }
 
-    // Fanned Hand Dock
     const dock = this.$("hand-dock");
     dock.innerHTML = "";
     const n = st.playerHand.length;
     st.playerHand.forEach((card, idx) => {
       const center = (n - 1) / 2;
       const offset = idx - center;
-      const rot = offset * 4.5;
-      const y = Math.abs(offset) * 4.5;
+      const rot = offset * 4.2;
+      const y = Math.abs(offset) * 4.2;
       const playable = st.turn === "player" && !st.busy && card.cost <= st.playerMana;
       const selected = st.selectedHandIdx === idx;
-
       const slot = document.createElement("div");
       slot.className = `hand-card-slot${playable ? " playable" : " unplayable"}${selected ? " selected" : ""}`;
       slot.style.setProperty("--fan-rot", `${rot}deg`);
@@ -444,14 +598,10 @@ export class CardsUI {
     this.$("res-title").textContent = win ? "VITÓRIA!" : "DERROTA";
     this.$("res-title").style.color = win ? "#f5c542" : "#f87171";
     this.$("res-emoji").textContent = win ? "🏆" : "💀";
-
     if (win) {
       const r = cardState.recordWin(arena);
       this.$("res-subtitle").textContent = `Você dominou ${arena.commanderName} em ${arena.name}!`;
-      this.$("res-rewards").innerHTML = `
-        <span class="reward-chip">🪙 +${r.gold}</span>
-        <span class="reward-chip">💎 +${r.crystals}</span>
-      `;
+      this.$("res-rewards").innerHTML = `<span class="reward-chip">🪙 +${r.gold}</span><span class="reward-chip">💎 +${r.crystals}</span>`;
       this.renderAll();
     } else {
       this.$("res-subtitle").textContent = "Ajuste seu baralho ou abra um pacote para fortalecer suas cartas!";
