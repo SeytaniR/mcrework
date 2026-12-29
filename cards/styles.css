@@ -230,15 +230,15 @@ html, body {
 .hero-logo-wrap {
   position: relative;
   width: 100%;
-  max-width: 288px;
-  margin: -4px auto 6px;
+  max-width: 316px;
+  margin: -8px auto 4px;
   overflow: visible;
 }
 .hero-logo-aura {
   position: absolute;
-  inset: -12% 4%;
+  inset: -6% 2%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.34) 0%, rgba(229, 190, 103, 0.22) 45%, transparent 74%);
+  background: radial-gradient(ellipse at center, rgba(4, 6, 14, 0.84) 36%, rgba(10, 14, 26, 0.35) 62%, transparent 78%);
   pointer-events: none;
   animation: logoAuraPulse 3.2s ease-in-out infinite alternate;
   will-change: transform, opacity;
@@ -249,15 +249,16 @@ html, body {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+  mix-blend-mode: screen;
   animation: logoFloat 3.6s ease-in-out infinite;
   will-change: transform;
 }
 .loader-logo {
-  width: 220px;
-  max-width: 72%;
+  width: 268px;
+  max-width: 82%;
   height: auto;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  mix-blend-mode: screen;
   animation: logoFloat 2.8s ease-in-out infinite;
   will-change: transform;
 }
