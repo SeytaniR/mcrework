@@ -1,5 +1,13 @@
-// Etheria Cards — Asset Preloader & mcrework Direction Helpers
-import { FRAMES, COMMON_VFX_IDS, getAnyCard } from "./data.js";
+// Etheria Cards — Route-Safe Asset Preloader & Dynamic GM Card Loader
+import { getCard, resolveAsset, COMMON_VFX_IDS } from "./db.js";
+
+export const FRAMES_REL = {
+  R: "assets/frames/frame_r.png",
+  SR: "assets/frames/frame_sr.png",
+  SSR: "assets/frames/frame_ssr.png",
+  SPELL: "assets/frames/frame_spell.png",
+  BACK: "assets/frames/card_back.webp"
+};
 
 const sheetCache = new Map();
 const texCache = new Map();
@@ -25,17 +33,19 @@ export function getAnimFrames(sheet, dir, action) {
   );
 }
 
-async function loadTex(path) {
-  if (texCache.has(path)) return texCache.get(path);
-  const tex = await PIXI.Assets.load(path);
-  texCache.set(path, tex);
+async function loadTex(relPath) {
+  const full = resolveAsset(relPath);
+  if (texCache.has(full)) return texCache.get(full);
+  const tex = await PIXI.Assets.load(full);
+  texCache.set(full, tex);
   return tex;
 }
 
-async function loadSheet(path) {
-  if (sheetCache.has(path)) return sheetCache.get(path);
-  const sheet = await PIXI.Assets.load(path);
-  sheetCache.set(path, sheet);
+async function loadSheet(relPath) {
+  const full = resolveAsset(relPath);
+  if (sheetCache.has(full)) return sheetCache.get(full);
+  const sheet = await PIXI.Assets.load(full);
+  sheetCache.set(full, sheet);
   return sheet;
 }
 
@@ -43,36 +53,29 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   const tasks = [];
   tasks.push({ key: "arena", kind: "tex", path: arena.image });
 
-  for (const [k, p] of Object.entries(FRAMES)) {
+  for (const [k, p] of Object.entries(FRAMES_REL)) {
     tasks.push({ key: `frame:${k}`, kind: "tex", path: p });
   }
 
   const allCardIds = [...new Set([...playerDeckIds, ...enemyDeckIds])];
-  const spriteKeys = new Set();
+  const spriteMap = new Map();
   const artPaths = new Set();
   const effIds = new Set(COMMON_VFX_IDS);
 
   for (const cid of allCardIds) {
-    const def = getAnyCard(cid);
+    const def = getCard(cid);
     if (!def) continue;
     if (def.art) artPaths.add(def.art);
     if (def.effectId) effIds.add(def.effectId);
     if (def.kind === "unit" && def.spriteId) {
       const folder = def.spriteType === "char" ? "characters" : "monsters";
-      spriteKeys.add(`../assets/${folder}/${def.spriteId}/atlas.json|${def.spriteId}`);
+      spriteMap.set(def.spriteId, `../assets/${folder}/${def.spriteId}/atlas.json`);
     }
   }
 
-  for (const ap of artPaths) {
-    tasks.push({ key: `art:${ap}`, kind: "tex", path: ap });
-  }
-  for (const entry of spriteKeys) {
-    const [p, id] = entry.split("|");
-    tasks.push({ key: `sprite:${id}`, kind: "sheet", path: p });
-  }
-  for (const eid of effIds) {
-    tasks.push({ key: `eff:${eid}`, kind: "sheet", path: `../assets/effects/${eid}/atlas.json` });
-  }
+  for (const ap of artPaths) tasks.push({ key: `art:${ap}`, kind: "tex", path: ap });
+  for (const [id, p] of spriteMap.entries()) tasks.push({ key: `sprite:${id}`, kind: "sheet", path: p });
+  for (const eid of effIds) tasks.push({ key: `eff:${eid}`, kind: "sheet", path: `../assets/effects/${eid}/atlas.json` });
 
   const bundle = { arena: null, frames: {}, arts: {}, sprites: {}, effects: {} };
   let done = 0;
@@ -101,4 +104,29 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   );
 
   return bundle;
+}
+
+// Dynamically loads a single card's art, 2.5D atlas, and VFX into an active duel bundle (used by GM live spawner)
+export async function loadSingleCardAssets(cardDef, bundle) {
+  if (!cardDef || !bundle) return;
+  const jobs = [];
+  if (cardDef.art && !bundle.arts[cardDef.art]) {
+    jobs.push(loadTex(cardDef.art).then(tex => { bundle.arts[cardDef.art] = tex; }).catch(() => {}));
+  }
+  if (cardDef.kind === "unit" && cardDef.spriteId && !bundle.sprites[cardDef.spriteId]) {
+    const folder = cardDef.spriteType === "char" ? "characters" : "monsters";
+    jobs.push(
+      loadSheet(`../assets/${folder}/${cardDef.spriteId}/atlas.json`)
+        .then(s => { bundle.sprites[cardDef.spriteId] = s; })
+        .catch(() => {})
+    );
+  }
+  if (cardDef.effectId && !bundle.effects[String(cardDef.effectId)]) {
+    jobs.push(
+      loadSheet(`../assets/effects/${cardDef.effectId}/atlas.json`)
+        .then(s => { bundle.effects[String(cardDef.effectId)] = s; })
+        .catch(() => {})
+    );
+  }
+  if (jobs.length) await Promise.all(jobs);
 }

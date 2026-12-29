@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <title>Etheria Cards — Admin Studio</title>
+  <link rel="stylesheet" href="admin.css?v=2.0.0">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+  <script>window.ETHERIA_ROUTE = "admin"; window.ETHERIA_BASE = "../";</script>
+</head>
+<body>
+  <div id="admin-app">
+    <header id="admin-header">
+      <div class="ah-brand">
+        <span class="ah-logo">🛠️</span>
+        <div>
+          <h1>Etheria Cards · Admin Studio</h1>
+          <span id="admin-db-badge" class="db-badge">Base oficial (cards_db.json)</span>
+        </div>
+      </div>
+      <div class="ah-actions">
+        <a class="ah-link" href="../">⚔️ Jogador</a>
+        <a class="ah-link gm" href="../gm/">👑 GM</a>
+        <button id="btn-admin-export" class="abtn primary">⬇ Exportar JSON</button>
+      </div>
+    </header>
+
+    <nav id="admin-tabs">
+      <button class="atab active" data-tab="cards">🃏 Cartas (<span id="stat-cards-count">0</span>)</button>
+      <button class="atab" data-tab="skills">✨ Habilidades</button>
+      <button class="atab" data-tab="arenas">🗺️ Arenas & Decks</button>
+      <button class="atab" data-tab="economy">💎 Economia & Pacotes</button>
+      <button class="atab" data-tab="json">💾 Banco JSON</button>
+    </nav>
+
+    <main id="admin-main">
+      <!-- TAB 1: CARDS -->
+      <section id="tab-cards" class="apane active">
+        <div class="toolbar">
+          <input id="f-search" type="search" placeholder="Buscar por nome, ID ou descrição...">
+          <select id="f-rarity">
+            <option value="all">Todas Raridades</option>
+            <option value="SSR">SSR</option>
+            <option value="SR">SR</option>
+            <option value="R">R</option>
+            <option value="SPELL">Magia</option>
+          </select>
+          <select id="f-role">
+            <option value="all">Todas Funções</option>
+            <option value="tank">Tanque</option>
+            <option value="bruiser">Lutador</option>
+            <option value="assassin">Assassino</option>
+            <option value="marksman">Atirador</option>
+            <option value="mage">Mago</option>
+            <option value="support">Suporte</option>
+          </select>
+          <select id="f-source">
+            <option value="all">Todas Origens</option>
+            <option value="hero">Heróis (24)</option>
+            <option value="monster">Monstros (307)</option>
+            <option value="spell">Magias (12)</option>
+          </select>
+          <button id="btn-new-card" class="abtn gold">+ Nova Carta</button>
+        </div>
+
+        <div id="admin-cards-grid" class="acards-grid"></div>
+        <div class="pager">
+          <button id="btn-aprev" class="abtn">◀ Anterior</button>
+          <span id="apage-info">1/1</span>
+          <button id="btn-anext" class="abtn">Próxima ▶</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: SKILLS -->
+      <section id="tab-skills" class="apane">
+        <div id="skills-editor-wrap" class="panel-stack"></div>
+      </section>
+
+      <!-- TAB 3: ARENAS -->
+      <section id="tab-arenas" class="apane">
+        <div class="toolbar">
+          <span class="muted">Edite arenas, comandantes, recompensas e o deck inimigo de cada fase.</span>
+          <button id="btn-new-arena" class="abtn gold">+ Nova Arena</button>
+        </div>
+        <div id="arenas-editor-wrap" class="panel-stack"></div>
+      </section>
+
+      <!-- TAB 4: ECONOMY -->
+      <section id="tab-economy" class="apane">
+        <div class="econ-card" id="economy-editor-wrap"></div>
+      </section>
+
+      <!-- TAB 5: JSON -->
+      <section id="tab-json" class="apane">
+        <div class="econ-card">
+          <h3>Exportar / Importar Banco Completo</h3>
+          <p class="muted">As edições feitas aqui ficam salvas imediatamente no <code>localStorage</code> e valem nas rotas <strong>Jogador</strong> e <strong>GM</strong> deste navegador. Para publicar para todos, exporte <code>cards_db.json</code> e substitua <code>web/cards/data/cards_db.json</code> no repositório.</p>
+          <div class="json-actions">
+            <button id="btn-json-download" class="abtn primary">⬇ Baixar cards_db.json</button>
+            <button id="btn-json-copy" class="abtn">📋 Copiar JSON</button>
+            <button id="btn-json-import" class="abtn gold">⬆ Aplicar JSON Abaixo</button>
+            <button id="btn-json-reset" class="abtn danger">↺ Resetar para Padrão</button>
+          </div>
+          <textarea id="json-textarea" spellcheck="false"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <!-- CARD EDITOR MODAL (LIVE PREVIEW + 2.5D PIXIJS TESTER) -->
+    <div id="editor-overlay" class="hidden">
+      <div id="editor-modal">
+        <div class="em-head">
+          <h2 id="em-title">Editar Carta</h2>
+          <button id="btn-em-close" class="abtn">✕</button>
+        </div>
+        <div class="em-body">
+          <div class="em-preview-col">
+            <div id="em-card-preview"></div>
+            <div class="pixi-box">
+              <div class="pixi-label">Preview 2.5D em Tempo Real</div>
+              <div id="em-pixi-wrap"></div>
+              <div class="pixi-btns">
+                <button class="pbtn" data-act="0">Idle</button>
+                <button class="pbtn" data-act="1">Walk</button>
+                <button class="pbtn" data-act="2">Run</button>
+                <button class="pbtn" data-act="3">Atk</button>
+                <button class="pbtn" data-act="7">Cast</button>
+                <button class="pbtn" data-act="10">Ult</button>
+                <button class="pbtn" data-act="4">Die</button>
+                <button id="btn-pixi-dir" class="pbtn">↻ Dir</button>
+                <button id="btn-pixi-vfx" class="pbtn gold">✨ VFX</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="em-form-col">
+            <div class="fgrid">
+              <label>ID <input id="ec-id" type="text"></label>
+              <label>Nome <input id="ec-name" type="text"></label>
+              <label>Tipo
+                <select id="ec-kind">
+                  <option value="unit">Unidade 2.5D</option>
+                  <option value="spell">Magia</option>
+                </select>
+              </label>
+              <label>Raridade
+                <select id="ec-rarity">
+                  <option value="R">R</option>
+                  <option value="SR">SR</option>
+                  <option value="SSR">SSR</option>
+                  <option value="SPELL">SPELL</option>
+                </select>
+              </label>
+              <label>Função
+                <select id="ec-role">
+                  <option value="tank">Tanque</option>
+                  <option value="bruiser">Lutador</option>
+                  <option value="assassin">Assassino</option>
+                  <option value="marksman">Atirador</option>
+                  <option value="mage">Mago</option>
+                  <option value="support">Suporte</option>
+                </select>
+              </label>
+              <label>Custo (Mana) <input id="ec-cost" type="number" min="0" max="10"></label>
+              <label>Ataque (ATK) <input id="ec-atk" type="number" min="0" max="50"></label>
+              <label>Vida (HP) <input id="ec-hp" type="number" min="0" max="99"></label>
+              <label>Altura 2.5D (px) <input id="ec-targeth" type="number" min="40" max="160"></label>
+              <label>VFX ID <input id="ec-vfx" type="number"></label>
+              <label>Arte da Carta <input id="ec-art" type="text"></label>
+              <label>Sprite ID <input id="ec-sprite" type="text"></label>
+              <label>Tipo Sprite
+                <select id="ec-spritetype">
+                  <option value="monster">Monstro</option>
+                  <option value="char">Herói</option>
+                </select>
+              </label>
+              <label>Magia (spellType)
+                <select id="ec-spelltype">
+                  <option value="">—</option>
+                  <option value="meteor">Meteoros</option>
+                  <option value="heal">Cura</option>
+                  <option value="shield">Escudo</option>
+                  <option value="frost">Nevasca</option>
+                  <option value="snipe">Raio</option>
+                  <option value="buff_venom">Veneno</option>
+                  <option value="dragon_breath">Sopro Dragão</option>
+                  <option value="draw">Comprar</option>
+                  <option value="buff_taunt">Muralha</option>
+                  <option value="buff_fury">Fúria</option>
+                  <option value="heal_draw">Bênção</option>
+                  <option value="execute">Executar</option>
+                </select>
+              </label>
+              <label>Grito (Battlecry)
+                <select id="ec-battlecry">
+                  <option value="">Nenhum</option>
+                  <option value="aoe_dmg">Explosão Área</option>
+                  <option value="snipe_dmg">Disparo Orbital</option>
+                  <option value="heal_all">Cura Grupo</option>
+                  <option value="buff_all">Hino Guerra</option>
+                  <option value="shield_all">Bastião Solar</option>
+                  <option value="freeze_all">Sopro Glacial</option>
+                  <option value="draw_card">Sabedoria</option>
+                  <option value="dmg_cmd">Impacto Direto</option>
+                </select>
+              </label>
+              <label>Poder Grito <input id="ec-bcpower" type="number" min="0" max="15"></label>
+              <label>Último Suspiro
+                <select id="ec-deathrattle">
+                  <option value="">Nenhum</option>
+                  <option value="death_aoe">Último Suspiro (Dano)</option>
+                  <option value="death_heal">Luz Final (Cura)</option>
+                  <option value="death_draw">Legado (Compra)</option>
+                  <option value="death_buff">Vingança (+ATK/HP)</option>
+                </select>
+              </label>
+              <label>Poder Suspiro <input id="ec-drpower" type="number" min="0" max="15"></label>
+            </div>
+
+            <div class="kw-box">
+              <span>Palavras-chave:</span>
+              <div id="ec-keywords" class="kw-checks"></div>
+            </div>
+
+            <div class="flag-row">
+              <label class="chk"><input id="ec-starter" type="checkbox"> Carta Inicial</label>
+              <label class="chk"><input id="ec-enabled" type="checkbox" checked> Ativa no Jogo</label>
+            </div>
+
+            <label class="full-label">Descrição <textarea id="ec-desc" rows="2"></textarea></label>
+          </div>
+        </div>
+        <div class="em-foot">
+          <button id="btn-ec-delete" class="abtn danger">Excluir</button>
+          <button id="btn-ec-dup" class="abtn">Duplicar</button>
+          <button id="btn-ec-save" class="abtn gold">💾 Salvar Carta</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-toast" class="hidden"></div>
+  </div>
+
+  <script type="module" src="admin.js?v=2.0.0"></script>
+</body>
+</html>

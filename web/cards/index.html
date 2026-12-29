@@ -8,18 +8,27 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#070b14">
   <title>Etheria Cards — Duelo Tático 2.5D</title>
-  <link rel="stylesheet" href="styles.css?v=1.0.0">
+  <link rel="stylesheet" href="styles.css?v=2.0.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+  <script>window.ETHERIA_ROUTE = "player"; window.ETHERIA_BASE = "./";</script>
 </head>
 <body>
   <div id="app-shell">
-    <!-- TOP RESOURCE BAR (LOBBY) -->
+    <!-- Hidden in player route -->
+    <div id="gm-route-bar" class="hidden">
+      <span>👑 MODO GM</span>
+      <div class="gm-nav-links">
+        <a href="./">Jogador</a>
+        <a href="admin/">Admin</a>
+      </div>
+    </div>
+
     <header id="top-bar">
       <div class="tb-brand">
         <span class="tb-logo">✦</span>
         <div>
           <div class="tb-title">Etheria Cards</div>
-          <div class="tb-sub">DUELO 2.5D</div>
+          <div class="tb-sub">JOGADOR · 2.5D</div>
         </div>
       </div>
       <div class="tb-resources">
@@ -38,74 +47,98 @@
       </div>
     </header>
 
-    <!-- LOBBY VIEWS -->
     <main id="lobby-views">
-      <!-- DUEL / ARENAS TAB -->
       <section id="view-duel" class="tab-view active">
         <div class="lobby-hero-banner">
-          <div class="lhb-kicker">ARENAS DE DUELO 2.5D</div>
+          <div class="lhb-kicker">ARENAS DE DUELO 2.5D · <span id="lobby-total-cards">343</span> CARTAS</div>
           <h1>Escolha seu Campo</h1>
-          <p>Invoque cartas molduradas e veja seus heróis <strong>se erguerem em 2.5D</strong> para lutar na arena!</p>
+          <p>Invoque cartas molduradas e veja seus heróis e monstros <strong>se erguerem em 2.5D</strong> para lutar na arena!</p>
           <div class="lhb-deck-chip">
-            <span>🃏 Baralho ativo: <strong id="lobby-deck-count">12</strong> cartas</span>
+            <span>🃏 Baralho ativo: <strong id="lobby-deck-count">12/12</strong></span>
             <button id="btn-goto-deck" class="link-btn">Editar ➔</button>
           </div>
+          <div class="route-links">
+            <a class="route-pill gm" href="gm/">👑 Rota GM</a>
+            <a class="route-pill admin" href="admin/">🛠️ Rota Admin</a>
+          </div>
         </div>
-
         <div id="arena-list" class="arena-list"></div>
       </section>
 
-      <!-- DECK BUILDER TAB -->
       <section id="view-deck" class="tab-view">
         <div class="section-head">
           <div>
             <h2>Coleção & Baralho</h2>
-            <p class="section-sub">Toque para adicionar/remover (8 a 12 cartas no baralho).</p>
+            <p class="section-sub">Toque numa carta para inspecionar e montar seu baralho.</p>
           </div>
-          <div class="deck-count-pill">🃏 <span id="deck-count-num">12</span>/12</div>
+          <div class="deck-count-pill">🃏 <span id="deck-count-num">12</span>/<span id="deck-max-num">12</span></div>
         </div>
+
+        <div id="gm-deck-presets" class="gm-presets-row hidden">
+          <button class="gm-preset-btn" data-gm-preset="balanced">Inicial</button>
+          <button class="gm-preset-btn" data-gm-preset="ssr">Full SSR</button>
+          <button class="gm-preset-btn" data-gm-preset="rush">Full Ímpeto</button>
+          <button class="gm-preset-btn" data-gm-preset="random">Aleatório</button>
+        </div>
+
+        <div class="deck-tools-row">
+          <input id="deck-search" class="deck-search-input" type="search" placeholder="Buscar carta...">
+          <select id="deck-rarity-select" class="deck-select" aria-label="Raridade">
+            <option value="all">Todas Rar.</option>
+            <option value="SSR">SSR</option>
+            <option value="SR">SR</option>
+            <option value="R">R</option>
+            <option value="SPELL">Magia</option>
+          </select>
+          <select id="deck-role-select" class="deck-select" aria-label="Função">
+            <option value="all">Função</option>
+            <option value="tank">Tanque</option>
+            <option value="bruiser">Lutador</option>
+            <option value="assassin">Assassino</option>
+            <option value="marksman">Atirador</option>
+            <option value="mage">Mago</option>
+            <option value="support">Suporte</option>
+          </select>
+        </div>
+
         <div class="filter-row" id="deck-filter-row">
           <button class="filter-chip active" data-filter="all">Todas</button>
           <button class="filter-chip" data-filter="deck">No Baralho</button>
+          <button class="filter-chip" data-filter="owned">Obtidas</button>
           <button class="filter-chip" data-filter="unit">Unidades</button>
           <button class="filter-chip" data-filter="spell">Magias</button>
         </div>
+
         <div id="deck-grid" class="deck-grid"></div>
+        <div class="deck-pager">
+          <button id="btn-deck-prev" class="btn-secondary">◀ Anterior</button>
+          <span id="deck-page-info">1/1</span>
+          <button id="btn-deck-next" class="btn-secondary">Próxima ▶</button>
+        </div>
       </section>
 
-      <!-- BOOSTER PACKS TAB -->
       <section id="view-packs" class="tab-view">
         <div class="pack-stage">
           <div class="pack-halo"></div>
           <div class="pack-kicker">PACOTE MÍSTICO DE ETHERIA</div>
           <h2>Abra 3 Cartas</h2>
-          <p>Conquiste Heróis Lendários, Chefes icônicos e suba o nível das suas cartas duplicadas (<strong>+1/+1</strong>)!</p>
-
+          <p>Conquiste Heróis, Monstros e Chefes icônicos e suba o nível das suas cartas duplicadas (<strong>+1/+1</strong>)!</p>
           <div class="pack-card-visual" id="pack-visual-btn">
             <img src="assets/frames/card_back.webp" alt="Pacote Etheria">
-            <div class="pack-shine"></div>
             <div class="pack-ribbon">3 CARTAS</div>
           </div>
-
-          <div class="pack-rates">
-            <span class="rate-chip rate-r">R 50%</span>
-            <span class="rate-chip rate-sr">SR 35%</span>
-            <span class="rate-chip rate-ssr">SSR 15%</span>
-          </div>
-
+          <div class="pack-rates" id="pack-rates-box"></div>
           <button id="btn-open-pack" class="btn-gold btn-lg btn-block">
             <span id="pack-btn-label">🎁 ABRIR PACOTE GRÁTIS</span>
           </button>
         </div>
-
         <div class="pack-info-card">
-          <h3>Como funcionam as cartas</h3>
-          <p>🛡️ <strong>Provocar</strong> protege seu comandante · ⚡ <strong>Ímpeto</strong> ataca no turno em que entra · 🏹 <strong>À Distância</strong> ataca sem levar contra-ataque corpo a corpo · ✨ <strong>Grito</strong> ativa efeito ao se levantar na arena!</p>
+          <h3>Palavras-chave de Combate</h3>
+          <p>🛡️ <strong>Provocar</strong> · ⚡ <strong>Ímpeto</strong> · 🏹 <strong>Distância</strong> · 💠 <strong>Escudo</strong> · 🩸 <strong>Dreno</strong> · ☠️ <strong>Veneno</strong> · ⚔️ <strong>Duplo</strong> · ✨ <strong>Grito</strong> · 💫 <strong>Último Suspiro</strong></p>
         </div>
       </section>
     </main>
 
-    <!-- BOTTOM NAV -->
     <nav id="bottom-nav">
       <button class="nav-tab active" data-tab="duel">
         <span class="nt-icon">⚔️</span>
@@ -122,9 +155,7 @@
       </button>
     </nav>
 
-    <!-- FULL-SCREEN 2.5D CARD DUEL SCREEN -->
     <section id="duel-screen" class="hidden">
-      <!-- Top Enemy Commander Bar -->
       <div id="duel-enemy-bar">
         <button id="enemy-cmd-zone" class="cmd-badge enemy" title="Atacar Comandante Inimigo">
           <img id="enemy-cmd-avatar" src="" alt="">
@@ -135,9 +166,7 @@
               <span id="enemy-hand-backs" class="enemy-hand-backs"></span>
             </div>
           </div>
-          <div class="hp-orb enemy">
-            <span id="enemy-hp-text">22</span>
-          </div>
+          <div class="hp-orb enemy"><span id="enemy-hp-text">22</span></div>
         </button>
         <div class="duel-top-right">
           <span id="turn-badge" class="turn-badge">TURNO 1</span>
@@ -145,7 +174,8 @@
         </div>
       </div>
 
-      <!-- PixiJS 2.5D Arena Canvas -->
+      <button id="btn-gm-duel-open" class="gm-duel-fab hidden">👑 GM</button>
+
       <div id="duel-canvas-wrap">
         <div id="turn-banner" class="hidden">SEU TURNO</div>
         <div id="duel-hint" class="duel-hint hidden"></div>
@@ -155,12 +185,9 @@
         </div>
       </div>
 
-      <!-- Player Control Strip -->
       <div id="duel-player-strip">
         <div class="cmd-badge player">
-          <div class="hp-orb player">
-            <span id="player-hp-text">24</span>
-          </div>
+          <div class="hp-orb player"><span id="player-hp-text">24</span></div>
           <div class="cmd-info">
             <div class="cmd-name">Você</div>
             <div class="mana-row">
@@ -170,25 +197,17 @@
           </div>
         </div>
         <div class="strip-right">
-          <div class="deck-pill" title="Cartas restantes no baralho">
-            <span>🃏</span><span id="player-deck-left">9</span>
-          </div>
+          <div class="deck-pill" title="Cartas restantes"><span>🃏</span><span id="player-deck-left">8</span></div>
           <button id="btn-duel-action" class="btn-gold duel-cta">PASSAR TURNO</button>
         </div>
       </div>
 
-      <!-- Fanned Ornate TCG Hand Dock -->
-      <div id="hand-dock-wrap">
-        <div id="hand-dock"></div>
-      </div>
+      <div id="hand-dock-wrap"><div id="hand-dock"></div></div>
     </section>
 
-    <!-- TOAST -->
     <div id="toast" class="hidden"></div>
 
-    <!-- MODALS -->
     <div id="modal-overlay" class="hidden">
-      <!-- Card Inspector Modal -->
       <div id="modal-card" class="modal-card hidden">
         <div class="modal-head">
           <div>
@@ -202,13 +221,19 @@
           <div id="ci-keywords" class="ci-keywords"></div>
           <p id="ci-desc" class="ci-desc"></p>
           <div id="ci-level" class="ci-level"></div>
+          <div id="gm-ci-level-box" class="gm-lvl-row hidden">
+            <small>Nível GM:</small>
+            <button class="gm-lvl-btn" data-gm-lvl="1">1</button>
+            <button class="gm-lvl-btn" data-gm-lvl="2">2</button>
+            <button class="gm-lvl-btn" data-gm-lvl="3">3</button>
+            <button class="gm-lvl-btn" data-gm-lvl="4">4</button>
+          </div>
         </div>
         <div class="modal-foot">
           <button id="btn-ci-toggle" class="btn-primary btn-block">Adicionar ao Baralho</button>
         </div>
       </div>
 
-      <!-- Booster Pack Reveal Modal -->
       <div id="modal-pack" class="modal-card hidden">
         <div class="modal-head center-head">
           <div>
@@ -216,15 +241,10 @@
             <h3>Toque nas cartas para revelar!</h3>
           </div>
         </div>
-        <div class="modal-body">
-          <div id="pack-reveal-grid" class="pack-reveal-grid"></div>
-        </div>
-        <div class="modal-foot">
-          <button id="btn-pack-done" class="btn-gold btn-block" disabled>Revelar Todas</button>
-        </div>
+        <div class="modal-body"><div id="pack-reveal-grid" class="pack-reveal-grid"></div></div>
+        <div class="modal-foot"><button id="btn-pack-done" class="btn-gold btn-block" disabled>Revelar Todas</button></div>
       </div>
 
-      <!-- Duel Result Modal -->
       <div id="modal-result" class="modal-card hidden">
         <div class="modal-head center-head">
           <div>
@@ -243,7 +263,6 @@
         </div>
       </div>
 
-      <!-- Duel Pause / Surrender Modal -->
       <div id="modal-duel-menu" class="modal-card hidden">
         <div class="modal-head">
           <h3>Duelo em Andamento</h3>
@@ -258,19 +277,25 @@
         </div>
       </div>
 
-      <!-- Settings Modal -->
       <div id="modal-settings" class="modal-card hidden">
         <div class="modal-head">
           <div>
-            <div class="modal-kicker">ETHERIA CARDS</div>
+            <div class="modal-kicker">ETHERIA CARDS · JOGADOR</div>
             <h3>Configurações</h3>
           </div>
           <button class="modal-close" data-close-modal>✕</button>
         </div>
         <div class="modal-body">
           <div class="setting-row">
-            <span>Efeitos Sonoros (Web Audio)</span>
+            <span>Efeitos Sonoros</span>
             <button id="btn-settings-mute" class="btn-secondary">Ligado</button>
+          </div>
+          <div class="setting-row">
+            <span>Outras Rotas</span>
+            <div style="display:flex;gap:6px">
+              <a class="route-pill gm" href="gm/">👑 GM</a>
+              <a class="route-pill admin" href="admin/">🛠️ Admin</a>
+            </div>
           </div>
           <div class="setting-row danger-row">
             <div>
@@ -283,7 +308,6 @@
       </div>
     </div>
   </div>
-
-  <script type="module" src="src/main.js?v=1.0.0"></script>
+  <script type="module" src="src/main.js?v=2.0.0"></script>
 </body>
 </html>
