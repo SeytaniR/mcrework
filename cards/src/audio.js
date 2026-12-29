@@ -1,100 +1,514 @@
-// Magic Etheria — Procedural Web Audio SFX
+// Magic Etheria — Hybrid AAA Procedural Web Audio Engine (Multi-Layer + FM + Noise + Reverb + Sample Override)
 class CardAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.masterGain = null;
+    this.compressor = null;
+    this.reverbNode = null;
+    this.reverbGain = null;
+    this.whiteNoiseBuf = null;
+    this.pinkNoiseBuf = null;
+    this.samples = new Map();
   }
 
   unlock() {
     if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC();
+      this.setupGraph();
     }
     if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
   }
 
+  setupGraph() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      this.compressor = ctx.createDynamicsCompressor();
+      this.compressor.threshold.setValueAtTime(-14, ctx.currentTime);
+      this.compressor.knee.setValueAtTime(12, ctx.currentTime);
+      this.compressor.ratio.setValueAtTime(6, ctx.currentTime);
+      this.compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+      this.compressor.release.setValueAtTime(0.14, ctx.currentTime);
+
+      this.masterGain = ctx.createGain();
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.88, ctx.currentTime);
+
+      this.reverbNode = ctx.createConvolver();
+      this.reverbNode.buffer = this.buildImpulseBuffer(ctx, 1.45, 2.7);
+      this.reverbGain = ctx.createGain();
+      this.reverbGain.gain.setValueAtTime(0.30, ctx.currentTime);
+
+      this.reverbNode.connect(this.reverbGain);
+      this.reverbGain.connect(this.masterGain);
+      this.masterGain.connect(this.compressor);
+      this.compressor.connect(ctx.destination);
+
+      this.whiteNoiseBuf = this.buildNoiseBuffer(ctx, 1.5, false);
+      this.pinkNoiseBuf = this.buildNoiseBuffer(ctx, 1.5, true);
+    } catch (_) {
+      this.masterGain = null;
+    }
+  }
+
+  buildImpulseBuffer(ctx, duration = 1.45, decay = 2.7) {
+    const rate = ctx.sampleRate;
+    const len = Math.max(1, Math.floor(rate * duration));
+    const buf = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, decay);
+        const raw = (Math.random() * 2 - 1) * env;
+        // Warm low-pass smoothing so reverb feels like a stone hall, never harsh hiss
+        lp = lp * 0.58 + raw * 0.42;
+        data[i] = lp;
+      }
+    }
+    return buf;
+  }
+
+  buildNoiseBuffer(ctx, duration = 1.5, pink = false) {
+    const rate = ctx.sampleRate;
+    const len = Math.max(1, Math.floor(rate * duration));
+    const buf = ctx.createBuffer(1, len, rate);
+    const data = buf.getChannelData(0);
+    if (!pink) {
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    } else {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+        b6 = w * 0.115926;
+      }
+    }
+    return buf;
+  }
+
   setMuted(flag) {
     this.muted = !!flag;
-  }
-
-  tone(freq, dur = 0.09, type = "triangle", gain = 0.1, endFreq = null) {
-    if (this.muted) return;
-    if (!this.ctx) this.unlock();
-    if (!this.ctx || this.ctx.state !== "running") return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (endFreq !== null) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    if (this.masterGain && this.ctx) {
+      try {
+        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.88, this.ctx.currentTime, 0.015);
+      } catch (_) {}
     }
-    g.gain.setValueAtTime(gain, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(g);
-    g.connect(this.ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.01);
   }
 
-  playClick() { this.tone(540, 0.045, "sine", 0.06, 690); }
-  playCardDraw() { this.tone(360, 0.07, "sine", 0.05, 620); }
-  playCardSlam() {
-    this.tone(150, 0.11, "triangle", 0.14, 55);
-    this.tone(310, 0.07, "sine", 0.06, 120);
+  canPlay() {
+    if (this.muted) return false;
+    if (!this.ctx) this.unlock();
+    return !!(this.ctx && this.ctx.state === "running" && this.masterGain);
   }
-  playRise25D() {
-    this.tone(240, 0.18, "triangle", 0.1, 660);
-    setTimeout(() => this.tone(520, 0.16, "sine", 0.07, 880), 65);
+
+  jitter(val, pct = 0.05) {
+    return val * (1 + (Math.random() * 2 - 1) * pct);
   }
-  playHit() { this.tone(175, 0.08, "sawtooth", 0.1, 65); }
-  playCrit() {
-    this.tone(420, 0.1, "sawtooth", 0.11, 130);
-    this.tone(880, 0.11, "triangle", 0.08, 480);
+
+  routeDryWet(node, wet = 0.16) {
+    node.connect(this.masterGain);
+    if (wet > 0 && this.reverbNode) {
+      const send = this.ctx.createGain();
+      send.gain.setValueAtTime(Math.min(1, wet), this.ctx.currentTime);
+      node.connect(send);
+      send.connect(this.reverbNode);
+    }
   }
-  playShoot() { this.tone(680, 0.065, "sine", 0.06, 300); }
-  playSpell() {
-    this.tone(280, 0.25, "sawtooth", 0.1, 780);
-    setTimeout(() => this.tone(540, 0.28, "triangle", 0.11, 180), 130);
+
+  // Hybrid layer: plug in real .mp3/.ogg/.wav samples to override any procedural SFX
+  async loadSample(name, url) {
+    if (!name || !url) return false;
+    try {
+      if (!this.ctx) this.unlock();
+      if (!this.ctx) return false;
+      const res = await fetch(url);
+      if (!res.ok) return false;
+      const arr = await res.arrayBuffer();
+      const decoded = await this.ctx.decodeAudioData(arr);
+      this.samples.set(name, decoded);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
-  playHeal() {
-    this.tone(523, 0.14, "sine", 0.08, 659);
-    setTimeout(() => this.tone(784, 0.18, "sine", 0.07, 1046), 80);
+
+  async loadSamples(map) {
+    if (!map || typeof map !== "object") return 0;
+    const entries = Object.entries(map);
+    const results = await Promise.all(entries.map(([k, u]) => this.loadSample(k, u)));
+    return results.filter(Boolean).length;
   }
-  playShatter() {
-    [980, 740, 520, 290].forEach((f, i) => {
-      setTimeout(() => this.tone(f, 0.11, "square", 0.06, f * 0.45), i * 32);
-    });
+
+  playSample(name, { gain = 0.8, rate = 1, jitter = 0.04, wet = 0.12 } = {}) {
+    if (!this.samples.has(name) || !this.canPlay()) return false;
+    try {
+      const ctx = this.ctx;
+      const src = ctx.createBufferSource();
+      src.buffer = this.samples.get(name);
+      src.playbackRate.setValueAtTime(this.jitter(rate, jitter), ctx.currentTime);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(gain, ctx.currentTime);
+      src.connect(g);
+      this.routeDryWet(g, wet);
+      src.start(ctx.currentTime);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
-  playPackFlip() {
-    this.tone(440, 0.14, "triangle", 0.09, 880);
-    setTimeout(() => this.tone(880, 0.2, "sine", 0.09, 1320), 90);
+
+  playOsc({
+    type = "triangle", freq = 440, endFreq = null, dur = 0.12, delay = 0,
+    gain = 0.12, attack = 0.008, wet = 0.18, filterFreq = null, filterType = "lowpass"
+  } = {}) {
+    if (!this.canPlay()) return;
+    try {
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime + delay;
+      const tEnd = t0 + dur;
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), tEnd);
+      }
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(gain, t0 + Math.min(attack, dur * 0.45));
+      env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      let out = env;
+      if (filterFreq !== null) {
+        const flt = ctx.createBiquadFilter();
+        flt.type = filterType;
+        flt.frequency.setValueAtTime(Math.max(40, filterFreq), t0);
+        osc.connect(flt);
+        flt.connect(env);
+      } else {
+        osc.connect(env);
+      }
+      this.routeDryWet(out, wet);
+      osc.start(t0);
+      osc.stop(tEnd + 0.03);
+    } catch (_) {}
   }
-  playVictory() {
-    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.tone(f, 0.25, "triangle", 0.11), i * 95));
+
+  playNoise({
+    pink = false, dur = 0.1, delay = 0, gain = 0.1, attack = 0.006,
+    filterType = "bandpass", freq = 1200, midFreq = null, endFreq = null, q = 1.2, wet = 0.16
+  } = {}) {
+    if (!this.canPlay()) return;
+    try {
+      const ctx = this.ctx;
+      const buf = pink ? this.pinkNoiseBuf : this.whiteNoiseBuf;
+      if (!buf) return;
+      const t0 = ctx.currentTime + delay;
+      const tEnd = t0 + dur;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const maxOffset = Math.max(0, buf.duration - dur - 0.05);
+      const offset = maxOffset > 0 ? Math.random() * maxOffset : 0;
+
+      const flt = ctx.createBiquadFilter();
+      flt.type = filterType;
+      flt.Q.setValueAtTime(q, t0);
+      flt.frequency.setValueAtTime(Math.max(40, freq), t0);
+      if (midFreq !== null) {
+        flt.frequency.exponentialRampToValueAtTime(Math.max(40, midFreq), t0 + dur * 0.42);
+      }
+      if (endFreq !== null) {
+        flt.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), tEnd);
+      }
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(gain, t0 + Math.min(attack, dur * 0.45));
+      env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      src.connect(flt);
+      flt.connect(env);
+      this.routeDryWet(env, wet);
+      src.start(t0, offset, dur + 0.02);
+      src.stop(tEnd + 0.03);
+    } catch (_) {}
   }
-  playDefeat() {
-    [392, 349, 294, 220].forEach((f, i) => setTimeout(() => this.tone(f, 0.26, "sawtooth", 0.07), i * 110));
+
+  playFM({
+    carrierFreq = 1200, carrierEnd = null, modFreq = 540, modDepth = 420,
+    dur = 0.14, delay = 0, gain = 0.1, attack = 0.004, wet = 0.28, carrierType = "sine", modType = "sine"
+  } = {}) {
+    if (!this.canPlay()) return;
+    try {
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime + delay;
+      const tEnd = t0 + dur;
+
+      const carrier = ctx.createOscillator();
+      carrier.type = carrierType;
+      carrier.frequency.setValueAtTime(Math.max(30, carrierFreq), t0);
+      if (carrierEnd !== null) {
+        carrier.frequency.exponentialRampToValueAtTime(Math.max(30, carrierEnd), tEnd);
+      }
+
+      const mod = ctx.createOscillator();
+      mod.type = modType;
+      mod.frequency.setValueAtTime(Math.max(20, modFreq), t0);
+
+      const modGain = ctx.createGain();
+      modGain.gain.setValueAtTime(modDepth, t0);
+      modGain.gain.exponentialRampToValueAtTime(Math.max(1, modDepth * 0.1), tEnd);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(gain, t0 + Math.min(attack, dur * 0.4));
+      env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      mod.connect(modGain);
+      modGain.connect(carrier.frequency);
+      carrier.connect(env);
+      this.routeDryWet(env, wet);
+
+      carrier.start(t0);
+      mod.start(t0);
+      carrier.stop(tEnd + 0.03);
+      mod.stop(tEnd + 0.03);
+    } catch (_) {}
   }
-  playLegendReveal() {
-    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-      setTimeout(() => {
-        this.tone(f, 0.34, "triangle", 0.1, f * 1.02);
-        this.tone(f * 2, 0.22, "sine", 0.04);
-      }, i * 68);
-    });
+
+  // ---- 18 Public SFX Methods (exact API preserved) ----
+
+  playClick() {
+    if (this.playSample("click", { gain: 0.65, wet: 0.06 })) return;
+    this.playNoise({ dur: 0.018, gain: 0.08, filterType: "bandpass", freq: this.jitter(1900, 0.06), q: 2.2, wet: 0.06 });
+    this.playOsc({ type: "triangle", freq: this.jitter(580, 0.04), endFreq: 720, dur: 0.055, gain: 0.065, attack: 0.004, wet: 0.06 });
   }
-  playShieldBreak() {
-    this.tone(1320, 0.12, "triangle", 0.09, 540);
-    setTimeout(() => this.tone(1760, 0.09, "sine", 0.06, 620), 28);
-  }
-  playFreeze() {
-    [1480, 1860, 2240].forEach((f, i) => setTimeout(() => this.tone(f, 0.14, "sine", 0.045, f * 0.85), i * 36));
-  }
+
   playWhoosh() {
-    this.tone(240, 0.12, "sine", 0.045, 520);
+    if (this.playSample("whoosh", { gain: 0.7, wet: 0.18 })) return;
+    this.playNoise({
+      pink: true, dur: 0.17, gain: 0.15, attack: 0.04,
+      filterType: "bandpass", freq: 320, midFreq: this.jitter(1850, 0.05), endFreq: 640, q: 1.8, wet: 0.18
+    });
+  }
+
+  playCardDraw() {
+    if (this.playSample("cardDraw", { gain: 0.7, wet: 0.12 })) return;
+    this.playNoise({
+      dur: 0.065, gain: 0.09, attack: 0.012,
+      filterType: "highpass", freq: this.jitter(2400, 0.05), endFreq: 4800, q: 0.9, wet: 0.12
+    });
+    this.playNoise({
+      pink: true, dur: 0.09, delay: 0.018, gain: 0.08, attack: 0.015,
+      filterType: "bandpass", freq: this.jitter(1150, 0.06), endFreq: 1650, q: 1.6, wet: 0.12
+    });
+  }
+
+  playCardSlam() {
+    if (this.playSample("cardSlam", { gain: 0.9, wet: 0.22 })) return;
+    this.playOsc({ type: "sine", freq: this.jitter(145, 0.05), endFreq: 42, dur: 0.16, gain: 0.26, attack: 0.003, wet: 0.22 });
+    this.playNoise({
+      pink: true, dur: 0.075, gain: 0.22, attack: 0.004,
+      filterType: "lowpass", freq: 360, endFreq: 140, q: 1.0, wet: 0.22
+    });
+    this.playOsc({ type: "triangle", freq: this.jitter(1420, 0.05), endFreq: 620, dur: 0.028, gain: 0.05, attack: 0.002, wet: 0.18 });
+  }
+
+  playRise25D() {
+    if (this.playSample("rise25D", { gain: 0.85, wet: 0.38 })) return;
+    this.playNoise({
+      pink: true, dur: 0.24, gain: 0.12, attack: 0.06,
+      filterType: "bandpass", freq: 400, endFreq: 2200, q: 1.5, wet: 0.38
+    });
+    this.playOsc({ type: "triangle", freq: this.jitter(260, 0.03), endFreq: 580, dur: 0.24, gain: 0.095, attack: 0.025, wet: 0.38, filterFreq: 2400 });
+    this.playOsc({ type: "triangle", freq: this.jitter(390, 0.03), endFreq: 870, dur: 0.22, delay: 0.02, gain: 0.075, attack: 0.025, wet: 0.38, filterFreq: 2800 });
+    this.playOsc({ type: "sine", freq: this.jitter(1320, 0.03), endFreq: 1760, dur: 0.26, delay: 0.09, gain: 0.055, attack: 0.015, wet: 0.45 });
+  }
+
+  playHit() {
+    if (this.playSample("hit", { gain: 0.85, wet: 0.20 })) return;
+    this.playOsc({ type: "sine", freq: this.jitter(155, 0.06), endFreq: 48, dur: 0.11, gain: 0.22, attack: 0.003, wet: 0.20 });
+    this.playNoise({
+      dur: 0.075, gain: 0.18, attack: 0.004,
+      filterType: "bandpass", freq: this.jitter(920, 0.07), endFreq: 380, q: 1.1, wet: 0.20
+    });
+    this.playFM({
+      carrierFreq: this.jitter(410, 0.06), carrierEnd: 170, modFreq: 190, modDepth: 260,
+      dur: 0.085, gain: 0.09, wet: 0.18
+    });
+  }
+
+  playCrit() {
+    if (this.playSample("crit", { gain: 0.92, wet: 0.34 })) return;
+    // Metallic steel ring (FM)
+    this.playFM({
+      carrierFreq: this.jitter(2100, 0.05), carrierEnd: 1100, modFreq: 780, modDepth: 900,
+      dur: 0.22, gain: 0.105, attack: 0.003, wet: 0.36
+    });
+    // Blade slash swoosh
+    this.playNoise({
+      dur: 0.13, gain: 0.22, attack: 0.006,
+      filterType: "bandpass", freq: this.jitter(3400, 0.05), endFreq: 850, q: 1.4, wet: 0.32
+    });
+    // Heavy sub impact
+    this.playOsc({ type: "sine", freq: this.jitter(125, 0.05), endFreq: 36, dur: 0.21, gain: 0.28, attack: 0.003, wet: 0.30 });
+  }
+
+  playShoot() {
+    if (this.playSample("shoot", { gain: 0.78, wet: 0.20 })) return;
+    this.playOsc({ type: "triangle", freq: this.jitter(980, 0.05), endFreq: 290, dur: 0.08, gain: 0.11, attack: 0.003, wet: 0.20 });
+    this.playNoise({
+      dur: 0.095, gain: 0.12, attack: 0.008,
+      filterType: "bandpass", freq: this.jitter(2300, 0.06), endFreq: 900, q: 2.2, wet: 0.22
+    });
+  }
+
+  playSpell() {
+    if (this.playSample("spell", { gain: 0.9, wet: 0.48 })) return;
+    // Ethereal D-power chord swell with swept lowpass
+    const freqs = [293.66, 440, 587.33];
+    freqs.forEach((f, idx) => {
+      this.playOsc({
+        type: "sawtooth", freq: this.jitter(f, 0.02), endFreq: f * 1.18,
+        dur: 0.36, delay: idx * 0.02, gain: 0.06, attack: 0.06, wet: 0.50, filterFreq: 1600
+      });
+    });
+    // Arcane swirl
+    this.playNoise({
+      pink: true, dur: 0.34, gain: 0.16, attack: 0.05,
+      filterType: "bandpass", freq: 520, midFreq: 2400, endFreq: 780, q: 2.0, wet: 0.48
+    });
+    // Detonation thump
+    this.playOsc({ type: "sine", freq: 185, endFreq: 62, dur: 0.26, delay: 0.14, gain: 0.22, attack: 0.008, wet: 0.46 });
+  }
+
+  playHeal() {
+    if (this.playSample("heal", { gain: 0.82, wet: 0.55 })) return;
+    const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+    notes.forEach((f, i) => {
+      const d = i * 0.058;
+      this.playOsc({ type: "triangle", freq: f, dur: 0.36, delay: d, gain: 0.085, attack: 0.012, wet: 0.55 });
+      this.playOsc({ type: "sine", freq: f * 2, dur: 0.28, delay: d + 0.01, gain: 0.032, attack: 0.015, wet: 0.60 });
+    });
+    this.playNoise({ dur: 0.26, delay: 0.05, gain: 0.035, attack: 0.06, filterType: "highpass", freq: 4500, wet: 0.58 });
+  }
+
+  playShieldBreak() {
+    if (this.playSample("shieldBreak", { gain: 0.88, wet: 0.46 })) return;
+    const shards = [2420, 2980, 3460, 4120, 4620];
+    shards.forEach((f, i) => {
+      const d = i * 0.022;
+      this.playNoise({
+        dur: 0.075, delay: d, gain: 0.095, attack: 0.002,
+        filterType: "bandpass", freq: this.jitter(f, 0.06), q: 4.5, wet: 0.46
+      });
+      this.playFM({
+        carrierFreq: this.jitter(f * 0.72, 0.05), carrierEnd: f * 0.46, modFreq: f * 0.41, modDepth: 320,
+        dur: 0.14, delay: d, gain: 0.048, wet: 0.48
+      });
+    });
+  }
+
+  playFreeze() {
+    if (this.playSample("freeze", { gain: 0.82, wet: 0.48 })) return;
+    this.playNoise({
+      dur: 0.14, gain: 0.11, attack: 0.006,
+      filterType: "bandpass", freq: 4200, endFreq: 6800, q: 3.2, wet: 0.48
+    });
+    [1760, 2349.32, 3135.96].forEach((f, i) => {
+      this.playFM({
+        carrierFreq: f, carrierEnd: f * 0.985, modFreq: f * 2.4, modDepth: 160,
+        dur: 0.32, delay: i * 0.045, gain: 0.052, wet: 0.52
+      });
+    });
+  }
+
+  playShatter() {
+    if (this.playSample("shatter", { gain: 0.9, wet: 0.42 })) return;
+    this.playOsc({ type: "sine", freq: 130, endFreq: 36, dur: 0.28, gain: 0.26, attack: 0.005, wet: 0.42 });
+    this.playNoise({
+      pink: true, dur: 0.26, gain: 0.20, attack: 0.005,
+      filterType: "lowpass", freq: 1800, endFreq: 260, q: 1.0, wet: 0.44
+    });
+    [1180, 860, 610, 410].forEach((f, i) => {
+      this.playFM({
+        carrierFreq: this.jitter(f, 0.05), carrierEnd: f * 0.48, modFreq: f * 0.62, modDepth: 280,
+        dur: 0.14, delay: i * 0.036, gain: 0.065, wet: 0.42
+      });
+    });
+  }
+
+  playPackFlip() {
+    if (this.playSample("packFlip", { gain: 0.85, wet: 0.40 })) return;
+    this.playNoise({
+      dur: 0.12, gain: 0.13, attack: 0.006,
+      filterType: "bandpass", freq: 2800, endFreq: 5200, q: 1.8, wet: 0.36
+    });
+    [440, 554.37, 659.25, 880].forEach((f, i) => {
+      this.playOsc({ type: "triangle", freq: f, dur: 0.24, delay: 0.04 + i * 0.055, gain: 0.08, attack: 0.01, wet: 0.42 });
+    });
+  }
+
+  playLegendReveal() {
+    if (this.playSample("legendReveal", { gain: 0.95, wet: 0.62 })) return;
+    // Warm filtered brass foundation
+    [130.81, 196.0].forEach((f) => {
+      this.playOsc({ type: "sawtooth", freq: f, dur: 0.78, gain: 0.095, attack: 0.08, wet: 0.58, filterFreq: 680 });
+    });
+    // Hearthstone-style ascending chime cascade
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5];
+    notes.forEach((f, i) => {
+      const d = 0.05 + i * 0.07;
+      this.playOsc({ type: "triangle", freq: f, dur: 0.52, delay: d, gain: 0.095, attack: 0.01, wet: 0.62 });
+      this.playOsc({ type: "sine", freq: f * 2, dur: 0.36, delay: d, gain: 0.036, attack: 0.012, wet: 0.66 });
+    });
+    // Airy shimmer tail
+    this.playNoise({ dur: 0.42, delay: 0.24, gain: 0.04, attack: 0.08, filterType: "highpass", freq: 5200, wet: 0.65 });
+  }
+
+  playVictory() {
+    if (this.playSample("victory", { gain: 0.95, wet: 0.58 })) return;
+    const chords = [
+      { delay: 0.00, dur: 0.26, notes: [261.63, 392.0, 523.25] },
+      { delay: 0.22, dur: 0.26, notes: [349.23, 440.0, 523.25] },
+      { delay: 0.44, dur: 0.28, notes: [392.0, 493.88, 587.33] },
+      { delay: 0.68, dur: 0.85, notes: [261.63, 329.63, 392.0, 523.25, 659.25] }
+    ];
+    chords.forEach((ch, ci) => {
+      ch.notes.forEach((f) => {
+        this.playOsc({
+          type: "sawtooth", freq: f, dur: ch.dur, delay: ch.delay,
+          gain: ci === 3 ? 0.058 : 0.048, attack: 0.02, wet: 0.58, filterFreq: ci === 3 ? 2100 : 1650
+        });
+      });
+    });
+    // Timpani accent on opening and final resolve
+    this.playOsc({ type: "sine", freq: 110, endFreq: 65, dur: 0.24, delay: 0.0, gain: 0.22, attack: 0.006, wet: 0.50 });
+    this.playOsc({ type: "sine", freq: 130.81, endFreq: 65.4, dur: 0.42, delay: 0.68, gain: 0.28, attack: 0.006, wet: 0.56 });
+  }
+
+  playDefeat() {
+    if (this.playSample("defeat", { gain: 0.9, wet: 0.54 })) return;
+    // Deep sombre pedal
+    this.playOsc({ type: "sawtooth", freq: 73.42, dur: 1.05, gain: 0.11, attack: 0.08, wet: 0.54, filterFreq: 320 });
+    // Descending low horn cadence D4 -> C4 -> Bb3 -> A3
+    [293.66, 261.63, 233.08, 220.0].forEach((f, i) => {
+      this.playOsc({
+        type: "sawtooth", freq: f, endFreq: f * 0.985,
+        dur: i === 3 ? 0.56 : 0.28, delay: i * 0.21,
+        gain: 0.068, attack: 0.03, wet: 0.54, filterFreq: 760
+      });
+    });
   }
 }
 
