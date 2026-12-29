@@ -1,8 +1,8 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.3.1";
-import { cardState } from "./state.js?v=4.3.1";
-import { sound } from "./audio.js?v=4.3.1";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.3.1";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.4.0";
+import { cardState } from "./state.js?v=4.4.0";
+import { sound } from "./audio.js?v=4.4.0";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.4.0";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -174,6 +174,7 @@ export class DuelEngine {
     this.aimLayer = null;
     this.boardLayer = null;
     this.unitLayer = null;
+    this.unitHudLayer = null;
     this.projLayer = null;
     this.vfxLayer = null;
     this.vfxAddLayer = null;
@@ -276,6 +277,7 @@ export class DuelEngine {
     this.boardLayer = new PIXI.Container();
     this.unitLayer = new PIXI.Container();
     this.unitLayer.sortableChildren = true;
+    this.unitHudLayer = new PIXI.Container();
     this.projLayer = new PIXI.Container();
     this.vfxLayer = new PIXI.Container();
     this.vfxAddLayer = new PIXI.Container();
@@ -291,7 +293,7 @@ export class DuelEngine {
 
     this.root.addChild(
       this.bgLayer, this.atmosphereLayer, this.scorchLayer, this.ambientLayer, this.pedestalLayer, this.aimLayer,
-      this.boardLayer, this.unitLayer, this.projLayer,
+      this.boardLayer, this.unitLayer, this.unitHudLayer, this.projLayer,
       this.vfxLayer, this.vfxAddLayer, this.textLayer, this.flashOverlay
     );
     this.app.stage.addChild(this.root);
@@ -347,7 +349,7 @@ export class DuelEngine {
     if (!this.app) return;
     [
       this.bgLayer, this.atmosphereLayer, this.scorchLayer, this.ambientLayer, this.pedestalLayer,
-      this.boardLayer, this.unitLayer, this.projLayer,
+      this.boardLayer, this.unitLayer, this.unitHudLayer, this.projLayer,
       this.vfxLayer, this.textLayer
     ].forEach((layer) => {
       while (layer.children.length > 0) {
@@ -687,6 +689,7 @@ export class DuelEngine {
         c.y = yPos;
         c.eventMode = "static";
         c.cursor = "pointer";
+        c.hitArea = new PIXI.Rectangle(-44, -68, 88, 126);
 
         if (this.assets?.vfx?.pedestal) {
           const pedSp = new PIXI.Sprite(this.assets.vfx.pedestal);
@@ -701,7 +704,7 @@ export class DuelEngine {
         const base = new PIXI.Graphics();
         base.lineStyle(1.4, side === "player" ? 0x38bdf8 : 0xf87171, 0.28);
         base.beginFill(side === "player" ? 0x0b162c : 0x220c14, 0.2);
-        base.drawRoundedRect(-40, -52, 80, 104, 10);
+        base.drawRoundedRect(-40, -24, 80, 74, 12);
         base.endFill();
         c.addChild(base);
 
@@ -709,7 +712,7 @@ export class DuelEngine {
         highlight.visible = false;
         highlight.lineStyle(3, side === "player" ? 0x34d399 : 0xf87171, 0.95);
         highlight.beginFill(side === "player" ? 0x34d399 : 0xf87171, 0.18);
-        highlight.drawRoundedRect(-42, -54, 84, 108, 12);
+        highlight.drawRoundedRect(-43, -27, 86, 80, 14);
         highlight.endFill();
         c.addChild(highlight);
 
@@ -967,7 +970,7 @@ export class DuelEngine {
       ch.destroy({ texture: false, baseTexture: false });
     }
     const keys = (keywords || []).filter(k => this.assets.icons?.[k]).slice(0, 4);
-    const size = 15;
+    const size = 14;
     const gap = 2;
     const totalW = keys.length * size + Math.max(0, keys.length - 1) * gap;
     keys.forEach((k, i) => {
@@ -982,21 +985,22 @@ export class DuelEngine {
   }
 
   createBoardVisual(cardDef, side, x, y) {
+    // 1. Perspective Card-Pedestal lying on the arena floor
     const cardWrap = new PIXI.Container();
     cardWrap.x = x;
-    cardWrap.y = y;
+    cardWrap.y = y + 14;
 
     const halo = new PIXI.Sprite(this.fxTextures.glow);
     halo.anchor.set(0.5);
-    halo.width = 128;
-    halo.height = 154;
+    halo.width = 132;
+    halo.height = 148;
     halo.tint = cardDef.rarity === "SSR" ? 0xfbbf24 : (side === "player" ? 0x34d399 : 0xf87171);
     halo.blendMode = PIXI.BLEND_MODES.ADD;
     halo.alpha = 0;
     cardWrap.addChild(halo);
 
     const glow = new PIXI.Graphics();
-    glow.lineStyle(3, cardDef.rarity === "SSR" ? 0xfbbf24 : (side === "player" ? 0x34d399 : 0xf87171), 0.9);
+    glow.lineStyle(3, cardDef.rarity === "SSR" ? 0xfbbf24 : (side === "player" ? 0x34d399 : 0xf87171), 0.92);
     glow.drawRoundedRect(-41, -53, 82, 106, 10);
     glow.visible = false;
     cardWrap.addChild(glow);
@@ -1029,65 +1033,22 @@ export class DuelEngine {
       cardWrap.addChild(fSp);
     }
 
-    const nameTxt = new PIXI.Text(cardDef.name, {
-      fontFamily: "Cinzel, Georgia, serif", fontSize: 8.2, fontWeight: "900",
-      fill: 0xfff7e0, stroke: 0x000000, strokeThickness: 2.5
-    });
-    nameTxt.anchor.set(0.5);
-    nameTxt.y = 30;
-    cardWrap.addChild(nameTxt);
-
-    const kwBar = new PIXI.Container();
-    kwBar.y = -47;
-    cardWrap.addChild(kwBar);
-
-    const facTex = cardDef.faction && this.assets.factions?.[cardDef.faction];
-    if (facTex) {
-      const fIco = new PIXI.Sprite(facTex);
-      fIco.anchor.set(0.5);
-      fIco.width = 16;
-      fIco.height = 16;
-      fIco.x = -29;
-      fIco.y = -39;
-      cardWrap.addChild(fIco);
-    }
-
-    const atkBg = new PIXI.Graphics();
-    atkBg.beginFill(0xd97706);
-    atkBg.lineStyle(1.5, 0xfff0be);
-    atkBg.drawCircle(-31, 44, 11);
-    atkBg.endFill();
-    cardWrap.addChild(atkBg);
-    const atkTxt = new PIXI.Text(String(cardDef.atk), { fontFamily: "Cinzel, Georgia, serif", fontSize: 11.5, fontWeight: "900", fill: 0xffffff });
-    atkTxt.anchor.set(0.5);
-    atkTxt.x = -31; atkTxt.y = 44;
-    cardWrap.addChild(atkTxt);
-
-    const hpBg = new PIXI.Graphics();
-    hpBg.beginFill(0xb91c1c);
-    hpBg.lineStyle(1.5, 0xfff0be);
-    hpBg.drawCircle(31, 44, 11);
-    hpBg.endFill();
-    cardWrap.addChild(hpBg);
-    const hpTxt = new PIXI.Text(String(cardDef.hp), { fontFamily: "Cinzel, Georgia, serif", fontSize: 11.5, fontWeight: "900", fill: 0xffffff });
-    hpTxt.anchor.set(0.5);
-    hpTxt.x = 31; hpTxt.y = 44;
-    cardWrap.addChild(hpTxt);
-
     const statusOverlay = new PIXI.Graphics();
     cardWrap.addChild(statusOverlay);
-    cardWrap.scale.set(1, 0.96);
+    cardWrap.scale.set(1, 0.68);
+    cardWrap.alpha = 0.92;
     this.boardLayer.addChild(cardWrap);
 
-    // 2.5D Stand-Up animated sprite
+    // 2. Always-Alive 2.5D Standing Sprite (enlarged +22% to +32% by rarity)
     const standWrap = new PIXI.Container();
     standWrap.x = x;
-    standWrap.y = y + 10;
-    standWrap.visible = false;
+    standWrap.y = y + 14;
+    standWrap.zIndex = Math.round(standWrap.y);
+    standWrap.visible = true;
 
     const standShadow = new PIXI.Graphics();
-    standShadow.beginFill(0x000000, 0.5);
-    standShadow.drawEllipse(0, 0, 26, 9.5);
+    standShadow.beginFill(0x000000, 0.52);
+    standShadow.drawEllipse(0, 2, 32, 11);
     standShadow.endFill();
     standWrap.addChild(standShadow);
 
@@ -1104,12 +1065,84 @@ export class DuelEngine {
     }
     sprite.anchor.set(cardDef.anchor?.[0] ?? 0.5, cardDef.anchor?.[1] ?? 0.88);
     const frameH = sprite.texture?.height || 90;
-    const sc = Math.min(1.32, Math.max(0.45, (cardDef.targetH || 84) / frameH));
+    const rarityBoost = cardDef.rarity === "SSR" ? 1.32 : (cardDef.rarity === "SR" ? 1.26 : 1.22);
+    const desiredH = (cardDef.targetH || 86) * rarityBoost;
+    const sc = Math.min(1.75, Math.max(0.62, desiredH / frameH));
     sprite.scale.set(sc);
     standWrap.addChild(sprite);
+
+    const shieldBubble = new PIXI.Graphics();
+    shieldBubble.lineStyle(2.4, 0x7dd3fc, 0.85);
+    shieldBubble.beginFill(0x38bdf8, 0.14);
+    shieldBubble.drawEllipse(0, -44, 34, 48);
+    shieldBubble.endFill();
+    shieldBubble.visible = false;
+    standWrap.addChild(shieldBubble);
+
     this.unitLayer.addChild(standWrap);
 
-    return { cardWrap, halo, glow, atkTxt, hpTxt, kwBar, statusOverlay, standWrap, sprite, sheet, dir: initDir, action: 0 };
+    // 3. Crisp Front HUD Plate above 2.5D sprites (never occluded)
+    const hudWrap = new PIXI.Container();
+    hudWrap.x = x;
+    hudWrap.y = y + 46;
+
+    const namePill = new PIXI.Graphics();
+    namePill.beginFill(0x090d18, 0.86);
+    namePill.lineStyle(1.1, 0xe5be67, 0.55);
+    namePill.drawRoundedRect(-30, -10, 60, 18, 6);
+    namePill.endFill();
+    hudWrap.addChild(namePill);
+
+    const rawName = String(cardDef.name || "");
+    const shortName = rawName.length > 12 ? `${rawName.slice(0, 11)}…` : rawName;
+    const nameTxt = new PIXI.Text(shortName, {
+      fontFamily: "Cinzel, Georgia, serif", fontSize: 7.6, fontWeight: "900",
+      fill: 0xfff7e0, stroke: 0x000000, strokeThickness: 2
+    });
+    nameTxt.anchor.set(0.5);
+    nameTxt.y = -1;
+    hudWrap.addChild(nameTxt);
+
+    const kwBar = new PIXI.Container();
+    kwBar.y = 13;
+    hudWrap.addChild(kwBar);
+
+    const facTex = cardDef.faction && this.assets.factions?.[cardDef.faction];
+    if (facTex) {
+      const fIco = new PIXI.Sprite(facTex);
+      fIco.anchor.set(0.5);
+      fIco.width = 15;
+      fIco.height = 15;
+      fIco.x = -33;
+      fIco.y = -18;
+      hudWrap.addChild(fIco);
+    }
+
+    const atkBg = new PIXI.Graphics();
+    atkBg.beginFill(0xd97706);
+    atkBg.lineStyle(1.5, 0xfff0be);
+    atkBg.drawCircle(-33, 0, 11.5);
+    atkBg.endFill();
+    hudWrap.addChild(atkBg);
+    const atkTxt = new PIXI.Text(String(cardDef.atk), { fontFamily: "Cinzel, Georgia, serif", fontSize: 11.5, fontWeight: "900", fill: 0xffffff });
+    atkTxt.anchor.set(0.5);
+    atkTxt.x = -33; atkTxt.y = 0;
+    hudWrap.addChild(atkTxt);
+
+    const hpBg = new PIXI.Graphics();
+    hpBg.beginFill(0xb91c1c);
+    hpBg.lineStyle(1.5, 0xfff0be);
+    hpBg.drawCircle(33, 0, 11.5);
+    hpBg.endFill();
+    hudWrap.addChild(hpBg);
+    const hpTxt = new PIXI.Text(String(cardDef.hp), { fontFamily: "Cinzel, Georgia, serif", fontSize: 11.5, fontWeight: "900", fill: 0xffffff });
+    hpTxt.anchor.set(0.5);
+    hpTxt.x = 33; hpTxt.y = 0;
+    hudWrap.addChild(hpTxt);
+
+    this.unitHudLayer.addChild(hudWrap);
+
+    return { cardWrap, hudWrap, halo, glow, atkTxt, hpTxt, kwBar, statusOverlay, standWrap, shieldBubble, sprite, sheet, dir: initDir, action: 0, inCombat: false };
   }
 
   refreshUnitCard(u) {
@@ -1118,6 +1151,8 @@ export class DuelEngine {
     u.hpTxt.text = String(u.hp);
     const activeKws = (u.keywords || []).filter(k => k !== "divine_shield" || u.shield);
     this.renderUnitKwBar(u.kwBar, activeKws);
+    if (u.shieldBubble) u.shieldBubble.visible = !!u.shield;
+    if (u.sprite) u.sprite.tint = u.frozen ? 0x93c5fd : 0xffffff;
     u.statusOverlay.clear();
     if (u.shield) {
       u.statusOverlay.lineStyle(2.8, 0x7dd3fc, 0.95);
@@ -1136,7 +1171,7 @@ export class DuelEngine {
     u.glow.visible = ready;
     if (!ready) {
       u.halo.alpha = 0;
-      u.cardWrap.y = u.homeY;
+      u.cardWrap.y = u.homeY + 14;
     }
   }
 
@@ -1160,38 +1195,66 @@ export class DuelEngine {
     });
   }
 
-  async riseFromCard(u) {
-    sound.playRise25D();
+  async riseFromCard(u, isSummon = false) {
+    u.inCombat = true;
     u.standWrap.visible = true;
     u.standWrap.x = u.homeX;
-    u.standWrap.y = u.homeY + 12;
+    u.standWrap.y = u.homeY + 14;
     u.standWrap.zIndex = Math.round(u.standWrap.y);
-    u.cardWrap.alpha = 0.62;
+    u.cardWrap.alpha = 0.72;
     const col = u.card.rarity === "SSR" ? 0xfbbf24 : (u.side === "player" ? 0x38bdf8 : 0xf87171);
-    this.spawnRunePulse(u.homeX, u.homeY, col, 1.05, 420);
-    this.spawnParticles(u.homeX, u.homeY + 8, {
-      count: 10, tex: "star", colors: [col, 0xffffff],
-      speedMin: 35, speedMax: 95, vyBias: -55, sizeMin: 0.16, sizeMax: 0.34, lifeMin: 0.32, lifeMax: 0.55
-    });
-    await this.tween(230, (t) => {
-      const e = 1 - Math.pow(1 - t, 3);
-      u.standWrap.scale.set(0.18 + 0.82 * e);
-      u.cardWrap.scale.set(1, 0.96 - 0.16 * e);
-    });
-    u.standWrap.scale.set(1);
+
+    if (isSummon) {
+      sound.playRise25D();
+      this.spawnRunePulse(u.homeX, u.homeY + 12, col, 1.15, 460);
+      this.spawnParticles(u.homeX, u.homeY + 10, {
+        count: 14, tex: "star", colors: [col, 0xffffff],
+        speedMin: 40, speedMax: 110, vyBias: -65, sizeMin: 0.18, sizeMax: 0.38, lifeMin: 0.34, lifeMax: 0.58
+      });
+      await this.tween(240, (t) => {
+        const alpha = Math.min(1, t * 1.6);
+        // Smooth overshoot pop: 0.15 -> 1.08 -> 1.0
+        const s = t < 0.7
+          ? 0.15 + (0.93) * (1 - Math.pow(1 - t / 0.7, 3))
+          : 1.08 - 0.08 * ((t - 0.7) / 0.3);
+        u.standWrap.alpha = alpha;
+        u.standWrap.scale.set(s);
+      });
+      u.standWrap.alpha = 1;
+      u.standWrap.scale.set(1);
+    } else if (u.standWrap.scale.x < 1.06) {
+      sound.playRise25D();
+      this.spawnRunePulse(u.homeX, u.homeY + 12, col, 0.92, 300);
+      this.spawnParticles(u.homeX, u.homeY + 10, {
+        count: 8, tex: "spark", colors: [col, 0xffffff],
+        speedMin: 35, speedMax: 85, vyBias: -45, sizeMin: 0.16, sizeMax: 0.32, lifeMin: 0.25, lifeMax: 0.42
+      });
+      const startS = u.standWrap.scale.x || 1;
+      await this.tween(160, (t) => {
+        const e = 1 - Math.pow(1 - t, 3);
+        u.standWrap.scale.set(startS + (1.13 - startS) * e);
+      });
+      u.standWrap.scale.set(1.13);
+    }
   }
 
   async foldIntoCard(u) {
     if (u.dead) return;
-    await this.tween(190, (t) => {
-      const e = t * t;
-      u.standWrap.scale.set(1 - 0.82 * e);
-      u.cardWrap.scale.set(1, 0.8 + 0.16 * e);
+    const startS = u.standWrap.scale.x || 1;
+    await this.tween(150, (t) => {
+      const e = 1 - Math.pow(1 - t, 2);
+      u.standWrap.scale.set(startS + (1.0 - startS) * e);
     });
-    u.standWrap.visible = false;
+    u.standWrap.visible = true;
+    u.standWrap.alpha = 1;
     u.standWrap.scale.set(1);
-    u.cardWrap.alpha = 1;
-    u.cardWrap.scale.set(1, 0.96);
+    u.standWrap.x = u.homeX;
+    u.standWrap.y = u.homeY + 14;
+    u.standWrap.zIndex = Math.round(u.standWrap.y);
+    this.setSpriteAnim(u, u.side === "player" ? 4 : 0, 0, true, 0.16);
+    u.cardWrap.alpha = 0.92;
+    u.cardWrap.scale.set(1, 0.68);
+    u.inCombat = false;
     this.refreshUnitCard(u);
   }
 
@@ -1687,13 +1750,15 @@ export class DuelEngine {
       ...vis
     };
     this.board[side][slotIdx] = u;
+    u.standWrap.scale.set(0.15);
+    u.standWrap.alpha = 0;
     this.refreshUnitCard(u);
 
     const isSSR = cardDef.rarity === "SSR";
     sound.playCardSlam();
     await this.tween(160, (t) => {
       const s = 1.5 - 0.5 * (1 - Math.pow(1 - t, 3));
-      u.cardWrap.scale.set(s, s * 0.96);
+      u.cardWrap.scale.set(s, s * 0.68);
     });
 
     if (isSSR) {
@@ -1720,7 +1785,7 @@ export class DuelEngine {
       });
     }
 
-    await this.riseFromCard(u);
+    await this.riseFromCard(u, true);
     this.setSpriteAnim(u, side === "player" ? 4 : 0, cardDef.battlecry ? 7 : 0, false, 0.2);
 
     if (cardDef.battlecry) await this.triggerBattlecry(u);
@@ -1878,7 +1943,7 @@ export class DuelEngine {
     // Quick hit tint flash & micro recoil
     if (u.sprite) {
       u.sprite.tint = isVenom ? 0x86efac : 0xff9999;
-      setTimeout(() => { if (u && !u.dead && u.sprite) u.sprite.tint = 0xffffff; }, 110);
+      setTimeout(() => { if (u && !u.dead && u.sprite) u.sprite.tint = u.frozen ? 0x93c5fd : 0xffffff; }, 110);
     }
     if (isVenom) {
       this.spawnShockwave(u.homeX, u.homeY, 0x4ade80, 1.3, 340, 0.9);
@@ -1902,8 +1967,10 @@ export class DuelEngine {
       this.spawnShatter(u.homeX, u.homeY, u.card.rarity === "SSR" ? 0xfbbf24 : 0x38bdf8);
       this.boardLayer.removeChild(u.cardWrap);
       this.unitLayer.removeChild(u.standWrap);
+      if (u.hudWrap) this.unitHudLayer.removeChild(u.hudWrap);
       u.cardWrap.destroy({ children: true, texture: false, baseTexture: false });
       u.standWrap.destroy({ children: true, texture: false, baseTexture: false });
+      if (u.hudWrap) u.hudWrap.destroy({ children: true, texture: false, baseTexture: false });
       for (const bid of [...this.triggeredBonds[u.side]]) {
         const b = getBonds().find(x => x.id === bid);
         if (b && b.cards.includes(u.card.id)) this.triggeredBonds[u.side].delete(bid);
@@ -2181,7 +2248,7 @@ export class DuelEngine {
     const jobs = [];
     if (!att.dead) {
       jobs.push((async () => {
-        if (!isRanged) await this.runUnitTo(att, att.homeX, att.homeY + 12, 500);
+        if (!isRanged) await this.runUnitTo(att, att.homeX, att.homeY + 14, 500);
         await this.foldIntoCard(att);
       })());
     }
@@ -2550,11 +2617,15 @@ export class DuelEngine {
       if (u.glow.visible) {
         u.glow.alpha = 0.5 + 0.5 * pAlpha;
         u.halo.alpha = 0.18 + 0.18 * pAlpha;
-        if (!u.standWrap.visible) {
-          u.cardWrap.y = u.homeY + Math.sin(this.pulseTimer * 3.8 + i * 0.9) * 2.2;
+        if (!u.inCombat && !this.busy) {
+          const s = 1 + Math.sin(this.pulseTimer * 4.2 + i * 0.9) * 0.028;
+          u.standWrap.scale.set(s);
         }
       } else {
         u.halo.alpha = 0;
+        if (!u.inCombat && !this.busy) {
+          u.standWrap.scale.set(1);
+        }
       }
     }
 
