@@ -48,7 +48,6 @@ export const ICONS_REL = {
   medal: "assets/ui/icon_medal.webp",
   brand: "assets/ui/brand_crest.webp",
   logo: "assets/ui/logo_magic_etheria.webp",
-  logo_anim: "assets/ui/logo_magic_etheria_anim.webp",
   constellation: "assets/ui/icon_constellation.webp",
   victory: "assets/ui/crest_victory.webp",
   defeat: "assets/ui/crest_defeat.webp",
