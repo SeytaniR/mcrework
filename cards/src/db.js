@@ -59,7 +59,7 @@ export async function loadDb() {
     // ignore corrupt override and fall back to JSON file
   }
 
-  const res = await fetch(`${baseUrl}data/cards_db.json?v=4.1.0`, { cache: "no-store" });
+  const res = await fetch(`${baseUrl}data/cards_db.json?v=4.2.0`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Falha ao carregar cards_db.json (${res.status})`);
   activeDb = await res.json();
   rebuildIndexes();
