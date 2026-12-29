@@ -1,6 +1,6 @@
 // Magic Etheria — Full Admin Database Studio (343+ Cards · Live 2.5D PixiJS Tester)
-import { loadDb, getDb, saveAdminDb, resetAdminDb, hasAdminOverrides, resolveAsset, ROLE_LABELS } from "../src/db.js";
-import { FRAMES_REL, ICONS_REL, getAnimFrames } from "../src/assets.js";
+import { loadDb, getDb, saveAdminDb, resetAdminDb, hasAdminOverrides, resolveAsset, ROLE_LABELS } from "../src/db.js?v=4.3.1";
+import { FRAMES_REL, ICONS_REL, getAnimFrames } from "../src/assets.js?v=4.3.1";
 
 function ico(key, cls = "a-ico") {
   const rel = ICONS_REL[key];

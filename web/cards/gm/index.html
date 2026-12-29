@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=4.3.0">
+  <link rel="stylesheet" href="../styles.css?v=4.3.1">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
   <script>window.ETHERIA_ROUTE = "gm"; window.ETHERIA_BASE = "../";</script>
 </head>
@@ -63,7 +63,10 @@
           <div class="lhb-content">
             <div class="hero-logo-wrap">
               <div class="hero-logo-aura"></div>
-              <img class="hero-logo-img" src="../assets/ui/logo_magic_etheria.webp?v=4.3.0" alt="Magic Etheria">
+              <div class="hero-logo-stage">
+                <img class="hero-logo-img" src="../assets/ui/logo_magic_etheria.webp?v=4.3.1" alt="Magic Etheria">
+                <div class="hero-logo-sheen" aria-hidden="true"></div>
+              </div>
             </div>
             <div class="lhb-kicker">SANDBOX GM · <span id="lobby-total-cards">343</span> CARTAS DESBLOQUEADAS</div>
             <h1>Testar Arenas 2.5D</h1>
@@ -216,7 +219,7 @@
         <div id="turn-banner" class="hidden">SEU TURNO</div>
         <div id="duel-hint" class="duel-hint hidden"></div>
         <div id="duel-loader" class="hidden">
-          <img class="loader-logo" src="../assets/ui/logo_magic_etheria.webp?v=4.3.0" alt="Magic Etheria">
+          <img class="loader-logo" src="../assets/ui/logo_magic_etheria.webp?v=4.3.1" alt="Magic Etheria">
           <div class="loader-crest-wrap">
             <div class="loader-spinner"></div>
             <img class="loader-crest" src="../assets/ui/brand_crest.webp" alt="">
@@ -377,6 +380,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="../src/main.js?v=4.3.0"></script>
+  <script type="module" src="../src/main.js?v=4.3.1"></script>
 </body>
 </html>

@@ -20,8 +20,6 @@ export class UiVfxEngine {
     this.w = 0;
     this.h = 0;
     this.paused = false;
-    this.reducedMotion = typeof window !== "undefined" &&
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.rafId = 0;
     this.lastTs = 0;
     this.time = 0;
@@ -68,7 +66,7 @@ export class UiVfxEngine {
     this.boundVis = () => this.onVisibilityChange();
     this.boundLoop = (ts) => this.loop(ts);
     this.boundTap = (e) => {
-      if (this.paused || this.reducedMotion) return;
+      if (this.paused) return;
       if (e.target && (e.target.closest("button") || e.target.closest(".arena-card") || e.target.closest(".deck-card-wrap"))) {
         this.burstAt(e.clientX, e.clientY, "gold", 8);
       }
@@ -146,7 +144,7 @@ export class UiVfxEngine {
   }
 
   startLoop() {
-    if (this.rafId || !this.canvas || !this.ctx || this.reducedMotion) return;
+    if (this.rafId || !this.canvas || !this.ctx) return;
     this.lastTs = performance.now();
     this.rafId = requestAnimationFrame(this.boundLoop);
   }
@@ -181,7 +179,7 @@ export class UiVfxEngine {
   }
 
   burstAt(clientX, clientY, theme = "gold", count = 24) {
-    if (!this.canvas || this.paused || this.reducedMotion) return;
+    if (!this.canvas || this.paused) return;
     this.resize();
     const rect = this.canvas.getBoundingClientRect();
     const x = clientX - rect.left;
@@ -224,7 +222,7 @@ export class UiVfxEngine {
   }
 
   packRipExplosion(el) {
-    if (!el || this.paused || this.reducedMotion) return;
+    if (!el || this.paused) return;
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -234,7 +232,7 @@ export class UiVfxEngine {
   }
 
   startCelebration(win) {
-    if (!this.canvas || this.reducedMotion) return;
+    if (!this.canvas) return;
     this.clearBursts();
     this.resume();
     const fire = (rx, ry, theme, count) => {
@@ -279,6 +277,7 @@ export class UiVfxEngine {
     this.lastTs = ts;
     this.time += dt;
 
+    if (this.w <= 1 || this.h <= 1) this.resize();
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.w, this.h);
 
@@ -393,29 +392,46 @@ export class UiVfxEngine {
     const rw = lRect.width;
     const rh = lRect.height;
 
-    const t = this.time * 1.42;
-    const gx = cx + Math.cos(t) * (rw * 0.44);
-    const gy = cy + Math.sin(t * 2.0) * (rh * 0.27) + Math.sin(t) * (rh * 0.22);
+    const t = this.time * 1.55;
+    const gx = cx + Math.cos(t) * (rw * 0.46);
+    const gy = cy + Math.sin(t * 2.0) * (rh * 0.28) + Math.sin(t) * (rh * 0.23);
 
     const wt = t + Math.PI;
-    const wx = cx + Math.cos(wt) * (rw * 0.41);
+    const wx = cx + Math.cos(wt) * (rw * 0.42);
     const wy = cy + Math.sin(wt) * (rh * 0.34);
 
-    this.cometTrail.push({ x: gx, y: gy });
-    if (this.cometTrail.length > 20) this.cometTrail.shift();
-    this.wispTrail.push({ x: wx, y: wy });
-    if (this.wispTrail.length > 14) this.wispTrail.shift();
+    // Guard against stretched trails during fast scroll
+    if (this.cometTrail.length > 0) {
+      const last = this.cometTrail[this.cometTrail.length - 1];
+      if (Math.hypot(gx - last.x, gy - last.y) > 95) {
+        this.cometTrail.length = 0;
+        this.wispTrail.length = 0;
+      }
+    }
 
-    // Draw sapphire ethereal wisp trail
+    this.cometTrail.push({ x: gx, y: gy });
+    if (this.cometTrail.length > 28) this.cometTrail.shift();
+    this.wispTrail.push({ x: wx, y: wy });
+    if (this.wispTrail.length > 22) this.wispTrail.shift();
+
+    // Draw sapphire counter-rotating wisp trail
     if (this.wispTrail.length > 2) {
       ctx.lineCap = "round";
       for (let i = 1; i < this.wispTrail.length; i++) {
         const p0 = this.wispTrail[i - 1];
         const p1 = this.wispTrail[i];
         const k = i / this.wispTrail.length;
-        ctx.globalAlpha = k * 0.52;
+        ctx.globalAlpha = k * 0.68;
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 0.8 + k * 4.2;
+        ctx.lineWidth = 1.2 + k * 6.4;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = k * 0.85;
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 0.6 + k * 2.4;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
@@ -423,24 +439,33 @@ export class UiVfxEngine {
       }
     }
 
-    // Draw tapered golden plasma comet tail + white-hot core
+    // Draw golden plasma comet tail: amber halo + gold body + white-hot core
     if (this.cometTrail.length > 2) {
       ctx.lineCap = "round";
       for (let i = 1; i < this.cometTrail.length; i++) {
         const p0 = this.cometTrail[i - 1];
         const p1 = this.cometTrail[i];
         const k = i / this.cometTrail.length;
-        ctx.globalAlpha = k * 0.72;
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1.0 + k * 6.5;
+
+        ctx.globalAlpha = k * 0.42;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2.0 + k * 12.0;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
         ctx.stroke();
 
-        ctx.globalAlpha = k * 0.92;
-        ctx.strokeStyle = "#fff9dc";
-        ctx.lineWidth = 0.4 + k * 2.6;
+        ctx.globalAlpha = k * 0.84;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.2 + k * 7.2;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = k * 0.96;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 0.6 + k * 3.0;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
@@ -448,55 +473,56 @@ export class UiVfxEngine {
       }
     }
 
-    // Comet glowing head & spinning 4-point star
+    // Radiant comet heads & spinning 4-point stars
     if (this.glowSprite) {
-      ctx.globalAlpha = 0.95;
-      ctx.drawImage(this.glowSprite, gx - 20, gy - 20, 40, 40);
-      ctx.globalAlpha = 0.65;
-      ctx.drawImage(this.glowSprite, wx - 13, wy - 13, 26, 26);
+      ctx.globalAlpha = 1.0;
+      ctx.drawImage(this.glowSprite, gx - 27, gy - 27, 54, 54);
+      ctx.globalAlpha = 0.82;
+      ctx.drawImage(this.glowSprite, wx - 18, wy - 18, 36, 36);
     }
-    ctx.globalAlpha = 0.98;
+    ctx.globalAlpha = 1.0;
     ctx.fillStyle = "#ffffff";
-    this.drawStar(ctx, gx, gy, 7.5, this.time * 2.6);
+    this.drawStar(ctx, gx, gy, 10.5, this.time * 2.8);
     ctx.fillStyle = "#bae6fd";
-    ctx.globalAlpha = 0.85;
-    this.drawStar(ctx, wx, wy, 4.5, -this.time * 2.1);
+    ctx.globalAlpha = 0.92;
+    this.drawStar(ctx, wx, wy, 6.5, -this.time * 2.3);
 
-    // 3 subtle pulsing glints on logo gems (M peak, C peak, central sapphire crystal)
+    // 4 pulsing glints on logo gems (M peak, C peak, central sapphire, A base)
     const glints = [
-      { x: cx - rw * 0.21, y: cy - rh * 0.34, phase: 0.0, col: "#fff6cc", sz: 6.5 },
-      { x: cx + rw * 0.22, y: cy - rh * 0.32, phase: 2.1, col: "#fff6cc", sz: 6.0 },
-      { x: cx, y: cy - rh * 0.02, phase: 4.0, col: "#bae6fd", sz: 7.0 }
+      { x: cx - rw * 0.21, y: cy - rh * 0.34, phase: 0.0, col: "#fff6cc", sz: 8.2 },
+      { x: cx + rw * 0.22, y: cy - rh * 0.32, phase: 1.7, col: "#fff6cc", sz: 7.5 },
+      { x: cx, y: cy - rh * 0.02, phase: 3.4, col: "#bae6fd", sz: 9.0 },
+      { x: cx + rw * 0.25, y: cy + rh * 0.26, phase: 4.9, col: "#fde68a", sz: 7.8 }
     ];
     for (let i = 0; i < glints.length; i++) {
       const gl = glints[i];
-      const wave = Math.max(0, Math.sin(this.time * 2.3 + gl.phase));
-      if (wave < 0.15) continue;
-      ctx.globalAlpha = Math.pow(wave, 1.8) * 0.95;
+      const wave = Math.max(0, Math.sin(this.time * 2.4 + gl.phase));
+      if (wave < 0.14) continue;
+      ctx.globalAlpha = Math.pow(wave, 1.6) * 0.98;
       ctx.fillStyle = gl.col;
-      this.drawStar(ctx, gl.x, gl.y, gl.sz * wave, this.time * 0.6 + gl.phase);
+      this.drawStar(ctx, gl.x, gl.y, gl.sz * wave, this.time * 0.7 + gl.phase);
     }
 
-    // Emit gentle stardust sparks from the comet head using the pre-allocated pool
+    // Continuous stardust rain from both comet heads (object-pooled)
     this.cometSparkAcc += dt;
-    if (this.cometSparkAcc >= 0.048) {
+    if (this.cometSparkAcc >= 0.028) {
       this.cometSparkAcc = 0;
       const p = this.allocParticle();
-      const useBlue = Math.random() < 0.32;
+      const useBlue = Math.random() < 0.36;
       p.active = true;
       p.x = useBlue ? wx : gx;
       p.y = useBlue ? wy : gy;
-      p.vx = (Math.random() - 0.5) * 32;
-      p.vy = (Math.random() - 0.5) * 24 + 8;
-      p.size = 1.6 + Math.random() * 2.2;
-      p.life = 0.45 + Math.random() * 0.38;
+      p.vx = (Math.random() - 0.5) * 38;
+      p.vy = (Math.random() - 0.5) * 28 + 12;
+      p.size = 1.8 + Math.random() * 2.6;
+      p.life = 0.52 + Math.random() * 0.42;
       p.maxLife = p.life;
-      p.gravity = 32;
+      p.gravity = 36;
       p.drag = 0.96;
       p.color = useBlue ? "#7dd3fc" : "#fde68a";
-      p.shape = Math.random() < 0.6 ? 1 : 0;
+      p.shape = Math.random() < 0.65 ? 1 : 0;
       p.rot = Math.random() * Math.PI;
-      p.vrot = (Math.random() - 0.5) * 4;
+      p.vrot = (Math.random() - 0.5) * 4.5;
     }
   }
 }
