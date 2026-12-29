@@ -1,4 +1,4 @@
-// Etheria Cards — Unified Database Layer shared by Jogador, GM, and Admin routes
+// Magic Etheria — Unified Database Layer shared by Jogador, GM, and Admin routes
 const ADMIN_DB_KEY = "etheria_cards_admin_db_v1";
 
 let activeDb = null;
@@ -55,7 +55,7 @@ export async function loadDb() {
     // ignore corrupt override and fall back to JSON file
   }
 
-  const res = await fetch(`${baseUrl}data/cards_db.json?v=2.0.0`, { cache: "no-store" });
+  const res = await fetch(`${baseUrl}data/cards_db.json?v=3.0.0`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Falha ao carregar cards_db.json (${res.status})`);
   activeDb = await res.json();
   rebuildIndexes();
@@ -81,7 +81,7 @@ export function getSkills() {
 }
 
 export function getKeywordMeta(id) {
-  return (getSkills().keywords || []).find(k => k.id === id) || { id, label: id, icon: "✦", desc: "" };
+  return (getSkills().keywords || []).find(k => k.id === id) || { id, label: id, icon: "assets/ui/icon_constellation.webp", desc: "" };
 }
 
 export function getArenas() {

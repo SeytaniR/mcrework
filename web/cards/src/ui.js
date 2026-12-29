@@ -1,11 +1,16 @@
-// Etheria Cards — Scalable Mobile Portrait UI Controller (343+ Cards · Jogador & GM)
+// Magic Etheria — Scalable Mobile Portrait UI Controller (343+ Cards · Jogador & GM)
 import {
   getEnabledCards, getCard, getArenas, getConfig, getSkills, getKeywordMeta,
   resolveAsset, getRouteMode, ROLE_LABELS
 } from "./db.js";
-import { FRAMES_REL, preloadDuelAssets } from "./assets.js";
+import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js";
 import { cardState } from "./state.js";
 import { sound } from "./audio.js";
+
+function ico(key, cls = "inline-ico") {
+  const rel = ICONS_REL[key];
+  return rel ? `<img class="${cls}" src="${resolveAsset(rel)}" alt="">` : "";
+}
 
 const PAGE_SIZE = 24;
 
@@ -66,17 +71,21 @@ export class CardsUI {
     document.querySelectorAll("#modal-overlay .modal-card").forEach(c => c.classList.add("hidden"));
   }
 
-  kwIconStr(keywords) {
-    const map = { taunt: "🛡️", rush: "⚡", ranged: "🏹", divine_shield: "💠", lifesteal: "🩸", venom: "☠️", double_strike: "⚔️" };
-    return (keywords || []).map(k => map[k] || "").join("");
+  kwIconsHtml(card) {
+    if (card.kind === "spell") return "MAGIA";
+    const parts = (card.keywords || [])
+      .filter(k => ICONS_REL[k])
+      .slice(0, 4)
+      .map(k => ico(k, "kw-ico"));
+    if (card.battlecry) parts.push(ico("battlecry", "kw-ico"));
+    if (card.deathrattle) parts.push(ico("deathrattle", "kw-ico"));
+    return parts.join("");
   }
 
   buildCardHtml(card, opts = {}) {
     const frameSrc = resolveAsset(FRAMES_REL[card.rarity] || FRAMES_REL.R);
     const artSrc = resolveAsset(card.art);
-    const kwIcons = card.kind === "spell"
-      ? "MAGIA"
-      : `${this.kwIconStr(card.keywords)}${card.battlecry ? "✨" : ""}${card.deathrattle ? "💫" : ""}`;
+    const kwIcons = this.kwIconsHtml(card);
     const statsHtml = card.kind === "unit"
       ? `<div class="tcg-atk">${card.atk}</div><div class="tcg-hp">${card.hp}</div>`
       : "";
@@ -311,7 +320,8 @@ export class CardsUI {
   renderTopBar() {
     this.$("res-gold").textContent = this.isGm ? "∞" : String(cardState.data.gold);
     this.$("res-crystals").textContent = this.isGm ? "∞" : String(cardState.data.crystals);
-    this.$("btn-mute").textContent = cardState.data.muted ? "🔇" : "🔊";
+    const muteImg = this.$("btn-mute-img");
+    if (muteImg) muteImg.src = resolveAsset(cardState.data.muted ? ICONS_REL.sound_off : ICONS_REL.sound_on);
   }
 
   renderDuelTab() {
@@ -332,11 +342,11 @@ export class CardsUI {
         <div class="arena-card-content">
           <img class="arena-boss-thumb" src="${resolveAsset(arena.commanderAvatar)}" alt="${arena.commanderName}">
           <div class="arena-info">
-            <span class="arena-tag">${wins > 0 ? `✓ ${wins} VITÓRIA${wins > 1 ? "S" : ""}` : arena.difficulty.toUpperCase()}</span>
+            <span class="arena-tag">${wins > 0 ? `${ico("medal", "mini-ico")} ${wins} VITÓRIA${wins > 1 ? "S" : ""}` : arena.difficulty.toUpperCase()}</span>
             <div class="arena-name">${arena.name}</div>
             <div class="arena-meta">
-              <span>👑 ${arena.commanderName} (${arena.commanderHp} HP)</span>
-              <span>🪙 ${arena.rewards.gold} · 💎 ${arena.rewards.crystals}</span>
+              <span>${ico("gm", "mini-ico")} ${arena.commanderName} (${arena.commanderHp} HP)</span>
+              <span>${ico("gold", "mini-ico")} ${arena.rewards.gold} · ${ico("crystal", "mini-ico")} ${arena.rewards.crystals}</span>
             </div>
           </div>
           <div class="arena-play-btn">DUELAR</div>
@@ -426,15 +436,16 @@ export class CardsUI {
 
     const chips = (eff.keywords || []).map(k => {
       const km = getKeywordMeta(k);
-      return `<span class="kw-chip">${km.icon} ${km.label}</span>`;
+      const icHtml = ICONS_REL[k] ? ico(k, "kw-chip-ico") : (km.icon && km.icon.includes("/") ? `<img class="kw-chip-ico" src="${resolveAsset(km.icon)}" alt="">` : "");
+      return `<span class="kw-chip">${icHtml} ${km.label}</span>`;
     });
     if (eff.battlecry) {
       const bc = (skills.battlecries || []).find(x => x.id === eff.battlecry);
-      chips.push(`<span class="kw-chip bc">✨ ${bc ? bc.label : eff.battlecry} (${eff.bcPower || 1})</span>`);
+      chips.push(`<span class="kw-chip bc">${ico("battlecry", "kw-chip-ico")} ${bc ? bc.label : eff.battlecry} (${eff.bcPower || 1})</span>`);
     }
     if (eff.deathrattle) {
       const dr = (skills.deathrattles || []).find(x => x.id === eff.deathrattle);
-      chips.push(`<span class="kw-chip dr">💫 ${dr ? dr.label : eff.deathrattle} (${eff.drPower || 1})</span>`);
+      chips.push(`<span class="kw-chip dr">${ico("deathrattle", "kw-chip-ico")} ${dr ? dr.label : eff.deathrattle} (${eff.drPower || 1})</span>`);
     }
     this.$("ci-keywords").innerHTML = chips.join("");
     this.$("ci-desc").textContent = eff.desc || "";
@@ -467,9 +478,11 @@ export class CardsUI {
         <span class="rate-chip rate-sp">MAG ${pct(rates.SPELL)}%</span>
       `;
     }
-    this.$("pack-btn-label").textContent = this.isGm
-      ? "👑 ABRIR PACOTE GRÁTIS (GM)"
-      : (cardState.data.freePackAvailable ? "🎁 ABRIR PACOTE GRÁTIS" : `💎 ABRIR PACOTE (${cfg.packCost || 200})`);
+    this.$("pack-btn-label").innerHTML = this.isGm
+      ? `${ico("gm", "btn-inline-ico")} ABRIR PACOTE GRÁTIS (GM)`
+      : (cardState.data.freePackAvailable
+        ? `${ico("packs", "btn-inline-ico")} ABRIR PACOTE GRÁTIS`
+        : `${ico("crystal", "btn-inline-ico")} ABRIR PACOTE (${cfg.packCost || 200})`);
   }
 
   openPackFlow() {
@@ -488,7 +501,9 @@ export class CardsUI {
     res.results.forEach((item) => {
       const slot = document.createElement("div");
       const eff = cardState.getEffectiveCard(item.card.id);
-      const tag = item.status === "new" ? "✨ NOVA!" : (item.status === "levelup" ? `⬆️ Nv.${item.newLevel}` : `+${item.bonusGold} 🪙`);
+      const tag = item.status === "new"
+        ? "NOVA!"
+        : (item.status === "levelup" ? `Nv.${item.newLevel}` : `+${item.bonusGold} ${ico("gold", "mini-ico")}`);
       slot.className = "flip-slot";
       slot.innerHTML = `
         <div class="flip-inner">
@@ -570,7 +585,7 @@ export class CardsUI {
     const btn = this.$("btn-duel-action");
     btn.disabled = st.turn !== "player" || st.busy;
     if (st.turn !== "player") { btn.textContent = "AGUARDE..."; btn.classList.remove("attack-ready"); }
-    else if (st.hasReadyAttacker) { btn.textContent = "⚔️ ATAQUE TOTAL"; btn.classList.add("attack-ready"); }
+    else if (st.hasReadyAttacker) { btn.innerHTML = `${ico("duel", "btn-inline-ico")} ATAQUE TOTAL`; btn.classList.add("attack-ready"); }
     else { btn.textContent = "PASSAR TURNO"; btn.classList.remove("attack-ready"); }
 
     const dock = this.$("hand-dock");
@@ -596,12 +611,13 @@ export class CardsUI {
   showResult(win, arena) {
     this.$("res-kicker").textContent = arena.name.toUpperCase();
     this.$("res-title").textContent = win ? "VITÓRIA!" : "DERROTA";
-    this.$("res-title").style.color = win ? "#f5c542" : "#f87171";
-    this.$("res-emoji").textContent = win ? "🏆" : "💀";
+    this.$("res-title").style.color = win ? "#fff0b8" : "#f87171";
+    const crestImg = this.$("res-crest-img");
+    if (crestImg) crestImg.src = resolveAsset(win ? ICONS_REL.victory : ICONS_REL.defeat);
     if (win) {
       const r = cardState.recordWin(arena);
       this.$("res-subtitle").textContent = `Você dominou ${arena.commanderName} em ${arena.name}!`;
-      this.$("res-rewards").innerHTML = `<span class="reward-chip">🪙 +${r.gold}</span><span class="reward-chip">💎 +${r.crystals}</span>`;
+      this.$("res-rewards").innerHTML = `<span class="reward-chip">${ico("gold", "mini-ico")} +${r.gold}</span><span class="reward-chip">${ico("crystal", "mini-ico")} +${r.crystals}</span>`;
       this.renderAll();
     } else {
       this.$("res-subtitle").textContent = "Ajuste seu baralho ou abra um pacote para fortalecer suas cartas!";

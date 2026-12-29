@@ -23,43 +23,43 @@
       {
         "id": "taunt",
         "label": "Provocar",
-        "icon": "🛡️",
+        "icon": "assets/icons/kw_taunt.webp",
         "desc": "Inimigos devem atacar esta unidade antes do comandante ou aliados."
       },
       {
         "id": "rush",
         "label": "Ímpeto",
-        "icon": "⚡",
+        "icon": "assets/icons/kw_rush.webp",
         "desc": "Pode se levantar e atacar imediatamente no turno em que entra."
       },
       {
         "id": "ranged",
         "label": "Distância",
-        "icon": "🏹",
+        "icon": "assets/icons/kw_ranged.webp",
         "desc": "Dispara projéteis sem sofrer contra-ataque corpo a corpo."
       },
       {
         "id": "divine_shield",
         "label": "Escudo",
-        "icon": "💠",
+        "icon": "assets/icons/kw_divine_shield.webp",
         "desc": "Anula completamente o primeiro dano recebido."
       },
       {
         "id": "lifesteal",
         "label": "Dreno",
-        "icon": "🩸",
+        "icon": "assets/icons/kw_lifesteal.webp",
         "desc": "Cura seu comandante igual ao dano causado em combate."
       },
       {
         "id": "venom",
         "label": "Veneno",
-        "icon": "☠️",
+        "icon": "assets/icons/kw_venom.webp",
         "desc": "Destrói instantaneamente qualquer unidade que ferir (exceto com Escudo)."
       },
       {
         "id": "double_strike",
         "label": "Duplo",
-        "icon": "⚔️",
+        "icon": "assets/icons/kw_double_strike.webp",
         "desc": "Pode atacar até duas vezes por turno!"
       }
     ],

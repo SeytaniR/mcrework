@@ -1,4 +1,4 @@
-// Etheria Cards — Route-Safe Asset Preloader & Dynamic GM Card Loader
+// Magic Etheria — Route-Safe Asset Preloader & Dynamic GM Card Loader
 import { getCard, resolveAsset, COMMON_VFX_IDS } from "./db.js";
 
 export const FRAMES_REL = {
@@ -8,6 +8,40 @@ export const FRAMES_REL = {
   SPELL: "assets/frames/frame_spell.png",
   BACK: "assets/frames/card_back.webp"
 };
+
+export const ICONS_REL = {
+  taunt: "assets/icons/kw_taunt.webp",
+  rush: "assets/icons/kw_rush.webp",
+  ranged: "assets/icons/kw_ranged.webp",
+  divine_shield: "assets/icons/kw_divine_shield.webp",
+  lifesteal: "assets/icons/kw_lifesteal.webp",
+  venom: "assets/icons/kw_venom.webp",
+  double_strike: "assets/icons/kw_double_strike.webp",
+  battlecry: "assets/icons/kw_battlecry.webp",
+  deathrattle: "assets/icons/kw_deathrattle.webp",
+  mana: "assets/icons/ic_mana.webp",
+  sound_on: "assets/icons/ic_sound_on.webp",
+  sound_off: "assets/icons/ic_sound_off.webp",
+  menu: "assets/icons/ic_menu.webp",
+  deck: "assets/icons/ic_deck.webp",
+  save: "assets/icons/ic_save.webp",
+  map: "assets/icons/ic_map.webp",
+  gold: "assets/ui/gold_coin.png",
+  crystal: "assets/ui/crystal_gem.png",
+  duel: "assets/ui/nav_duel.webp",
+  nav_deck: "assets/ui/nav_deck.webp",
+  packs: "assets/ui/nav_packs.webp",
+  gm: "assets/ui/icon_gm.webp",
+  settings: "assets/ui/icon_settings.webp",
+  medal: "assets/ui/icon_medal.webp",
+  brand: "assets/ui/brand_crest.webp",
+  constellation: "assets/ui/icon_constellation.webp",
+  victory: "assets/ui/crest_victory.webp",
+  defeat: "assets/ui/crest_defeat.webp",
+  avatar_frame: "assets/ui/avatar_frame.webp"
+};
+
+const KW_ICON_KEYS = ["taunt", "rush", "ranged", "divine_shield", "lifesteal", "venom", "double_strike"];
 
 const sheetCache = new Map();
 const texCache = new Map();
@@ -56,6 +90,9 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   for (const [k, p] of Object.entries(FRAMES_REL)) {
     tasks.push({ key: `frame:${k}`, kind: "tex", path: p });
   }
+  for (const kw of KW_ICON_KEYS) {
+    tasks.push({ key: `icon:${kw}`, kind: "tex", path: ICONS_REL[kw] });
+  }
 
   const allCardIds = [...new Set([...playerDeckIds, ...enemyDeckIds])];
   const spriteMap = new Map();
@@ -77,7 +114,7 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   for (const [id, p] of spriteMap.entries()) tasks.push({ key: `sprite:${id}`, kind: "sheet", path: p });
   for (const eid of effIds) tasks.push({ key: `eff:${eid}`, kind: "sheet", path: `../assets/effects/${eid}/atlas.json` });
 
-  const bundle = { arena: null, frames: {}, arts: {}, sprites: {}, effects: {} };
+  const bundle = { arena: null, frames: {}, icons: {}, arts: {}, sprites: {}, effects: {} };
   let done = 0;
   const total = tasks.length;
 
@@ -88,6 +125,7 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
           const tex = await loadTex(t.path);
           if (t.key === "arena") bundle.arena = tex;
           else if (t.key.startsWith("frame:")) bundle.frames[t.key.slice(6)] = tex;
+          else if (t.key.startsWith("icon:")) bundle.icons[t.key.slice(5)] = tex;
           else if (t.key.startsWith("art:")) bundle.arts[t.key.slice(4)] = tex;
         } else {
           const sheet = await loadSheet(t.path);

@@ -6,9 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#070b14">
-  <title>Etheria Cards — Duelo Tático 2.5D</title>
-  <link rel="stylesheet" href="styles.css?v=2.0.0">
+  <meta name="theme-color" content="#080b12">
+  <title>Magic Etheria — Duelo Tático 2.5D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3.0.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
   <script>window.ETHERIA_ROUTE = "player"; window.ETHERIA_BASE = "./";</script>
 </head>
@@ -16,7 +19,7 @@
   <div id="app-shell">
     <!-- Hidden in player route -->
     <div id="gm-route-bar" class="hidden">
-      <span>👑 MODO GM</span>
+      <span class="gm-bar-title"><img class="mini-ico" src="assets/ui/icon_gm.webp" alt=""> MODO GM</span>
       <div class="gm-nav-links">
         <a href="./">Jogador</a>
         <a href="admin/">Admin</a>
@@ -25,9 +28,11 @@
 
     <header id="top-bar">
       <div class="tb-brand">
-        <span class="tb-logo">✦</span>
+        <div class="tb-crest-wrap">
+          <img class="tb-crest" src="assets/ui/brand_crest.webp" alt="Magic Etheria">
+        </div>
         <div>
-          <div class="tb-title">Etheria Cards</div>
+          <div class="tb-title">Magic Etheria</div>
           <div class="tb-sub">JOGADOR · 2.5D</div>
         </div>
       </div>
@@ -42,24 +47,31 @@
         </div>
       </div>
       <div class="tb-actions">
-        <button id="btn-mute" class="icon-btn" aria-label="Som" title="Som">🔊</button>
-        <button id="btn-settings" class="icon-btn" aria-label="Configurações" title="Configurações">⚙️</button>
+        <button id="btn-mute" class="icon-btn" aria-label="Som" title="Som">
+          <img id="btn-mute-img" class="btn-ico" src="assets/icons/ic_sound_on.webp" alt="Som">
+        </button>
+        <button id="btn-settings" class="icon-btn" aria-label="Configurações" title="Configurações">
+          <img class="btn-ico" src="assets/ui/icon_settings.webp" alt="Configurações">
+        </button>
       </div>
     </header>
 
     <main id="lobby-views">
       <section id="view-duel" class="tab-view active">
         <div class="lobby-hero-banner">
-          <div class="lhb-kicker">ARENAS DE DUELO 2.5D · <span id="lobby-total-cards">343</span> CARTAS</div>
-          <h1>Escolha seu Campo</h1>
-          <p>Invoque cartas molduradas e veja seus heróis e monstros <strong>se erguerem em 2.5D</strong> para lutar na arena!</p>
-          <div class="lhb-deck-chip">
-            <span>🃏 Baralho ativo: <strong id="lobby-deck-count">12/12</strong></span>
-            <button id="btn-goto-deck" class="link-btn">Editar ➔</button>
-          </div>
-          <div class="route-links">
-            <a class="route-pill gm" href="gm/">👑 Rota GM</a>
-            <a class="route-pill admin" href="admin/">🛠️ Rota Admin</a>
+          <div class="lhb-ornament"></div>
+          <div class="lhb-content">
+            <div class="lhb-kicker">ARENAS DE DUELO 2.5D · <span id="lobby-total-cards">343</span> CARTAS</div>
+            <h1>Escolha seu Campo</h1>
+            <p>Invoque cartas molduradas e veja seus heróis e monstros <strong>se erguerem em 2.5D</strong> para travar batalhas épicas na arena.</p>
+            <div class="lhb-deck-chip">
+              <span class="lhb-deck-info"><img class="inline-ico" src="assets/icons/ic_deck.webp" alt=""> Baralho ativo: <strong id="lobby-deck-count">12/12</strong></span>
+              <button id="btn-goto-deck" class="link-btn">Editar</button>
+            </div>
+            <div class="route-links">
+              <a class="route-pill gm" href="gm/"><img class="mini-ico" src="assets/ui/icon_gm.webp" alt=""> Rota GM</a>
+              <a class="route-pill admin" href="admin/"><img class="mini-ico" src="assets/ui/icon_settings.webp" alt=""> Rota Admin</a>
+            </div>
           </div>
         </div>
         <div id="arena-list" class="arena-list"></div>
@@ -68,10 +80,10 @@
       <section id="view-deck" class="tab-view">
         <div class="section-head">
           <div>
-            <h2>Coleção & Baralho</h2>
+            <h2>Grimório &amp; Baralho</h2>
             <p class="section-sub">Toque numa carta para inspecionar e montar seu baralho.</p>
           </div>
-          <div class="deck-count-pill">🃏 <span id="deck-count-num">12</span>/<span id="deck-max-num">12</span></div>
+          <div class="deck-count-pill"><img class="mini-ico" src="assets/icons/ic_deck.webp" alt=""> <span id="deck-count-num">12</span>/<span id="deck-max-num">12</span></div>
         </div>
 
         <div id="gm-deck-presets" class="gm-presets-row hidden">
@@ -111,45 +123,57 @@
 
         <div id="deck-grid" class="deck-grid"></div>
         <div class="deck-pager">
-          <button id="btn-deck-prev" class="btn-secondary">◀ Anterior</button>
+          <button id="btn-deck-prev" class="btn-secondary">Anterior</button>
           <span id="deck-page-info">1/1</span>
-          <button id="btn-deck-next" class="btn-secondary">Próxima ▶</button>
+          <button id="btn-deck-next" class="btn-secondary">Próxima</button>
         </div>
       </section>
 
       <section id="view-packs" class="tab-view">
         <div class="pack-stage">
-          <div class="pack-halo"></div>
-          <div class="pack-kicker">PACOTE MÍSTICO DE ETHERIA</div>
-          <h2>Abra 3 Cartas</h2>
-          <p>Conquiste Heróis, Monstros e Chefes icônicos e suba o nível das suas cartas duplicadas (<strong>+1/+1</strong>)!</p>
-          <div class="pack-card-visual" id="pack-visual-btn">
-            <img src="assets/frames/card_back.webp" alt="Pacote Etheria">
-            <div class="pack-ribbon">3 CARTAS</div>
+          <div class="pack-rays"></div>
+          <div class="pack-stage-inner">
+            <div class="pack-kicker">RELICÁRIO DE MAGIC ETHERIA</div>
+            <h2>Abra 3 Cartas</h2>
+            <p>Conquiste Heróis, Monstros e Chefes icônicos e eleve o nível das suas cartas duplicadas (<strong>+1/+1</strong>).</p>
+            <div class="pack-card-visual" id="pack-visual-btn">
+              <img src="assets/frames/card_back.webp" alt="Pacote Magic Etheria">
+              <div class="pack-ribbon">3 CARTAS</div>
+            </div>
+            <div class="pack-rates" id="pack-rates-box"></div>
+            <button id="btn-open-pack" class="btn-gold btn-lg btn-block">
+              <span id="pack-btn-label" class="btn-label-flex"><img class="btn-inline-ico" src="assets/ui/nav_packs.webp" alt=""> ABRIR PACOTE GRÁTIS</span>
+            </button>
           </div>
-          <div class="pack-rates" id="pack-rates-box"></div>
-          <button id="btn-open-pack" class="btn-gold btn-lg btn-block">
-            <span id="pack-btn-label">🎁 ABRIR PACOTE GRÁTIS</span>
-          </button>
         </div>
         <div class="pack-info-card">
           <h3>Palavras-chave de Combate</h3>
-          <p>🛡️ <strong>Provocar</strong> · ⚡ <strong>Ímpeto</strong> · 🏹 <strong>Distância</strong> · 💠 <strong>Escudo</strong> · 🩸 <strong>Dreno</strong> · ☠️ <strong>Veneno</strong> · ⚔️ <strong>Duplo</strong> · ✨ <strong>Grito</strong> · 💫 <strong>Último Suspiro</strong></p>
+          <div class="kw-legend-grid">
+            <span class="kw-legend-chip"><img src="assets/icons/kw_taunt.webp" alt=""> Provocar</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_rush.webp" alt=""> Ímpeto</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_ranged.webp" alt=""> Distância</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_divine_shield.webp" alt=""> Escudo</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_lifesteal.webp" alt=""> Dreno</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_venom.webp" alt=""> Veneno</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_double_strike.webp" alt=""> Duplo</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_battlecry.webp" alt=""> Grito</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_deathrattle.webp" alt=""> Suspiro</span>
+          </div>
         </div>
       </section>
     </main>
 
     <nav id="bottom-nav">
       <button class="nav-tab active" data-tab="duel">
-        <span class="nt-icon">⚔️</span>
+        <span class="nt-icon-wrap"><img class="nt-img" src="assets/ui/nav_duel.webp" alt=""></span>
         <span class="nt-label">Duelo</span>
       </button>
       <button class="nav-tab" data-tab="deck">
-        <span class="nt-icon">🃏</span>
+        <span class="nt-icon-wrap"><img class="nt-img" src="assets/ui/nav_deck.webp" alt=""></span>
         <span class="nt-label">Baralho</span>
       </button>
       <button class="nav-tab" data-tab="packs">
-        <span class="nt-icon">🎁</span>
+        <span class="nt-icon-wrap"><img class="nt-img" src="assets/ui/nav_packs.webp" alt=""></span>
         <span class="nt-label">Pacotes</span>
         <span id="nav-packs-dot" class="nav-dot hidden"></span>
       </button>
@@ -158,11 +182,14 @@
     <section id="duel-screen" class="hidden">
       <div id="duel-enemy-bar">
         <button id="enemy-cmd-zone" class="cmd-badge enemy" title="Atacar Comandante Inimigo">
-          <img id="enemy-cmd-avatar" src="" alt="">
+          <div class="cmd-avatar-wrap">
+            <img id="enemy-cmd-avatar" class="cmd-avatar-img" src="" alt="">
+            <img class="cmd-avatar-frame" src="assets/ui/avatar_frame.webp" alt="">
+          </div>
           <div class="cmd-info">
             <div id="enemy-cmd-name" class="cmd-name">Ent Guardião</div>
             <div class="cmd-sub">
-              <span class="cmd-mana">🔷 <span id="enemy-mana-text">1/1</span></span>
+              <span class="cmd-mana"><img class="mini-ico" src="assets/icons/ic_mana.webp" alt=""> <span id="enemy-mana-text">1/1</span></span>
               <span id="enemy-hand-backs" class="enemy-hand-backs"></span>
             </div>
           </div>
@@ -170,11 +197,13 @@
         </button>
         <div class="duel-top-right">
           <span id="turn-badge" class="turn-badge">TURNO 1</span>
-          <button id="btn-duel-menu" class="icon-btn sm" aria-label="Menu">☰</button>
+          <button id="btn-duel-menu" class="icon-btn sm" aria-label="Menu">
+            <img class="btn-ico" src="assets/icons/ic_menu.webp" alt="Menu">
+          </button>
         </div>
       </div>
 
-      <button id="btn-gm-duel-open" class="gm-duel-fab hidden">👑 GM</button>
+      <button id="btn-gm-duel-open" class="gm-duel-fab hidden"><img class="mini-ico" src="assets/ui/icon_gm.webp" alt=""> GM</button>
 
       <div id="duel-canvas-wrap">
         <div id="turn-banner" class="hidden">SEU TURNO</div>
@@ -197,7 +226,7 @@
           </div>
         </div>
         <div class="strip-right">
-          <div class="deck-pill" title="Cartas restantes"><span>🃏</span><span id="player-deck-left">8</span></div>
+          <div class="deck-pill" title="Cartas restantes"><img class="mini-ico" src="assets/icons/ic_deck.webp" alt=""><span id="player-deck-left">8</span></div>
           <button id="btn-duel-action" class="btn-gold duel-cta">PASSAR TURNO</button>
         </div>
       </div>
@@ -214,7 +243,7 @@
             <div class="modal-kicker" id="ci-kicker">CARTA</div>
             <h3 id="ci-title">Paladino</h3>
           </div>
-          <button class="modal-close" data-close-modal>✕</button>
+          <button class="modal-close" data-close-modal aria-label="Fechar">&times;</button>
         </div>
         <div class="modal-body center-col">
           <div id="ci-card-preview" class="ci-card-preview"></div>
@@ -237,7 +266,7 @@
       <div id="modal-pack" class="modal-card hidden">
         <div class="modal-head center-head">
           <div>
-            <div class="modal-kicker">PACOTE MÍSTICO</div>
+            <div class="modal-kicker">RELICÁRIO MÍSTICO</div>
             <h3>Toque nas cartas para revelar!</h3>
           </div>
         </div>
@@ -253,7 +282,10 @@
           </div>
         </div>
         <div class="modal-body center-col">
-          <div id="res-emoji" class="res-big-emoji">🏆</div>
+          <div id="res-crest-wrap" class="res-crest-wrap">
+            <div class="res-crest-glow"></div>
+            <img id="res-crest-img" src="assets/ui/crest_victory.webp" alt="">
+          </div>
           <p id="res-subtitle" class="muted-txt"></p>
           <div id="res-rewards" class="res-rewards-row"></div>
         </div>
@@ -266,7 +298,7 @@
       <div id="modal-duel-menu" class="modal-card hidden">
         <div class="modal-head">
           <h3>Duelo em Andamento</h3>
-          <button class="modal-close" data-close-modal>✕</button>
+          <button class="modal-close" data-close-modal aria-label="Fechar">&times;</button>
         </div>
         <div class="modal-body center-col">
           <p class="muted-txt">Deseja continuar o duelo ou render-se e voltar às arenas?</p>
@@ -280,10 +312,10 @@
       <div id="modal-settings" class="modal-card hidden">
         <div class="modal-head">
           <div>
-            <div class="modal-kicker">ETHERIA CARDS · JOGADOR</div>
+            <div class="modal-kicker">MAGIC ETHERIA · JOGADOR</div>
             <h3>Configurações</h3>
           </div>
-          <button class="modal-close" data-close-modal>✕</button>
+          <button class="modal-close" data-close-modal aria-label="Fechar">&times;</button>
         </div>
         <div class="modal-body">
           <div class="setting-row">
@@ -293,8 +325,8 @@
           <div class="setting-row">
             <span>Outras Rotas</span>
             <div style="display:flex;gap:6px">
-              <a class="route-pill gm" href="gm/">👑 GM</a>
-              <a class="route-pill admin" href="admin/">🛠️ Admin</a>
+              <a class="route-pill gm" href="gm/"><img class="mini-ico" src="assets/ui/icon_gm.webp" alt=""> GM</a>
+              <a class="route-pill admin" href="admin/"><img class="mini-ico" src="assets/ui/icon_settings.webp" alt=""> Admin</a>
             </div>
           </div>
           <div class="setting-row danger-row">
@@ -308,6 +340,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="src/main.js?v=2.0.0"></script>
+  <script type="module" src="src/main.js?v=3.0.0"></script>
 </body>
 </html>

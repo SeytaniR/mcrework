@@ -1,4 +1,4 @@
-// Etheria Cards — Unified Entry Point (Jogador & GM)
+// Magic Etheria — Unified Entry Point (Jogador & GM)
 import { loadDb } from "./db.js";
 import { cardState } from "./state.js";
 import { DuelEngine } from "./duelEngine.js";

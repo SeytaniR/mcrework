@@ -1,4 +1,4 @@
-// Etheria Cards — Procedural Web Audio SFX
+// Magic Etheria — Procedural Web Audio SFX
 class CardAudio {
   constructor() {
     this.ctx = null;
