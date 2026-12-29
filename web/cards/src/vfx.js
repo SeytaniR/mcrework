@@ -44,6 +44,12 @@ export class UiVfxEngine {
       });
     }
     this.ambient = [];
+    this.cometTrail = [];
+    this.wispTrail = [];
+    this.cometSparkAcc = 0;
+    this.logoOverlayEl = typeof document !== "undefined" ? document.getElementById("modal-overlay") : null;
+    this.duelViewEl = typeof document !== "undefined" ? document.getElementById("view-duel") : null;
+    this.duelScreenEl = typeof document !== "undefined" ? document.getElementById("duel-screen") : null;
     this.glowSprite = null;
     if (typeof document !== "undefined") {
       const gc = document.createElement("canvas");
@@ -314,7 +320,9 @@ export class UiVfxEngine {
       }
     }
 
-    // 2. Shockwave rings
+    this.drawLogoComet(ctx, dt);
+
+    // 3. Shockwave rings
     for (let i = 0; i < this.rings.length; i++) {
       const r = this.rings[i];
       if (!r.active) continue;
@@ -363,6 +371,133 @@ export class UiVfxEngine {
     ctx.restore();
 
     this.rafId = requestAnimationFrame(this.boundLoop);
+  }
+
+  drawLogoComet(ctx, dt) {
+    if (!this.duelViewEl || !this.duelViewEl.classList.contains("active")) return;
+    if (this.logoOverlayEl && !this.logoOverlayEl.classList.contains("hidden")) return;
+    if (this.duelScreenEl && !this.duelScreenEl.classList.contains("hidden")) return;
+
+    const logoEl = this.duelViewEl.querySelector(".hero-logo-img");
+    if (!logoEl) return;
+    const cRect = this.canvas.getBoundingClientRect();
+    const lRect = logoEl.getBoundingClientRect();
+    if (lRect.width < 20 || lRect.bottom < cRect.top || lRect.top > cRect.bottom) {
+      this.cometTrail.length = 0;
+      this.wispTrail.length = 0;
+      return;
+    }
+
+    const cx = lRect.left - cRect.left + lRect.width * 0.5;
+    const cy = lRect.top - cRect.top + lRect.height * 0.5;
+    const rw = lRect.width;
+    const rh = lRect.height;
+
+    const t = this.time * 1.42;
+    const gx = cx + Math.cos(t) * (rw * 0.44);
+    const gy = cy + Math.sin(t * 2.0) * (rh * 0.27) + Math.sin(t) * (rh * 0.22);
+
+    const wt = t + Math.PI;
+    const wx = cx + Math.cos(wt) * (rw * 0.41);
+    const wy = cy + Math.sin(wt) * (rh * 0.34);
+
+    this.cometTrail.push({ x: gx, y: gy });
+    if (this.cometTrail.length > 20) this.cometTrail.shift();
+    this.wispTrail.push({ x: wx, y: wy });
+    if (this.wispTrail.length > 14) this.wispTrail.shift();
+
+    // Draw sapphire ethereal wisp trail
+    if (this.wispTrail.length > 2) {
+      ctx.lineCap = "round";
+      for (let i = 1; i < this.wispTrail.length; i++) {
+        const p0 = this.wispTrail[i - 1];
+        const p1 = this.wispTrail[i];
+        const k = i / this.wispTrail.length;
+        ctx.globalAlpha = k * 0.52;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 0.8 + k * 4.2;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+    }
+
+    // Draw tapered golden plasma comet tail + white-hot core
+    if (this.cometTrail.length > 2) {
+      ctx.lineCap = "round";
+      for (let i = 1; i < this.cometTrail.length; i++) {
+        const p0 = this.cometTrail[i - 1];
+        const p1 = this.cometTrail[i];
+        const k = i / this.cometTrail.length;
+        ctx.globalAlpha = k * 0.72;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.0 + k * 6.5;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = k * 0.92;
+        ctx.strokeStyle = "#fff9dc";
+        ctx.lineWidth = 0.4 + k * 2.6;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+    }
+
+    // Comet glowing head & spinning 4-point star
+    if (this.glowSprite) {
+      ctx.globalAlpha = 0.95;
+      ctx.drawImage(this.glowSprite, gx - 20, gy - 20, 40, 40);
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(this.glowSprite, wx - 13, wy - 13, 26, 26);
+    }
+    ctx.globalAlpha = 0.98;
+    ctx.fillStyle = "#ffffff";
+    this.drawStar(ctx, gx, gy, 7.5, this.time * 2.6);
+    ctx.fillStyle = "#bae6fd";
+    ctx.globalAlpha = 0.85;
+    this.drawStar(ctx, wx, wy, 4.5, -this.time * 2.1);
+
+    // 3 subtle pulsing glints on logo gems (M peak, C peak, central sapphire crystal)
+    const glints = [
+      { x: cx - rw * 0.21, y: cy - rh * 0.34, phase: 0.0, col: "#fff6cc", sz: 6.5 },
+      { x: cx + rw * 0.22, y: cy - rh * 0.32, phase: 2.1, col: "#fff6cc", sz: 6.0 },
+      { x: cx, y: cy - rh * 0.02, phase: 4.0, col: "#bae6fd", sz: 7.0 }
+    ];
+    for (let i = 0; i < glints.length; i++) {
+      const gl = glints[i];
+      const wave = Math.max(0, Math.sin(this.time * 2.3 + gl.phase));
+      if (wave < 0.15) continue;
+      ctx.globalAlpha = Math.pow(wave, 1.8) * 0.95;
+      ctx.fillStyle = gl.col;
+      this.drawStar(ctx, gl.x, gl.y, gl.sz * wave, this.time * 0.6 + gl.phase);
+    }
+
+    // Emit gentle stardust sparks from the comet head using the pre-allocated pool
+    this.cometSparkAcc += dt;
+    if (this.cometSparkAcc >= 0.048) {
+      this.cometSparkAcc = 0;
+      const p = this.allocParticle();
+      const useBlue = Math.random() < 0.32;
+      p.active = true;
+      p.x = useBlue ? wx : gx;
+      p.y = useBlue ? wy : gy;
+      p.vx = (Math.random() - 0.5) * 32;
+      p.vy = (Math.random() - 0.5) * 24 + 8;
+      p.size = 1.6 + Math.random() * 2.2;
+      p.life = 0.45 + Math.random() * 0.38;
+      p.maxLife = p.life;
+      p.gravity = 32;
+      p.drag = 0.96;
+      p.color = useBlue ? "#7dd3fc" : "#fde68a";
+      p.shape = Math.random() < 0.6 ? 1 : 0;
+      p.rot = Math.random() * Math.PI;
+      p.vrot = (Math.random() - 0.5) * 4;
+    }
   }
 }
 
