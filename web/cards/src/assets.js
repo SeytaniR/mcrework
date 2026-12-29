@@ -38,10 +38,19 @@ export const ICONS_REL = {
   constellation: "assets/ui/icon_constellation.webp",
   victory: "assets/ui/crest_victory.webp",
   defeat: "assets/ui/crest_defeat.webp",
-  avatar_frame: "assets/ui/avatar_frame.webp"
+  avatar_frame: "assets/ui/avatar_frame.webp",
+  fac_celestial: "assets/factions/fac_celestial.webp",
+  fac_draconic: "assets/factions/fac_draconic.webp",
+  fac_shadow: "assets/factions/fac_shadow.webp",
+  fac_feral: "assets/factions/fac_feral.webp",
+  fac_arcane: "assets/factions/fac_arcane.webp",
+  fac_mecha: "assets/factions/fac_mecha.webp",
+  combo: "assets/icons/kw_rush.webp",
+  bond: "assets/ui/icon_constellation.webp"
 };
 
 const KW_ICON_KEYS = ["taunt", "rush", "ranged", "divine_shield", "lifesteal", "venom", "double_strike"];
+const FACTION_KEYS = ["celestial", "draconic", "shadow", "feral", "arcane", "mecha"];
 
 const sheetCache = new Map();
 const texCache = new Map();
@@ -93,6 +102,9 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   for (const kw of KW_ICON_KEYS) {
     tasks.push({ key: `icon:${kw}`, kind: "tex", path: ICONS_REL[kw] });
   }
+  for (const fk of FACTION_KEYS) {
+    tasks.push({ key: `faction:${fk}`, kind: "tex", path: ICONS_REL[`fac_${fk}`] });
+  }
 
   const allCardIds = [...new Set([...playerDeckIds, ...enemyDeckIds])];
   const spriteMap = new Map();
@@ -114,7 +126,7 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
   for (const [id, p] of spriteMap.entries()) tasks.push({ key: `sprite:${id}`, kind: "sheet", path: p });
   for (const eid of effIds) tasks.push({ key: `eff:${eid}`, kind: "sheet", path: `../assets/effects/${eid}/atlas.json` });
 
-  const bundle = { arena: null, frames: {}, icons: {}, arts: {}, sprites: {}, effects: {} };
+  const bundle = { arena: null, frames: {}, icons: {}, factions: {}, arts: {}, sprites: {}, effects: {} };
   let done = 0;
   const total = tasks.length;
 
@@ -126,6 +138,7 @@ export async function preloadDuelAssets(arena, playerDeckIds, enemyDeckIds, onPr
           if (t.key === "arena") bundle.arena = tex;
           else if (t.key.startsWith("frame:")) bundle.frames[t.key.slice(6)] = tex;
           else if (t.key.startsWith("icon:")) bundle.icons[t.key.slice(5)] = tex;
+          else if (t.key.startsWith("faction:")) bundle.factions[t.key.slice(8)] = tex;
           else if (t.key.startsWith("art:")) bundle.arts[t.key.slice(4)] = tex;
         } else {
           const sheet = await loadSheet(t.path);

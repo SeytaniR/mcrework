@@ -1,6 +1,7 @@
 // Magic Etheria — Scalable Mobile Portrait UI Controller (343+ Cards · Jogador & GM)
 import {
   getEnabledCards, getCard, getArenas, getConfig, getSkills, getKeywordMeta,
+  getFactions, getFactionMeta, getRoleSynergyMeta, getComboMeta, getBonds, getBondsForCard,
   resolveAsset, getRouteMode, ROLE_LABELS
 } from "./db.js";
 import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js";
@@ -23,6 +24,7 @@ export class CardsUI {
     this.deckFilter = "all";
     this.deckRarity = "all";
     this.deckRole = "all";
+    this.deckFaction = "all";
     this.deckSearch = "";
     this.deckPage = 1;
     this.gmSearch = "";
@@ -96,9 +98,13 @@ export class CardsUI {
     const statsHtml = card.kind === "unit"
       ? `<div class="tcg-atk">${card.atk}</div><div class="tcg-hp">${card.hp}</div>`
       : "";
-    const topBadge = opts.inDeck
-      ? `<span class="tcg-badge-top">DECK</span>`
-      : (opts.level && opts.level > 1 ? `<span class="tcg-lvl-badge">Nv${opts.level}</span>` : "");
+    const topBadge = opts.comboPrimed
+      ? `<span class="tcg-combo-tag">COMBO</span>`
+      : (opts.inDeck
+        ? `<span class="tcg-badge-top">DECK</span>`
+        : (opts.level && opts.level > 1 ? `<span class="tcg-lvl-badge">Nv${opts.level}</span>` : ""));
+    const facMeta = card.faction ? getFactionMeta(card.faction) : null;
+    const facBadge = facMeta ? `<img loading="lazy" class="tcg-fac-badge" src="${resolveAsset(facMeta.icon)}" alt="${facMeta.label}" title="${facMeta.label}">` : "";
 
     return `
       <div class="tcg-card rar-${(card.rarity || "R").toLowerCase()}${opts.locked ? " locked" : ""}">
@@ -108,6 +114,7 @@ export class CardsUI {
         <div class="tcg-foil rar-${(card.rarity || "R").toLowerCase()}"></div>
         <img loading="lazy" class="tcg-frame" src="${frameSrc}" alt="">
         <div class="tcg-mana">${card.cost}</div>
+        ${facBadge}
         ${topBadge}
         <div class="tcg-nameplate">
           <div class="tcg-name">${card.name}</div>
@@ -175,6 +182,8 @@ export class CardsUI {
     if (rSel) rSel.addEventListener("change", () => { this.deckRarity = rSel.value; this.deckPage = 1; this.renderDeckTab(); });
     const roleSel = this.$("deck-role-select");
     if (roleSel) roleSel.addEventListener("change", () => { this.deckRole = roleSel.value; this.deckPage = 1; this.renderDeckTab(); });
+    const facSel = this.$("deck-faction-select");
+    if (facSel) facSel.addEventListener("change", () => { this.deckFaction = facSel.value; this.deckPage = 1; this.renderDeckTab(); });
     const searchEl = this.$("deck-search");
     if (searchEl) searchEl.addEventListener("input", () => { this.deckSearch = searchEl.value.trim().toLowerCase(); this.deckPage = 1; this.renderDeckTab(); });
 
@@ -385,6 +394,8 @@ export class CardsUI {
     if (this.deckFilter === "spell") list = list.filter(c => c.kind === "spell");
     if (this.deckRarity !== "all") list = list.filter(c => c.rarity === this.deckRarity);
     if (this.deckRole !== "all") list = list.filter(c => c.role === this.deckRole);
+    if (this.deckFaction !== "all") list = list.filter(c => c.faction === this.deckFaction);
+    this.renderDeckSynergySummary();
     if (this.deckSearch) {
       list = list.filter(c =>
         c.name.toLowerCase().includes(this.deckSearch) ||
@@ -434,6 +445,49 @@ export class CardsUI {
     if (nextBtn) nextBtn.disabled = this.deckPage >= totalPages;
   }
 
+  renderDeckSynergySummary() {
+    const box = this.$("deck-synergy-summary");
+    if (!box) return;
+    const deckCards = cardState.data.deck.map(id => getCard(id)).filter(Boolean);
+    const facCnt = {};
+    const roleCnt = {};
+    let comboCnt = 0;
+    for (const c of deckCards) {
+      if (c.combo) comboCnt++;
+      if (c.kind === "unit") {
+        if (c.faction) facCnt[c.faction] = (facCnt[c.faction] || 0) + 1;
+        if (c.role) roleCnt[c.role] = (roleCnt[c.role] || 0) + 1;
+      }
+    }
+    const pills = [];
+    for (const f of getFactions()) {
+      const n = facCnt[f.id] || 0;
+      if (n >= 2) {
+        pills.push(`<span class="syn-pill active" style="--syn-c:${f.color}"><img src="${resolveAsset(f.icon)}" alt="">${f.label} ${n}</span>`);
+      }
+    }
+    for (const rid of ["tank", "bruiser", "assassin", "marksman", "mage", "support"]) {
+      const n = roleCnt[rid] || 0;
+      const m = getRoleSynergyMeta(rid);
+      if (m && n >= (m.count || 2)) {
+        pills.push(`<span class="syn-pill role" style="--syn-c:${m.color}"><img src="${resolveAsset(m.icon)}" alt="">${m.label.split(" ")[0]} ${n}</span>`);
+      }
+    }
+    let bondCnt = 0;
+    for (const b of getBonds()) {
+      if (b.cards.every(id => cardState.data.deck.includes(id))) {
+        bondCnt++;
+        pills.push(`<span class="syn-pill bond" style="--syn-c:${b.color || "#fde047"}">${ico("bond", "mini-ico")}${b.name}</span>`);
+      }
+    }
+    if (comboCnt > 0) {
+      pills.push(`<span class="syn-pill combo">${ico("combo", "mini-ico")}Combos ${comboCnt}</span>`);
+    }
+    box.innerHTML = pills.length
+      ? pills.join("")
+      : `<span class="syn-empty">Adicione 2+ cartas da mesma Facção/Função ou pares de Vínculo!</span>`;
+  }
+
   openCardInspector(cardId) {
     this.inspectedCardId = cardId;
     const prog = cardState.getCardProgress(cardId);
@@ -463,6 +517,29 @@ export class CardsUI {
       chips.push(`<span class="kw-chip dr">${ico("deathrattle", "kw-chip-ico")} ${dr ? dr.label : eff.deathrattle} (${eff.drPower || 1})</span>`);
     }
     this.$("ci-keywords").innerHTML = chips.join("");
+    const synBox = this.$("ci-synergy-info");
+    if (synBox) {
+      const rows = [];
+      const fac = eff.faction ? getFactionMeta(eff.faction) : null;
+      if (fac) {
+        const t1 = fac.tiers?.[0];
+        const t2 = fac.tiers?.[1];
+        rows.push(`<div class="syn-detail-row" style="--syn-c:${fac.color}"><img src="${resolveAsset(fac.icon)}" alt=""><div><strong>Facção ${fac.label}</strong><small>(2) ${t1?.desc || ""}<br>(3) ${t2?.desc || ""}</small></div></div>`);
+      }
+      if (eff.combo) {
+        const cm = getComboMeta(eff.combo);
+        rows.push(`<div class="syn-detail-row combo-row">${ico("combo", "syn-det-ico")}<div><strong>${cm ? cm.label : "Combo"} (${eff.comboPower || 1})</strong><small>${cm ? cm.desc : ""}</small></div></div>`);
+      }
+      const bonds = getBondsForCard(eff.id);
+      for (const b of bonds) {
+        const partnerId = b.cards.find(x => x !== eff.id);
+        const partner = partnerId ? getCard(partnerId) : null;
+        const hasPartner = partnerId && cardState.data.deck.includes(partnerId);
+        rows.push(`<div class="syn-detail-row bond-row" style="--syn-c:${b.color || "#fde047"}">${ico("bond", "syn-det-ico")}<div><strong>Vínculo: ${b.name} ${hasPartner ? "(No baralho)" : ""}</strong><small>Parceiro: ${partner ? partner.name : partnerId} — ${b.desc}</small></div></div>`);
+      }
+      synBox.innerHTML = rows.join("");
+      synBox.classList.toggle("hidden", rows.length === 0);
+    }
     this.$("ci-desc").textContent = eff.desc || "";
     this.$("ci-level").textContent = prog.owned
       ? (eff.kind === "unit" ? `Nível da carta: ${prog.level}/4 (+${prog.level - 1}/+${prog.level - 1})` : "Carta desbloqueada")
@@ -642,6 +719,23 @@ export class CardsUI {
     else if (st.hasReadyAttacker) { btn.innerHTML = `${ico("duel", "btn-inline-ico")} ATAQUE TOTAL`; btn.classList.add("attack-ready"); }
     else { btn.textContent = "PASSAR TURNO"; btn.classList.remove("attack-ready"); }
 
+    const synBar = this.$("duel-synergy-bar");
+    if (synBar) {
+      const s = st.synergies || { items: [], spellPower: 0 };
+      const pills = [];
+      if (st.cardsPlayedThisTurn >= 1) {
+        pills.push(`<span class="syn-pill combo pulse">${ico("combo", "mini-ico")}COMBO ATIVO</span>`);
+      }
+      if (s.spellPower > 0) {
+        pills.push(`<span class="syn-pill sp">${ico("battlecry", "mini-ico")}+${s.spellPower} Magia</span>`);
+      }
+      for (const it of (s.items || [])) {
+        pills.push(`<span class="syn-pill ${it.kind}" style="--syn-c:${it.color}"><img src="${resolveAsset(it.icon)}" alt="">${it.label}${it.kind !== "bond" ? ` ${it.count}` : ""}</span>`);
+      }
+      synBar.innerHTML = pills.join("");
+      synBar.classList.toggle("hidden", pills.length === 0);
+    }
+
     const dock = this.$("hand-dock");
     dock.innerHTML = "";
     const n = st.playerHand.length;
@@ -651,13 +745,14 @@ export class CardsUI {
       const rot = offset * 4.2;
       const y = Math.abs(offset) * 4.2;
       const playable = st.turn === "player" && !st.busy && card.cost <= st.playerMana;
+      const comboPrimed = playable && !!card.combo && st.cardsPlayedThisTurn >= 1;
       const selected = st.selectedHandIdx === idx;
       const isNew = drewCard && idx >= oldHandCount && oldHandCount > 0;
       const slot = document.createElement("div");
-      slot.className = `hand-card-slot${playable ? " playable" : " unplayable"}${selected ? " selected" : ""}${isNew ? " deal-in" : ""}`;
+      slot.className = `hand-card-slot${playable ? " playable" : " unplayable"}${comboPrimed ? " combo-primed" : ""}${selected ? " selected" : ""}${isNew ? " deal-in" : ""}`;
       slot.style.setProperty("--fan-rot", `${rot}deg`);
       slot.style.setProperty("--fan-y", `${y}px`);
-      slot.innerHTML = this.buildCardHtml(card);
+      slot.innerHTML = this.buildCardHtml(card, { comboPrimed });
       slot.addEventListener("click", () => this.engine.selectHandCard(idx));
       dock.appendChild(slot);
     });
