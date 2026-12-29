@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#070b14">
+  <title>Etheria Cards — Duelo Tático 2.5D</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP RESOURCE BAR (LOBBY) -->
+    <header id="top-bar">
+      <div class="tb-brand">
+        <span class="tb-logo">✦</span>
+        <div>
+          <div class="tb-title">Etheria Cards</div>
+          <div class="tb-sub">DUELO 2.5D</div>
+        </div>
+      </div>
+      <div class="tb-resources">
+        <div class="res-pill" title="Ouro">
+          <img src="assets/ui/gold_coin.png" alt="Ouro">
+          <span id="res-gold">0</span>
+        </div>
+        <div class="res-pill res-crystal" title="Cristais">
+          <img src="assets/ui/crystal_gem.png" alt="Cristais">
+          <span id="res-crystals">0</span>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <button id="btn-mute" class="icon-btn" aria-label="Som" title="Som">🔊</button>
+        <button id="btn-settings" class="icon-btn" aria-label="Configurações" title="Configurações">⚙️</button>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEWS -->
+    <main id="lobby-views">
+      <!-- DUEL / ARENAS TAB -->
+      <section id="view-duel" class="tab-view active">
+        <div class="lobby-hero-banner">
+          <div class="lhb-kicker">ARENAS DE DUELO 2.5D</div>
+          <h1>Escolha seu Campo</h1>
+          <p>Invoque cartas molduradas e veja seus heróis <strong>se erguerem em 2.5D</strong> para lutar na arena!</p>
+          <div class="lhb-deck-chip">
+            <span>🃏 Baralho ativo: <strong id="lobby-deck-count">12</strong> cartas</span>
+            <button id="btn-goto-deck" class="link-btn">Editar ➔</button>
+          </div>
+        </div>
+
+        <div id="arena-list" class="arena-list"></div>
+      </section>
+
+      <!-- DECK BUILDER TAB -->
+      <section id="view-deck" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>Coleção & Baralho</h2>
+            <p class="section-sub">Toque para adicionar/remover (8 a 12 cartas no baralho).</p>
+          </div>
+          <div class="deck-count-pill">🃏 <span id="deck-count-num">12</span>/12</div>
+        </div>
+        <div class="filter-row" id="deck-filter-row">
+          <button class="filter-chip active" data-filter="all">Todas</button>
+          <button class="filter-chip" data-filter="deck">No Baralho</button>
+          <button class="filter-chip" data-filter="unit">Unidades</button>
+          <button class="filter-chip" data-filter="spell">Magias</button>
+        </div>
+        <div id="deck-grid" class="deck-grid"></div>
+      </section>
+
+      <!-- BOOSTER PACKS TAB -->
+      <section id="view-packs" class="tab-view">
+        <div class="pack-stage">
+          <div class="pack-halo"></div>
+          <div class="pack-kicker">PACOTE MÍSTICO DE ETHERIA</div>
+          <h2>Abra 3 Cartas</h2>
+          <p>Conquiste Heróis Lendários, Chefes icônicos e suba o nível das suas cartas duplicadas (<strong>+1/+1</strong>)!</p>
+
+          <div class="pack-card-visual" id="pack-visual-btn">
+            <img src="assets/frames/card_back.webp" alt="Pacote Etheria">
+            <div class="pack-shine"></div>
+            <div class="pack-ribbon">3 CARTAS</div>
+          </div>
+
+          <div class="pack-rates">
+            <span class="rate-chip rate-r">R 50%</span>
+            <span class="rate-chip rate-sr">SR 35%</span>
+            <span class="rate-chip rate-ssr">SSR 15%</span>
+          </div>
+
+          <button id="btn-open-pack" class="btn-gold btn-lg btn-block">
+            <span id="pack-btn-label">🎁 ABRIR PACOTE GRÁTIS</span>
+          </button>
+        </div>
+
+        <div class="pack-info-card">
+          <h3>Como funcionam as cartas</h3>
+          <p>🛡️ <strong>Provocar</strong> protege seu comandante · ⚡ <strong>Ímpeto</strong> ataca no turno em que entra · 🏹 <strong>À Distância</strong> ataca sem levar contra-ataque corpo a corpo · ✨ <strong>Grito</strong> ativa efeito ao se levantar na arena!</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav id="bottom-nav">
+      <button class="nav-tab active" data-tab="duel">
+        <span class="nt-icon">⚔️</span>
+        <span class="nt-label">Duelo</span>
+      </button>
+      <button class="nav-tab" data-tab="deck">
+        <span class="nt-icon">🃏</span>
+        <span class="nt-label">Baralho</span>
+      </button>
+      <button class="nav-tab" data-tab="packs">
+        <span class="nt-icon">🎁</span>
+        <span class="nt-label">Pacotes</span>
+        <span id="nav-packs-dot" class="nav-dot hidden"></span>
+      </button>
+    </nav>
+
+    <!-- FULL-SCREEN 2.5D CARD DUEL SCREEN -->
+    <section id="duel-screen" class="hidden">
+      <!-- Top Enemy Commander Bar -->
+      <div id="duel-enemy-bar">
+        <button id="enemy-cmd-zone" class="cmd-badge enemy" title="Atacar Comandante Inimigo">
+          <img id="enemy-cmd-avatar" src="" alt="">
+          <div class="cmd-info">
+            <div id="enemy-cmd-name" class="cmd-name">Ent Guardião</div>
+            <div class="cmd-sub">
+              <span class="cmd-mana">🔷 <span id="enemy-mana-text">1/1</span></span>
+              <span id="enemy-hand-backs" class="enemy-hand-backs"></span>
+            </div>
+          </div>
+          <div class="hp-orb enemy">
+            <span id="enemy-hp-text">22</span>
+          </div>
+        </button>
+        <div class="duel-top-right">
+          <span id="turn-badge" class="turn-badge">TURNO 1</span>
+          <button id="btn-duel-menu" class="icon-btn sm" aria-label="Menu">☰</button>
+        </div>
+      </div>
+
+      <!-- PixiJS 2.5D Arena Canvas -->
+      <div id="duel-canvas-wrap">
+        <div id="turn-banner" class="hidden">SEU TURNO</div>
+        <div id="duel-hint" class="duel-hint hidden"></div>
+        <div id="duel-loader" class="hidden">
+          <div class="loader-spinner"></div>
+          <div id="duel-loader-text">Preparando arena 2.5D...</div>
+        </div>
+      </div>
+
+      <!-- Player Control Strip -->
+      <div id="duel-player-strip">
+        <div class="cmd-badge player">
+          <div class="hp-orb player">
+            <span id="player-hp-text">24</span>
+          </div>
+          <div class="cmd-info">
+            <div class="cmd-name">Você</div>
+            <div class="mana-row">
+              <div id="mana-pips" class="mana-pips"></div>
+              <span id="player-mana-text" class="mana-num">1/1</span>
+            </div>
+          </div>
+        </div>
+        <div class="strip-right">
+          <div class="deck-pill" title="Cartas restantes no baralho">
+            <span>🃏</span><span id="player-deck-left">9</span>
+          </div>
+          <button id="btn-duel-action" class="btn-gold duel-cta">PASSAR TURNO</button>
+        </div>
+      </div>
+
+      <!-- Fanned Ornate TCG Hand Dock -->
+      <div id="hand-dock-wrap">
+        <div id="hand-dock"></div>
+      </div>
+    </section>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- MODALS -->
+    <div id="modal-overlay" class="hidden">
+      <!-- Card Inspector Modal -->
+      <div id="modal-card" class="modal-card hidden">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker" id="ci-kicker">CARTA</div>
+            <h3 id="ci-title">Paladino</h3>
+          </div>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body center-col">
+          <div id="ci-card-preview" class="ci-card-preview"></div>
+          <div id="ci-keywords" class="ci-keywords"></div>
+          <p id="ci-desc" class="ci-desc"></p>
+          <div id="ci-level" class="ci-level"></div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-ci-toggle" class="btn-primary btn-block">Adicionar ao Baralho</button>
+        </div>
+      </div>
+
+      <!-- Booster Pack Reveal Modal -->
+      <div id="modal-pack" class="modal-card hidden">
+        <div class="modal-head center-head">
+          <div>
+            <div class="modal-kicker">PACOTE MÍSTICO</div>
+            <h3>Toque nas cartas para revelar!</h3>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div id="pack-reveal-grid" class="pack-reveal-grid"></div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-pack-done" class="btn-gold btn-block" disabled>Revelar Todas</button>
+        </div>
+      </div>
+
+      <!-- Duel Result Modal -->
+      <div id="modal-result" class="modal-card hidden">
+        <div class="modal-head center-head">
+          <div>
+            <div id="res-kicker" class="modal-kicker">ARENA</div>
+            <h3 id="res-title">VITÓRIA!</h3>
+          </div>
+        </div>
+        <div class="modal-body center-col">
+          <div id="res-emoji" class="res-big-emoji">🏆</div>
+          <p id="res-subtitle" class="muted-txt"></p>
+          <div id="res-rewards" class="res-rewards-row"></div>
+        </div>
+        <div class="modal-foot dual-foot">
+          <button id="btn-res-lobby" class="btn-secondary">Arenas</button>
+          <button id="btn-res-retry" class="btn-gold">Revanche</button>
+        </div>
+      </div>
+
+      <!-- Duel Pause / Surrender Modal -->
+      <div id="modal-duel-menu" class="modal-card hidden">
+        <div class="modal-head">
+          <h3>Duelo em Andamento</h3>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body center-col">
+          <p class="muted-txt">Deseja continuar o duelo ou render-se e voltar às arenas?</p>
+        </div>
+        <div class="modal-foot dual-foot">
+          <button id="btn-duel-quit" class="btn-danger">Render-se</button>
+          <button id="btn-duel-resume" class="btn-primary">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" class="modal-card hidden">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker">ETHERIA CARDS</div>
+            <h3>Configurações</h3>
+          </div>
+          <button class="modal-close" data-close-modal>✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <span>Efeitos Sonoros (Web Audio)</span>
+            <button id="btn-settings-mute" class="btn-secondary">Ligado</button>
+          </div>
+          <div class="setting-row danger-row">
+            <div>
+              <strong>Resetar Coleção</strong>
+              <div class="muted-txt">Reinicia cartas, pacotes e arenas.</div>
+            </div>
+            <button id="btn-reset-save" class="btn-danger">Resetar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js?v=1.0.0"></script>
+</body>
+</html>
