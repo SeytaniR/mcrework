@@ -78,6 +78,24 @@ class CardAudio {
   playDefeat() {
     [392, 349, 294, 220].forEach((f, i) => setTimeout(() => this.tone(f, 0.26, "sawtooth", 0.07), i * 110));
   }
+  playLegendReveal() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      setTimeout(() => {
+        this.tone(f, 0.34, "triangle", 0.1, f * 1.02);
+        this.tone(f * 2, 0.22, "sine", 0.04);
+      }, i * 68);
+    });
+  }
+  playShieldBreak() {
+    this.tone(1320, 0.12, "triangle", 0.09, 540);
+    setTimeout(() => this.tone(1760, 0.09, "sine", 0.06, 620), 28);
+  }
+  playFreeze() {
+    [1480, 1860, 2240].forEach((f, i) => setTimeout(() => this.tone(f, 0.14, "sine", 0.045, f * 0.85), i * 36));
+  }
+  playWhoosh() {
+    this.tone(240, 0.12, "sine", 0.045, 520);
+  }
 }
 
 export const sound = new CardAudio();
