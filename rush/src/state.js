@@ -1,7 +1,7 @@
 // Etheria Rush — Persistent Client State (localStorage)
 import { HEROES_DB, HERO_MAP, CAMPAIGN_STAGES } from "./data.js";
 
-const SAVE_KEY = "etheria_rush_save_v1";
+const SAVE_KEY = "etheria_rush_save_v2";
 const STAR_SHARDS_REQ = { 1: 20, 2: 40, 3: 60, 4: 100 };
 
 function createDefaultSave() {
@@ -19,7 +19,7 @@ function createDefaultSave() {
     crystals: 600,
     xp: 300,
     freeSummonAvailable: true,
-    squad: ["aldric", "lyra", "kaelen", "seraphina"],
+    squad: ["paladino", "mago", "cacadora", "curandeira"],
     heroes,
     campaignProgress: 0, // highest unlocked index in CAMPAIGN_STAGES
     stageStars: {},      // { "1-1": 3 }
@@ -55,7 +55,7 @@ class GameState {
         merged.squad = base.squad;
       }
       merged.squad = merged.squad.filter(id => merged.heroes[id]?.owned).slice(0, 5);
-      if (merged.squad.length === 0) merged.squad = ["aldric"];
+      if (merged.squad.length === 0) merged.squad = ["paladino"];
       return merged;
     } catch {
       return createDefaultSave();

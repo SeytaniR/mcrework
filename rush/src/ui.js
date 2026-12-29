@@ -427,7 +427,7 @@ export class GameUI {
   renderSummonTab() {
     const featured = this.$("summon-featured-row");
     featured.innerHTML = "";
-    ["vex", "darius", "valeria"].forEach(id => {
+    ["guerreira", "assassina", "atirador", "necromante"].forEach(id => {
       const h = HERO_MAP[id];
       const div = document.createElement("div");
       div.className = "sf-card";
