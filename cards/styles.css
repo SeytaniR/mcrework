@@ -224,7 +224,41 @@ html, body {
   background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
   box-shadow: 0 0 12px rgba(229, 190, 103, 0.8);
 }
-.lhb-content { position: relative; z-index: 2; }
+.lhb-content { position: relative; z-index: 2; text-align: center; }
+.hero-logo-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 288px;
+  margin: -4px auto 6px;
+  overflow: visible;
+}
+.hero-logo-aura {
+  position: absolute;
+  inset: -12% 4%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.34) 0%, rgba(229, 190, 103, 0.22) 45%, transparent 74%);
+  pointer-events: none;
+  animation: logoAuraPulse 3.2s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.hero-logo-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+  animation: logoFloat 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+.loader-logo {
+  width: 220px;
+  max-width: 72%;
+  height: auto;
+  margin-bottom: 6px;
+  animation: logoFloat 2.8s ease-in-out infinite;
+  will-change: transform;
+}
 .lhb-kicker {
   font-family: var(--font-display);
   font-size: 9.5px;
@@ -235,14 +269,14 @@ html, body {
 }
 .lobby-hero-banner h1 {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 16.5px;
   font-weight: 900;
-  letter-spacing: 0.5px;
-  margin: 4px 0 5px;
+  letter-spacing: 0.7px;
+  margin: 2px 0 4px;
   background: linear-gradient(180deg, #fff8dc 0%, #eac368 55%, #b57e22 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
 }
 .lobby-hero-banner p {
   font-size: 12px;
@@ -1166,6 +1200,14 @@ button:disabled { opacity: 0.48; cursor: not-allowed; }
   color: #fde68a; font-family: var(--font-display); font-size: 11px; font-weight: 800; cursor: pointer;
 }
 
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes logoAuraPulse {
+  from { opacity: 0.55; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.06); }
+}
 @keyframes floatPack {
   0%, 100% { transform: translateY(0px) rotate(-1deg); }
   50% { transform: translateY(-9px) rotate(1deg); }
