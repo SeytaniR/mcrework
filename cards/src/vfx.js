@@ -44,16 +44,37 @@ export class UiVfxEngine {
       });
     }
     this.ambient = [];
+    this.glowSprite = null;
+    if (typeof document !== "undefined") {
+      const gc = document.createElement("canvas");
+      gc.width = 32; gc.height = 32;
+      const gx = gc.getContext("2d");
+      const gr = gx.createRadialGradient(16, 16, 1, 16, 16, 16);
+      gr.addColorStop(0, "rgba(255,255,255,0.95)");
+      gr.addColorStop(0.35, "rgba(255,236,180,0.45)");
+      gr.addColorStop(1, "rgba(255,236,180,0)");
+      gx.fillStyle = gr;
+      gx.fillRect(0, 0, 32, 32);
+      this.glowSprite = gc;
+    }
 
     this.boundResize = () => this.resize();
     this.boundVis = () => this.onVisibilityChange();
     this.boundLoop = (ts) => this.loop(ts);
+    this.boundTap = (e) => {
+      if (this.paused || this.reducedMotion) return;
+      if (e.target && (e.target.closest("button") || e.target.closest(".arena-card") || e.target.closest(".deck-card-wrap"))) {
+        this.burstAt(e.clientX, e.clientY, "gold", 8);
+      }
+    };
 
     if (this.canvas && this.ctx) {
       this.resize();
       this.seedAmbient();
       window.addEventListener("resize", this.boundResize);
       document.addEventListener("visibilitychange", this.boundVis);
+      const shell = this.canvas.parentElement || document.body;
+      shell.addEventListener("pointerdown", this.boundTap, { passive: true });
       this.startLoop();
     }
   }
@@ -196,6 +217,16 @@ export class UiVfxEngine {
     this.burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, theme, count);
   }
 
+  packRipExplosion(el) {
+    if (!el || this.paused || this.reducedMotion) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    this.burstAt(cx, cy, "legendary", 54);
+    this.celebrationTimers.push(setTimeout(() => this.burstAt(cx, cy, "sapphire", 34), 90));
+    this.celebrationTimers.push(setTimeout(() => this.burstAt(cx, cy, "gold", 30), 190));
+  }
+
   startCelebration(win) {
     if (!this.canvas || this.reducedMotion) return;
     this.clearBursts();
@@ -245,22 +276,42 @@ export class UiVfxEngine {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.w, this.h);
 
-    // 1. Subtle sanctuary floating dust & embers
+    // 1. Subtle diagonal volumetric light shafts in lobby
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
+    for (let r = 0; r < 2; r++) {
+      const sway = Math.sin(this.time * 0.35 + r * 2.1) * 28;
+      const rx = this.w * (r === 0 ? 0.24 : 0.72) + sway;
+      ctx.save();
+      ctx.translate(rx, -40);
+      ctx.rotate(-0.28 + r * 0.08);
+      const rg = ctx.createLinearGradient(0, 0, 0, this.h * 0.9);
+      rg.addColorStop(0, r === 0 ? "rgba(253,224,71,0.08)" : "rgba(56,189,248,0.075)");
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(-52, 0, 104, this.h * 0.9);
+      ctx.restore();
+    }
+
+    // 2. Sanctuary floating dust & glowing embers (fast pre-baked glow sprite)
     for (let i = 0; i < this.ambient.length; i++) {
       const a = this.ambient[i];
       a.x += (a.vx + Math.sin(this.time * a.speed + a.phase) * 9) * dt;
       a.y += a.vy * dt;
-      if (a.y < -8) { a.y = this.h + 8; a.x = Math.random() * this.w; }
-      if (a.x < -8) a.x = this.w + 8;
-      if (a.x > this.w + 8) a.x = -8;
+      if (a.y < -12) { a.y = this.h + 12; a.x = Math.random() * this.w; }
+      if (a.x < -12) a.x = this.w + 12;
+      if (a.x > this.w + 12) a.x = -12;
       const pulse = 0.55 + 0.45 * Math.sin(this.time * a.speed * 1.4 + a.phase);
       ctx.globalAlpha = a.alpha * pulse;
-      ctx.fillStyle = a.color;
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, a.size, 0, Math.PI * 2);
-      ctx.fill();
+      if (this.glowSprite) {
+        const sz = a.size * 6.5;
+        ctx.drawImage(this.glowSprite, a.x - sz / 2, a.y - sz / 2, sz, sz);
+      } else {
+        ctx.fillStyle = a.color;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // 2. Shockwave rings

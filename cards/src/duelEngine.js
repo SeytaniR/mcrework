@@ -167,6 +167,8 @@ export class DuelEngine {
     this.app = null;
     this.root = null;
     this.bgLayer = null;
+    this.atmosphereLayer = null;
+    this.scorchLayer = null;
     this.ambientLayer = null;
     this.pedestalLayer = null;
     this.aimLayer = null;
@@ -220,6 +222,13 @@ export class DuelEngine {
     this.triggeredBonds = { player: new Set(), enemy: new Set() };
 
     this.ambientParticles = [];
+    this.godRays = [];
+    this.mistClouds = [];
+    this.scorchMarks = [];
+    this.godRays = [];
+    this.mistClouds = [];
+    this.scorchMarks = [];
+    this.auraTimer = 0;
     this.fxPool = [];
     this.ringPool = [];
     this.tempFx = [];
@@ -259,6 +268,8 @@ export class DuelEngine {
     this.root.pivot.set(ARENA_W / 2, ARENA_H / 2);
 
     this.bgLayer = new PIXI.Container();
+    this.atmosphereLayer = new PIXI.Container();
+    this.scorchLayer = new PIXI.Container();
     this.ambientLayer = new PIXI.Container();
     this.pedestalLayer = new PIXI.Container();
     this.aimLayer = new PIXI.Graphics();
@@ -279,7 +290,7 @@ export class DuelEngine {
     this.flashOverlay.blendMode = PIXI.BLEND_MODES.ADD;
 
     this.root.addChild(
-      this.bgLayer, this.ambientLayer, this.pedestalLayer, this.aimLayer,
+      this.bgLayer, this.atmosphereLayer, this.scorchLayer, this.ambientLayer, this.pedestalLayer, this.aimLayer,
       this.boardLayer, this.unitLayer, this.projLayer,
       this.vfxLayer, this.vfxAddLayer, this.textLayer, this.flashOverlay
     );
@@ -335,7 +346,7 @@ export class DuelEngine {
   clearLayers() {
     if (!this.app) return;
     [
-      this.bgLayer, this.ambientLayer, this.pedestalLayer,
+      this.bgLayer, this.atmosphereLayer, this.scorchLayer, this.ambientLayer, this.pedestalLayer,
       this.boardLayer, this.unitLayer, this.projLayer,
       this.vfxLayer, this.textLayer
     ].forEach((layer) => {
@@ -522,28 +533,59 @@ export class DuelEngine {
   }
 
   spawnSlashArc(x, y, angle = -0.35, color = 0xfff3b0, scale = 1.0) {
-    const sp = new PIXI.Sprite(this.fxTextures.slash);
+    const tex = this.assets?.vfx?.sword_slash || this.fxTextures.slash;
+    const sp = new PIXI.Sprite(tex);
     sp.anchor.set(0.5);
     sp.tint = color;
     sp.blendMode = PIXI.BLEND_MODES.ADD;
     sp.x = x;
     sp.y = y - 16;
     sp.rotation = angle;
-    sp.scale.set(scale * 0.65);
+    const norm = tex === this.fxTextures.slash ? 1 : 0.62;
+    sp.scale.set(scale * 0.65 * norm);
     this.vfxAddLayer.addChild(sp);
-    this.tempFx.push({ sp, life: 0.22, maxLife: 0.22, kind: "slash", baseScale: scale });
+    this.tempFx.push({ sp, life: 0.26, maxLife: 0.26, kind: "slash", baseScale: scale * norm });
   }
 
-  spawnRunePulse(x, y, color = 0xf5c542, endScale = 1.25, durMs = 560) {
-    const sp = new PIXI.Sprite(this.fxTextures.rune);
+  spawnFireBurst(x, y, scale = 1.0, tint = 0xffffff) {
+    const tex = this.assets?.vfx?.fire_burst || this.fxTextures.glow;
+    const sp = new PIXI.Sprite(tex);
+    sp.anchor.set(0.5);
+    sp.tint = tint;
+    sp.blendMode = PIXI.BLEND_MODES.ADD;
+    sp.x = x;
+    sp.y = y - 10;
+    sp.scale.set(0.28 * scale);
+    this.vfxAddLayer.addChild(sp);
+    this.tempFx.push({ sp, life: 0.42, maxLife: 0.42, kind: "burst", baseScale: scale });
+    this.spawnScorchMark(x, y, 0xf97316, scale * 0.85);
+  }
+
+  spawnVoidVortex(x, y, color = 0xc084fc, scale = 1.0, durMs = 760) {
+    const tex = this.assets?.vfx?.void_vortex || this.fxTextures.rune;
+    const sp = new PIXI.Sprite(tex);
+    sp.anchor.set(0.5);
+    sp.tint = color;
+    sp.blendMode = PIXI.BLEND_MODES.ADD;
+    sp.x = x;
+    sp.y = y;
+    sp.scale.set(0.25 * scale);
+    this.vfxAddLayer.addChild(sp);
+    this.tempFx.push({ sp, life: durMs / 1000, maxLife: durMs / 1000, kind: "vortex", baseScale: scale });
+  }
+
+  spawnRunePulse(x, y, color = 0xf5c542, endScale = 1.25, durMs = 600) {
+    const tex = this.assets?.vfx?.magic_circle || this.fxTextures.rune;
+    const sp = new PIXI.Sprite(tex);
     sp.anchor.set(0.5);
     sp.tint = color;
     sp.blendMode = PIXI.BLEND_MODES.ADD;
     sp.x = x;
     sp.y = y + 6;
-    sp.scale.set(0.35);
+    const norm = tex === this.fxTextures.rune ? 1 : 0.52;
+    sp.scale.set(0.24 * norm);
     this.vfxAddLayer.addChild(sp);
-    this.tempFx.push({ sp, life: durMs / 1000, maxLife: durMs / 1000, kind: "rune", endScale });
+    this.tempFx.push({ sp, life: durMs / 1000, maxLife: durMs / 1000, kind: "rune", endScale: endScale * norm });
   }
 
   screenFlash(color = 0xffffff, alpha = 0.22, durMs = 200) {
@@ -577,7 +619,7 @@ export class DuelEngine {
       sp.x = (ARENA_W - sp.width) / 2;
       sp.y = (ARENA_H - sp.height) / 2;
       sp.eventMode = "static";
-      sp.on("pointertap", () => this.onArenaBgTap());
+      sp.on("pointertap", (ev) => this.onArenaBgTap(ev));
       this.bgLayer.addChild(sp);
     }
     const tint = new PIXI.Graphics();
@@ -585,6 +627,55 @@ export class DuelEngine {
     tint.drawRect(0, 0, ARENA_W, ARENA_H);
     tint.endFill();
     this.bgLayer.addChild(tint);
+    this.buildAtmosphere(this.arena?.ambient || "sakura");
+  }
+
+  buildAtmosphere(kind) {
+    const rayCol = kind === "fireflies" ? 0x5eead4 : (kind === "embers" ? 0xfb923c : 0xffe8a3);
+    const mistCol = kind === "fireflies" ? 0x2dd4bf : (kind === "embers" ? 0xea580c : 0xfde68a);
+
+    // 3 diagonal volumetric god-rays swaying gently across the battlefield
+    for (let i = 0; i < 3; i++) {
+      const sp = new PIXI.Sprite(this.fxTextures.pillar);
+      sp.anchor.set(0.5, 0.0);
+      sp.tint = rayCol;
+      sp.blendMode = PIXI.BLEND_MODES.ADD;
+      sp.x = 70 + i * 145;
+      sp.y = -40;
+      sp.width = 96 + i * 18;
+      sp.height = 680;
+      sp.rotation = -0.26 + i * 0.04;
+      sp.alpha = kind === "embers" ? 0.08 : 0.12;
+      this.atmosphereLayer.addChild(sp);
+      this.godRays.push({ sp, baseX: sp.x, baseAlpha: sp.alpha, phase: i * 1.9 });
+    }
+
+    // 4 drifting mist / heat haze clouds
+    for (let i = 0; i < 4; i++) {
+      const sp = new PIXI.Sprite(this.fxTextures.glow);
+      sp.anchor.set(0.5);
+      sp.tint = mistCol;
+      sp.blendMode = PIXI.BLEND_MODES.ADD;
+      sp.x = (i * 140) % (ARENA_W + 120) - 60;
+      sp.y = 110 + i * 118;
+      sp.scale.set(2.8 + (i % 2) * 0.8, 1.35);
+      sp.alpha = kind === "fireflies" ? 0.13 : (kind === "embers" ? 0.1 : 0.075);
+      this.atmosphereLayer.addChild(sp);
+      this.mistClouds.push({ sp, vx: (i % 2 === 0 ? 1 : -1) * (10 + i * 3), baseAlpha: sp.alpha, phase: i * 1.4 });
+    }
+  }
+
+  spawnScorchMark(x, y, color = 0xf97316, scale = 1.0) {
+    const sp = new PIXI.Sprite(this.fxTextures.glow);
+    sp.anchor.set(0.5);
+    sp.tint = color;
+    sp.blendMode = PIXI.BLEND_MODES.ADD;
+    sp.x = x;
+    sp.y = y + 8;
+    sp.scale.set(scale * 1.5, scale * 0.85);
+    sp.alpha = 0.42;
+    this.scorchLayer.addChild(sp);
+    this.scorchMarks.push({ sp, life: 3.4, maxLife: 3.4, baseAlpha: 0.42 });
   }
 
   buildPedestals() {
@@ -597,9 +688,19 @@ export class DuelEngine {
         c.eventMode = "static";
         c.cursor = "pointer";
 
+        if (this.assets?.vfx?.pedestal) {
+          const pedSp = new PIXI.Sprite(this.assets.vfx.pedestal);
+          pedSp.anchor.set(0.5);
+          pedSp.width = 96;
+          pedSp.height = 70;
+          pedSp.y = 24;
+          pedSp.alpha = 0.88;
+          c.addChild(pedSp);
+        }
+
         const base = new PIXI.Graphics();
-        base.lineStyle(1.6, side === "player" ? 0x38bdf8 : 0xf87171, 0.34);
-        base.beginFill(side === "player" ? 0x0b162c : 0x220c14, 0.3);
+        base.lineStyle(1.4, side === "player" ? 0x38bdf8 : 0xf87171, 0.28);
+        base.beginFill(side === "player" ? 0x0b162c : 0x220c14, 0.2);
         base.drawRoundedRect(-40, -52, 80, 104, 10);
         base.endFill();
         c.addChild(base);
@@ -607,18 +708,19 @@ export class DuelEngine {
         const highlight = new PIXI.Graphics();
         highlight.visible = false;
         highlight.lineStyle(3, side === "player" ? 0x34d399 : 0xf87171, 0.95);
-        highlight.beginFill(side === "player" ? 0x34d399 : 0xf87171, 0.16);
+        highlight.beginFill(side === "player" ? 0x34d399 : 0xf87171, 0.18);
         highlight.drawRoundedRect(-42, -54, 84, 108, 12);
         highlight.endFill();
         c.addChild(highlight);
 
-        const runeSp = new PIXI.Sprite(this.fxTextures.rune);
+        const runeTex = this.assets?.vfx?.magic_circle || this.fxTextures.rune;
+        const runeSp = new PIXI.Sprite(runeTex);
         runeSp.anchor.set(0.5);
-        runeSp.y = 4;
-        runeSp.scale.set(0.52);
-        runeSp.tint = side === "player" ? 0x34d399 : 0xf87171;
+        runeSp.y = 22;
+        runeSp.scale.set(runeTex === this.fxTextures.rune ? 0.56 : 0.36);
+        runeSp.tint = side === "player" ? 0x38bdf8 : 0xf87171;
         runeSp.blendMode = PIXI.BLEND_MODES.ADD;
-        runeSp.alpha = 0.14;
+        runeSp.alpha = 0.24;
         c.addChild(runeSp);
 
         c.on("pointertap", () => this.onSlotTap(side, i));
@@ -631,7 +733,7 @@ export class DuelEngine {
   }
 
   buildAmbientParticles(kind) {
-    const count = 26;
+    const count = 36;
     for (let i = 0; i < count; i++) {
       const isStar = i % 5 === 0;
       const sp = new PIXI.Sprite(isStar ? this.fxTextures.star : this.fxTextures.glow);
@@ -691,13 +793,22 @@ export class DuelEngine {
     this.emitState();
   }
 
-  async onArenaBgTap() {
+  async onArenaBgTap(ev) {
     if (!this.active || this.busy || this.turn !== "player") return;
     if (this.selectedHandIdx !== null) {
       const card = this.playerHand[this.selectedHandIdx];
       if (card && card.kind === "spell") {
         await this.castPlayerSpell(this.selectedHandIdx);
+        return;
       }
+    }
+    if (ev?.global) {
+      const loc = this.root.toLocal(ev.global);
+      this.spawnRunePulse(loc.x, loc.y, 0x7dd3fc, 0.45, 360);
+      this.spawnParticles(loc.x, loc.y, {
+        count: 6, tex: "spark", colors: [0xfff3b0, 0x38bdf8],
+        speedMin: 35, speedMax: 95, sizeMin: 0.2, sizeMax: 0.36, lifeMin: 0.2, lifeMax: 0.34, alignVel: true
+      });
     }
   }
 
@@ -1481,6 +1592,8 @@ export class DuelEngine {
     this.showBanner(`VÍNCULO: ${bond.name.toUpperCase()}`);
     this.screenFlash(colHex, 0.22, 260);
     this.zoomPunch(0.036, 260);
+    this.spawnVoidVortex(uA.homeX, uA.homeY, colHex, 0.72, 640);
+    this.spawnVoidVortex(uB.homeX, uB.homeY, colHex, 0.72, 640);
     this.spawnLightPillar(uA.homeX, uA.homeY, colHex, 72, 520);
     this.spawnLightPillar(uB.homeX, uB.homeY, colHex, 72, 520);
     this.spawnShockwave(uA.homeX, uA.homeY, colHex, 1.8, 420, 0.9);
@@ -1585,6 +1698,7 @@ export class DuelEngine {
 
     if (isSSR) {
       sound.playLegendReveal();
+      this.spawnVoidVortex(ped.x, ped.y, 0xfbbf24, 0.92, 680);
       this.spawnLightPillar(ped.x, ped.y, 0xfde047, 94, 520);
       this.spawnShockwave(ped.x, ped.y, 0xfde047, 2.2, 480, 0.95);
       this.spawnShockwave(ped.x, ped.y, 0xffffff, 1.5, 360, 0.85);
@@ -1858,6 +1972,7 @@ export class DuelEngine {
         await Promise.all([95, 210, 325].map((tx, idx) =>
           sleep(idx * 75).then(() => this.fireProjectile(tx - 60, -20, tx, midY + 10, col, 14))
         ));
+        this.spawnFireBurst(ARENA_W / 2, midY, 1.35, 0xffffff);
         this.spawnShockwave(ARENA_W / 2, midY, col, 2.8, 420, 0.9);
         this.playVfx(410, ARENA_W / 2, midY, { targetSize: 310 });
         for (const f of foes) await this.applyUnitDamage(f, dmg);
@@ -1955,6 +2070,7 @@ export class DuelEngine {
         if (foes.length > 0) {
           const t = [...foes].sort((a, b) => a.hp - b.hp)[0];
           this.screenFlash(0xc084fc, 0.22, 220);
+          this.spawnVoidVortex(t.homeX, t.homeY, 0xffffff, 1.1, 680);
           this.spawnLightPillar(t.homeX, t.homeY, 0xc084fc, 86, 420);
           this.spawnSlashArc(t.homeX, t.homeY, -0.5, 0xe9d5ff, 1.35);
           this.spawnSlashArc(t.homeX, t.homeY, 0.5, 0x38bdf8, 1.2);
@@ -2022,6 +2138,7 @@ export class DuelEngine {
     sound.playCrit();
     this.shake(isStrong ? 9 : 6, 0.22);
     if (isStrong) {
+      this.spawnFireBurst(tx, ty, 0.72, 0xffe4a8);
       this.zoomPunch(0.032, 180);
       this.screenFlash(0xfff3c4, 0.14, 140);
       await this.hitStop(40);
@@ -2277,6 +2394,8 @@ export class DuelEngine {
     this.screenFlash(col, 0.34, 340);
     this.zoomPunch(0.052, 340);
     this.shake(12, 0.38);
+    this.spawnFireBurst(pos.x, pos.y + (win ? 20 : -14), 1.45, win ? 0xfde047 : 0xf87171);
+    this.spawnVoidVortex(pos.x, pos.y + (win ? 20 : -14), col, 1.25, 760);
     this.spawnShockwave(pos.x, pos.y + (win ? 20 : -14), col, 2.8, 460, 0.95);
     this.spawnShockwave(pos.x, pos.y + (win ? 20 : -14), 0xffffff, 1.9, 340, 0.9);
     this.spawnParticles(pos.x, pos.y + (win ? 20 : -14), {
@@ -2367,11 +2486,59 @@ export class DuelEngine {
       if (t >= 1) { this.tweens.splice(i, 1); tw.resolve(); }
     }
 
-    // Living pedestals
+    // Living volumetric god-rays & drifting arena mist
+    for (let i = 0; i < this.godRays.length; i++) {
+      const r = this.godRays[i];
+      r.sp.x = r.baseX + Math.sin(this.pulseTimer * 0.45 + r.phase) * 18;
+      r.sp.alpha = r.baseAlpha * (0.7 + 0.3 * Math.sin(this.pulseTimer * 0.8 + r.phase));
+    }
+    for (let i = 0; i < this.mistClouds.length; i++) {
+      const m = this.mistClouds[i];
+      m.sp.x += m.vx * dt;
+      if (m.sp.x > ARENA_W + 140) m.sp.x = -140;
+      if (m.sp.x < -140) m.sp.x = ARENA_W + 140;
+      m.sp.alpha = m.baseAlpha * (0.78 + 0.22 * Math.sin(this.pulseTimer * 0.9 + m.phase));
+    }
+    for (let i = this.scorchMarks.length - 1; i >= 0; i--) {
+      const s = this.scorchMarks[i];
+      s.life -= dt;
+      if (s.life <= 0) {
+        if (s.sp.parent) s.sp.parent.removeChild(s.sp);
+        s.sp.destroy({ texture: false, baseTexture: false });
+        this.scorchMarks.splice(i, 1);
+      } else {
+        s.sp.alpha = s.baseAlpha * (s.life / s.maxLife);
+      }
+    }
+
+    // Living pedestals with painted rotating sigil
     for (const side of ["player", "enemy"]) {
       for (const ped of this.pedestals[side]) {
-        ped.runeSp.rotation += dt * (ped.highlight.visible ? 1.4 : 0.25);
-        ped.runeSp.alpha = ped.highlight.visible ? 0.55 + 0.25 * Math.sin(this.pulseTimer * 6) : 0.12;
+        ped.runeSp.rotation += dt * (ped.highlight.visible ? 1.85 : 0.32);
+        ped.runeSp.alpha = ped.highlight.visible ? 0.65 + 0.25 * Math.sin(this.pulseTimer * 6.5) : 0.2;
+      }
+    }
+
+    // Ambient venom/frost/SSR status wisps on live board units
+    this.auraTimer += dt;
+    if (this.auraTimer >= 0.42) {
+      this.auraTimer = 0;
+      for (const side of ["player", "enemy"]) {
+        for (const u of this.board[side]) {
+          if (!u || u.dead) continue;
+          if (u.keywords.includes("venom")) {
+            this.spawnParticles(u.homeX, u.homeY, {
+              count: 1, tex: "glow", colors: [0x4ade80],
+              speedMin: 12, speedMax: 28, vyBias: -24, sizeMin: 0.18, sizeMax: 0.3, lifeMin: 0.4, lifeMax: 0.6, alpha: 0.7
+            });
+          }
+          if (u.frozen) {
+            this.spawnParticles(u.homeX, u.homeY, {
+              count: 1, tex: "shard", colors: [0xe0f2fe, 0x7dd3fc],
+              speedMin: 10, speedMax: 26, vyBias: -18, sizeMin: 0.22, sizeMax: 0.36, lifeMin: 0.35, lifeMax: 0.55, spin: 5
+            });
+          }
+        }
       }
     }
 
@@ -2454,11 +2621,21 @@ export class DuelEngine {
       } else if (fx.kind === "slash") {
         fx.sp.scale.set(fx.baseScale * (0.65 + 0.7 * t));
         fx.sp.alpha = 1 - t;
+      } else if (fx.kind === "burst") {
+        const ease = 1 - Math.pow(1 - t, 3);
+        fx.sp.scale.set(fx.baseScale * (0.28 + 0.92 * ease));
+        fx.sp.rotation += dt * 0.6;
+        fx.sp.alpha = t < 0.25 ? 1 : (1 - (t - 0.25) / 0.75);
+      } else if (fx.kind === "vortex") {
+        const ease = 1 - Math.pow(1 - t, 2);
+        fx.sp.scale.set(fx.baseScale * (0.25 + 0.95 * ease));
+        fx.sp.rotation += dt * 4.4;
+        fx.sp.alpha = Math.sin(t * Math.PI) * 0.95;
       } else if (fx.kind === "rune") {
         const ease = 1 - Math.pow(1 - t, 3);
-        fx.sp.scale.set(0.35 + (fx.endScale - 0.35) * ease);
+        fx.sp.scale.set(0.24 + (fx.endScale - 0.24) * ease);
         fx.sp.rotation += dt * 2.4;
-        fx.sp.alpha = 0.85 * (1 - t);
+        fx.sp.alpha = 0.9 * (1 - t);
       }
     }
 

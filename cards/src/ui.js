@@ -578,59 +578,85 @@ export class CardsUI {
   }
 
   openPackFlow() {
+    const packEl = this.$("pack-visual-btn");
     const res = cardState.openBoosterPack();
     if (!res.ok) { this.toast(res.reason); return; }
-    sound.playCardDraw();
-    if (this.vfx) this.vfx.burstElement(this.$("pack-visual-btn"), "gold", 38);
-    this.renderAll();
 
-    const grid = this.$("pack-reveal-grid");
-    grid.innerHTML = "";
-    const doneBtn = this.$("btn-pack-done");
-    doneBtn.disabled = true;
-    doneBtn.textContent = "Revelar Todas";
-    let revealed = 0;
+    // Cinematic Booster Pack Rip sequence (420ms anticipation -> explosion -> reveal modal)
+    sound.playRise25D();
+    if (packEl) {
+      packEl.classList.remove("pack-ripping");
+      void packEl.offsetWidth;
+      packEl.classList.add("pack-ripping");
+    }
+    const flash = this.$("pack-rip-flash");
+    setTimeout(() => {
+      sound.playLegendReveal();
+      if (this.vfx && packEl) this.vfx.packRipExplosion(packEl);
+      if (flash) {
+        flash.classList.remove("hidden", "flash-go");
+        void flash.offsetWidth;
+        flash.classList.add("flash-go");
+        setTimeout(() => flash.classList.add("hidden"), 460);
+      }
+      if (packEl) packEl.classList.remove("pack-ripping");
+      this.renderAll();
 
-    res.results.forEach((item) => {
-      const slot = document.createElement("div");
-      const eff = cardState.getEffectiveCard(item.card.id);
-      const rarKey = (eff.rarity || "R").toLowerCase();
-      const tag = item.status === "new"
-        ? "NOVA!"
-        : (item.status === "levelup" ? `Nv.${item.newLevel}` : `+${item.bonusGold} ${ico("gold", "mini-ico")}`);
-      slot.className = `flip-slot rar-${rarKey}`;
-      slot.innerHTML = `
-        <div class="flip-inner">
-          <div class="flip-face flip-back"><img src="${resolveAsset(FRAMES_REL.BACK)}" alt=""></div>
-          <div class="flip-face flip-front">
-            ${this.buildCardHtml(eff)}
-            <div class="reveal-tag">${tag}</div>
+      const grid = this.$("pack-reveal-grid");
+      grid.innerHTML = "";
+      const doneBtn = this.$("btn-pack-done");
+      doneBtn.disabled = true;
+      doneBtn.textContent = "Revelar Todas";
+      let revealed = 0;
+
+      res.results.forEach((item) => {
+        const slot = document.createElement("div");
+        const eff = cardState.getEffectiveCard(item.card.id);
+        const rarKey = (eff.rarity || "R").toLowerCase();
+        const tag = item.status === "new"
+          ? "NOVA!"
+          : (item.status === "levelup" ? `Nv.${item.newLevel}` : `+${item.bonusGold} ${ico("gold", "mini-ico")}`);
+        slot.className = `flip-slot rar-${rarKey}`;
+        slot.innerHTML = `
+          <div class="reveal-beam"></div>
+          <div class="flip-inner">
+            <div class="flip-face flip-back"><img src="${resolveAsset(FRAMES_REL.BACK)}" alt=""></div>
+            <div class="flip-face flip-front">
+              ${this.buildCardHtml(eff)}
+              <div class="reveal-tag">${tag}</div>
+            </div>
           </div>
-        </div>
-      `;
-      slot.addEventListener("click", () => {
-        if (slot.classList.contains("revealed")) return;
-        slot.classList.add("revealed");
-        if (rarKey === "ssr") {
-          sound.playLegendReveal();
-          if (this.vfx) this.vfx.burstElement(slot, "legendary", 46);
-        } else if (rarKey === "sr") {
-          sound.playPackFlip();
-          if (this.vfx) this.vfx.burstElement(slot, "amethyst", 26);
-        } else {
-          sound.playPackFlip();
-          if (this.vfx) this.vfx.burstElement(slot, "sapphire", rarKey === "spell" ? 24 : 14);
-        }
-        attachCardTilt(slot);
-        revealed += 1;
-        if (revealed >= res.results.length) {
-          doneBtn.disabled = false;
-          doneBtn.textContent = "Continuar";
-        }
+        `;
+        slot.addEventListener("click", () => {
+          if (slot.classList.contains("revealed")) return;
+          slot.classList.add("revealed");
+          if (rarKey === "ssr") {
+            sound.playLegendReveal();
+            if (this.vfx) this.vfx.burstElement(slot, "legendary", 52);
+            const mc = this.$("modal-pack");
+            if (mc) {
+              mc.classList.remove("modal-shake");
+              void mc.offsetWidth;
+              mc.classList.add("modal-shake");
+            }
+          } else if (rarKey === "sr") {
+            sound.playPackFlip();
+            if (this.vfx) this.vfx.burstElement(slot, "amethyst", 28);
+          } else {
+            sound.playPackFlip();
+            if (this.vfx) this.vfx.burstElement(slot, "sapphire", rarKey === "spell" ? 26 : 16);
+          }
+          attachCardTilt(slot);
+          revealed += 1;
+          if (revealed >= res.results.length) {
+            doneBtn.disabled = false;
+            doneBtn.textContent = "Continuar";
+          }
+        });
+        grid.appendChild(slot);
       });
-      grid.appendChild(slot);
-    });
-    this.openModal("modal-pack");
+      this.openModal("modal-pack");
+    }, 340);
   }
 
   async startDuel(arena) {
