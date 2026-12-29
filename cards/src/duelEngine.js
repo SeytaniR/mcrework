@@ -1,4 +1,4 @@
-// Etheria Cards — 2.5D Tactical Card Duel Engine (PixiJS v7)
+// Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7)
 // Supports ALL 7 keywords, 8 battlecries, 4 deathrattles, 12 spells, and GM live tools!
 import { getCard, getConfig } from "./db.js";
 import { cardState } from "./state.js";
@@ -359,7 +359,7 @@ export class DuelEngine {
       if (side === "enemy" && this.board.enemy[slotIdx] && att) {
         const hasTaunt = this.enemyHasTaunt();
         if (hasTaunt && !this.board.enemy[slotIdx].keywords.includes("taunt")) {
-          if (this.callbacks.onHint) this.callbacks.onHint("Ataque a unidade com 🛡️ Provocar primeiro!");
+          if (this.callbacks.onHint) this.callbacks.onHint("Ataque a unidade com Provocar primeiro!");
           return;
         }
         const attIdx = this.selectedAttackerSlot;
@@ -401,7 +401,7 @@ export class DuelEngine {
       return;
     }
     if (this.enemyHasTaunt()) {
-      if (this.callbacks.onHint) this.callbacks.onHint("Derrote primeiro a unidade com 🛡️ Provocar!");
+      if (this.callbacks.onHint) this.callbacks.onHint("Derrote primeiro a unidade com Provocar!");
       return;
     }
     const idx = this.selectedAttackerSlot;
@@ -433,14 +433,30 @@ export class DuelEngine {
     if (this.callbacks.onHint) {
       if (selHand && selHand.kind === "unit") this.callbacks.onHint("Toque em um espaço verde para invocar!");
       else if (selHand && selHand.kind === "spell") this.callbacks.onHint("Toque na arena para conjurar a magia!");
-      else if (selAtt) this.callbacks.onHint(enemyTaunt ? "Ataque o inimigo com 🛡️ Provocar!" : "Toque em um inimigo ou no Comandante!");
+      else if (selAtt) this.callbacks.onHint(enemyTaunt ? "Ataque o inimigo com Provocar!" : "Toque em um inimigo ou no Comandante!");
       else this.callbacks.onHint("");
     }
   }
 
-  kwIconStr(keywords) {
-    const map = { taunt: "🛡️", rush: "⚡", ranged: "🏹", divine_shield: "💠", lifesteal: "🩸", venom: "☠️", double_strike: "⚔️" };
-    return (keywords || []).map(k => map[k] || "").join("");
+  renderUnitKwBar(kwBar, keywords) {
+    if (!kwBar) return;
+    while (kwBar.children.length > 0) {
+      const ch = kwBar.removeChildAt(0);
+      ch.destroy();
+    }
+    const keys = (keywords || []).filter(k => this.assets.icons?.[k]).slice(0, 4);
+    const size = 15;
+    const gap = 2;
+    const totalW = keys.length * size + Math.max(0, keys.length - 1) * gap;
+    keys.forEach((k, i) => {
+      const sp = new PIXI.Sprite(this.assets.icons[k]);
+      sp.anchor.set(0.5);
+      sp.width = size;
+      sp.height = size;
+      sp.x = -totalW / 2 + size / 2 + i * (size + gap);
+      sp.y = 0;
+      kwBar.addChild(sp);
+    });
   }
 
   createBoardVisual(cardDef, side, x, y) {
@@ -483,17 +499,16 @@ export class DuelEngine {
     }
 
     const nameTxt = new PIXI.Text(cardDef.name, {
-      fontFamily: "system-ui, sans-serif", fontSize: 8.5, fontWeight: "900",
-      fill: 0xffffff, stroke: 0x000000, strokeThickness: 2.5
+      fontFamily: "Cinzel, Georgia, serif", fontSize: 8.2, fontWeight: "900",
+      fill: 0xfff7e0, stroke: 0x000000, strokeThickness: 2.5
     });
     nameTxt.anchor.set(0.5);
     nameTxt.y = 30;
     cardWrap.addChild(nameTxt);
 
-    const kwTxt = new PIXI.Text("", { fontSize: 11 });
-    kwTxt.anchor.set(0.5);
-    kwTxt.y = -46;
-    cardWrap.addChild(kwTxt);
+    const kwBar = new PIXI.Container();
+    kwBar.y = -47;
+    cardWrap.addChild(kwBar);
 
     const atkBg = new PIXI.Graphics();
     atkBg.beginFill(0xd97706);
@@ -555,14 +570,15 @@ export class DuelEngine {
     standWrap.addChild(sprite);
     this.unitLayer.addChild(standWrap);
 
-    return { cardWrap, glow, atkTxt, hpTxt, kwTxt, statusOverlay, standWrap, sprite, sheet, dir: initDir, action: 0 };
+    return { cardWrap, glow, atkTxt, hpTxt, kwBar, statusOverlay, standWrap, sprite, sheet, dir: initDir, action: 0 };
   }
 
   refreshUnitCard(u) {
     if (!u || u.dead) return;
     u.atkTxt.text = String(u.atk);
     u.hpTxt.text = String(u.hp);
-    u.kwTxt.text = this.kwIconStr(u.keywords);
+    const activeKws = (u.keywords || []).filter(k => k !== "divine_shield" || u.shield);
+    this.renderUnitKwBar(u.kwBar, activeKws);
     u.statusOverlay.clear();
     if (u.shield) {
       u.statusOverlay.lineStyle(2.8, 0x38bdf8, 0.95);
@@ -664,7 +680,7 @@ export class DuelEngine {
 
   spawnFloater(x, y, text, color = 0xffffff, big = false) {
     const t = new PIXI.Text(text, {
-      fontFamily: "system-ui, sans-serif", fontSize: big ? 23 : 15, fontWeight: "900",
+      fontFamily: "Cinzel, Georgia, serif", fontSize: big ? 22 : 14.5, fontWeight: "900",
       fill: color, stroke: 0x050914, strokeThickness: 4.5
     });
     t.anchor.set(0.5);
@@ -867,7 +883,7 @@ export class DuelEngine {
     const isVenom = attacker?.keywords?.includes("venom") && dmg > 0;
     const realDmg = isVenom ? u.hp : dmg;
     u.hp = Math.max(0, u.hp - realDmg);
-    this.spawnFloater(u.homeX, u.homeY - 16, isVenom ? `☠ -${dmg}` : `-${dmg}`, isVenom ? 0x4ade80 : 0xf87171, dmg >= 4 || isVenom);
+    this.spawnFloater(u.homeX, u.homeY - 16, isVenom ? `VENENO -${dmg}` : `-${dmg}`, isVenom ? 0x4ade80 : 0xf87171, dmg >= 4 || isVenom);
     this.refreshUnitCard(u);
 
     if (u.hp <= 0) {
@@ -958,7 +974,7 @@ export class DuelEngine {
         for (const a of allies) {
           a.atk += 2; a.hp += 2; a.maxHp += 2; a.shield = true;
           this.playVfx(301, a.homeX, a.homeY - 12, { targetSize: 120 });
-          this.spawnFloater(a.homeX, a.homeY, "+2/+2 💠", 0x7dd3fc);
+          this.spawnFloater(a.homeX, a.homeY, "+2/+2 ESCUDO", 0x7dd3fc);
           this.refreshUnitCard(a);
         }
         break;
@@ -985,7 +1001,7 @@ export class DuelEngine {
           t.atk += 2; t.hp += 1; t.maxHp += 1;
           if (!t.keywords.includes("venom")) t.keywords.push("venom");
           this.playVfx(10008, t.homeX, t.homeY - 14, { targetSize: 130 });
-          this.spawnFloater(t.homeX, t.homeY, "+2/+1 ☠️", 0x4ade80);
+          this.spawnFloater(t.homeX, t.homeY, "+2/+1 VENENO", 0x4ade80);
           this.refreshUnitCard(t);
         }
         break;
@@ -1002,7 +1018,7 @@ export class DuelEngine {
           a.atk += 1; a.hp += 4; a.maxHp += 4;
           if (!a.keywords.includes("taunt")) a.keywords.push("taunt");
           this.playVfx(404, a.homeX, a.homeY - 12, { targetSize: 120 });
-          this.spawnFloater(a.homeX, a.homeY, "+1/+4 🛡️", 0xfde047);
+          this.spawnFloater(a.homeX, a.homeY, "+1/+4 PROVOCAR", 0xfde047);
           this.refreshUnitCard(a);
         }
         break;
@@ -1012,7 +1028,7 @@ export class DuelEngine {
           if (!a.keywords.includes("rush")) a.keywords.push("rush");
           a.attacksLeft = Math.max(a.attacksLeft, a.keywords.includes("double_strike") ? 2 : 1);
           this.playVfx(427, a.homeX, a.homeY - 12, { targetSize: 125 });
-          this.spawnFloater(a.homeX, a.homeY, "+3 ATK ⚡", 0xfb923c);
+          this.spawnFloater(a.homeX, a.homeY, "+3 ATK ÍMPETO", 0xfb923c);
           this.refreshUnitCard(a);
         }
         break;

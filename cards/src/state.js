@@ -1,4 +1,4 @@
-// Etheria Cards — Route-Aware Persistent State (Player vs GM)
+// Magic Etheria — Route-Aware Persistent State (Player vs GM)
 import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js";
 
 class CardGameState {
@@ -193,7 +193,7 @@ class CardGameState {
     const isFree = !this.isGm && this.data.freePackAvailable;
     const cost = this.isGm ? 0 : (isFree ? 0 : (cfg.packCost ?? 200));
     if (this.data.crystals < cost) {
-      return { ok: false, reason: `Cristais insuficientes (${cost} 💎).` };
+      return { ok: false, reason: `Cristais insuficientes (${cost} Cristais).` };
     }
     this.data.crystals -= cost;
     if (isFree) this.data.freePackAvailable = false;

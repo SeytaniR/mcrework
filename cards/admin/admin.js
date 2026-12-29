@@ -1,6 +1,11 @@
-// Etheria Cards — Full Admin Database Studio (343+ Cards · Live 2.5D PixiJS Tester)
+// Magic Etheria — Full Admin Database Studio (343+ Cards · Live 2.5D PixiJS Tester)
 import { loadDb, getDb, saveAdminDb, resetAdminDb, hasAdminOverrides, resolveAsset, ROLE_LABELS } from "../src/db.js";
-import { FRAMES_REL, getAnimFrames } from "../src/assets.js";
+import { FRAMES_REL, ICONS_REL, getAnimFrames } from "../src/assets.js";
+
+function ico(key, cls = "a-ico") {
+  const rel = ICONS_REL[key];
+  return rel ? `<img class="${cls}" src="${resolveAsset(rel)}" alt="">` : "";
+}
 
 const PAGE_SIZE = 30;
 let db = null;
@@ -28,15 +33,17 @@ function toast(msg) {
 function updateBadge() {
   const b = $("admin-db-badge");
   const over = hasAdminOverrides();
-  b.textContent = over ? "⚡ Alterações locais ativas (localStorage)" : "Base oficial (cards_db.json)";
+  b.textContent = over ? "Alterações locais ativas (localStorage)" : "Base oficial (cards_db.json)";
   b.classList.toggle("override", over);
   $("stat-cards-count").textContent = String(db.cards.length);
 }
 
 function kwIcons(c) {
   if (c.kind === "spell") return "MAGIA";
-  const m = { taunt: "🛡️", rush: "⚡", ranged: "🏹", divine_shield: "💠", lifesteal: "🩸", venom: "☠️", double_strike: "⚔️" };
-  return (c.keywords || []).map(k => m[k] || "").join("") + (c.battlecry ? "✨" : "") + (c.deathrattle ? "💫" : "");
+  const parts = (c.keywords || []).filter(k => ICONS_REL[k]).slice(0, 4).map(k => ico(k, "kw-ico"));
+  if (c.battlecry) parts.push(ico("battlecry", "kw-ico"));
+  if (c.deathrattle) parts.push(ico("deathrattle", "kw-ico"));
+  return parts.join("");
 }
 
 function cardHtml(c) {
@@ -213,7 +220,7 @@ function openCardEditor(idx) {
 
   const kwWrap = $("ec-keywords");
   kwWrap.innerHTML = (db.skills.keywords || []).map(k => `
-    <label class="chk"><input type="checkbox" value="${k.id}" ${(c.keywords || []).includes(k.id) ? "checked" : ""}> ${k.icon} ${k.label}</label>
+    <label class="chk"><input type="checkbox" value="${k.id}" ${(c.keywords || []).includes(k.id) ? "checked" : ""}> ${ICONS_REL[k.id] ? ico(k.id, "mini-ico") : ""} ${k.label}</label>
   `).join("");
 
   $("em-card-preview").innerHTML = cardHtml(c);
@@ -243,7 +250,7 @@ function renderSkillsTab() {
         `).join("")}
       </div>
     </div>
-  `).join("") + `<button id="btn-save-skills" class="abtn gold">💾 Salvar Habilidades</button>`;
+  `).join("") + `<button id="btn-save-skills" class="abtn gold">${ico("save", "a-ico")} Salvar Habilidades</button>`;
 
   $("btn-save-skills").addEventListener("click", () => {
     wrap.querySelectorAll("[data-sk]").forEach(el => {
@@ -285,7 +292,7 @@ function renderArenasTab() {
         ${(a.deck || []).map((cid, ci) => `<span class="deck-chip">${cid} <button data-rm-deck="${idx}:${ci}">×</button></span>`).join("")}
       </div>
     </div>
-  `).join("") + `<button id="btn-save-arenas" class="abtn gold">💾 Salvar Arenas</button>`;
+  `).join("") + `<button id="btn-save-arenas" class="abtn gold">${ico("save", "a-ico")} Salvar Arenas</button>`;
 
   wrap.querySelectorAll("[data-rm-deck]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -333,7 +340,7 @@ function renderEconomyTab() {
       <label>Mínimo Deck <input id="eq-mind" type="number" value="${c.minDeck}"></label>
       <label>Máximo Deck <input id="eq-maxd" type="number" value="${c.maxDeck}"></label>
       <label>Máximo Mão <input id="eq-maxh" type="number" value="${c.maxHand}"></label>
-      <label>Custo Pacote 💎 <input id="eq-pc" type="number" value="${c.packCost}"></label>
+      <label>Custo Pacote (${ico("crystal", "mini-ico")}) <input id="eq-pc" type="number" value="${c.packCost}"></label>
       <label>Cartas/Pacote <input id="eq-pn" type="number" value="${c.packCards}"></label>
     </div>
     <h3 style="margin-top:16px">Pesos de Drop dos Pacotes</h3>
@@ -343,7 +350,7 @@ function renderEconomyTab() {
       <label>SSR <input id="eq-ssr" type="number" value="${r.SSR}"></label>
       <label>SPELL <input id="eq-sp" type="number" value="${r.SPELL}"></label>
     </div>
-    <div style="margin-top:14px"><button id="btn-save-econ" class="abtn gold">💾 Salvar Economia</button></div>
+    <div style="margin-top:14px"><button id="btn-save-econ" class="abtn gold">${ico("save", "a-ico")} Salvar Economia</button></div>
   `;
   $("btn-save-econ").addEventListener("click", () => {
     db.config = {
