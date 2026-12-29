@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.2.0">
+  <link rel="stylesheet" href="styles.css?v=3.3.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
   <script>window.ETHERIA_ROUTE = "player"; window.ETHERIA_BASE = "./";</script>
 </head>
@@ -49,7 +49,7 @@
       </div>
       <div class="tb-actions">
         <button id="btn-mute" class="icon-btn" aria-label="Som" title="Som">
-          <img id="btn-mute-img" class="btn-ico" src="assets/icons/ic_sound_on.webp" alt="Som">
+          <img id="btn-mute-img" class="btn-ico" src="assets/icons/ic_sound_on.webp?v=3.3.0" alt="Som">
         </button>
         <button id="btn-settings" class="icon-btn" aria-label="Configurações" title="Configurações">
           <img class="btn-ico" src="assets/ui/icon_settings.webp" alt="Configurações">
@@ -62,11 +62,15 @@
         <div class="lobby-hero-banner">
           <div class="lhb-ornament"></div>
           <div class="lhb-content">
+            <div class="hero-logo-wrap">
+              <div class="hero-logo-aura"></div>
+              <img class="hero-logo-img" src="assets/ui/logo_magic_etheria.webp?v=3.3.0" alt="Magic Etheria">
+            </div>
             <div class="lhb-kicker">ARENAS DE DUELO 2.5D · <span id="lobby-total-cards">343</span> CARTAS</div>
             <h1>Escolha seu Campo</h1>
             <p>Invoque cartas molduradas e veja seus heróis e monstros <strong>se erguerem em 2.5D</strong> para travar batalhas épicas na arena.</p>
             <div class="lhb-deck-chip">
-              <span class="lhb-deck-info"><img class="inline-ico" src="assets/icons/ic_deck.webp" alt=""> Baralho ativo: <strong id="lobby-deck-count">12/12</strong></span>
+              <span class="lhb-deck-info"><img class="inline-ico" src="assets/icons/ic_deck.webp?v=3.3.0" alt=""> Baralho ativo: <strong id="lobby-deck-count">12/12</strong></span>
               <button id="btn-goto-deck" class="link-btn">Editar</button>
             </div>
             <div class="route-links">
@@ -84,7 +88,7 @@
             <h2>Grimório &amp; Baralho</h2>
             <p class="section-sub">Toque numa carta para inspecionar e montar seu baralho.</p>
           </div>
-          <div class="deck-count-pill"><img class="mini-ico" src="assets/icons/ic_deck.webp" alt=""> <span id="deck-count-num">12</span>/<span id="deck-max-num">12</span></div>
+          <div class="deck-count-pill"><img class="mini-ico" src="assets/icons/ic_deck.webp?v=3.3.0" alt=""> <span id="deck-count-num">12</span>/<span id="deck-max-num">12</span></div>
         </div>
 
         <div id="gm-deck-presets" class="gm-presets-row hidden">
@@ -161,15 +165,15 @@
         <div class="pack-info-card">
           <h3>Palavras-chave de Combate</h3>
           <div class="kw-legend-grid">
-            <span class="kw-legend-chip"><img src="assets/icons/kw_taunt.webp" alt=""> Provocar</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_rush.webp" alt=""> Ímpeto</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_ranged.webp" alt=""> Distância</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_divine_shield.webp" alt=""> Escudo</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_lifesteal.webp" alt=""> Dreno</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_venom.webp" alt=""> Veneno</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_double_strike.webp" alt=""> Duplo</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_battlecry.webp" alt=""> Grito</span>
-            <span class="kw-legend-chip"><img src="assets/icons/kw_deathrattle.webp" alt=""> Suspiro</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_taunt.webp?v=3.3.0" alt=""> Provocar</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_rush.webp?v=3.3.0" alt=""> Ímpeto</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_ranged.webp?v=3.3.0" alt=""> Distância</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_divine_shield.webp?v=3.3.0" alt=""> Escudo</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_lifesteal.webp?v=3.3.0" alt=""> Dreno</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_venom.webp?v=3.3.0" alt=""> Veneno</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_double_strike.webp?v=3.3.0" alt=""> Duplo</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_battlecry.webp?v=3.3.0" alt=""> Grito</span>
+            <span class="kw-legend-chip"><img src="assets/icons/kw_deathrattle.webp?v=3.3.0" alt=""> Suspiro</span>
           </div>
         </div>
       </section>
@@ -201,7 +205,7 @@
           <div class="cmd-info">
             <div id="enemy-cmd-name" class="cmd-name">Ent Guardião</div>
             <div class="cmd-sub">
-              <span class="cmd-mana"><img class="mini-ico" src="assets/icons/ic_mana.webp" alt=""> <span id="enemy-mana-text">1/1</span></span>
+              <span class="cmd-mana"><img class="mini-ico" src="assets/icons/ic_mana.webp?v=3.3.0" alt=""> <span id="enemy-mana-text">1/1</span></span>
               <span id="enemy-hand-backs" class="enemy-hand-backs"></span>
             </div>
           </div>
@@ -210,7 +214,7 @@
         <div class="duel-top-right">
           <span id="turn-badge" class="turn-badge">TURNO 1</span>
           <button id="btn-duel-menu" class="icon-btn sm" aria-label="Menu">
-            <img class="btn-ico" src="assets/icons/ic_menu.webp" alt="Menu">
+            <img class="btn-ico" src="assets/icons/ic_menu.webp?v=3.3.0" alt="Menu">
           </button>
         </div>
       </div>
@@ -221,6 +225,7 @@
         <div id="turn-banner" class="hidden">SEU TURNO</div>
         <div id="duel-hint" class="duel-hint hidden"></div>
         <div id="duel-loader" class="hidden">
+          <img class="loader-logo" src="assets/ui/logo_magic_etheria.webp?v=3.3.0" alt="Magic Etheria">
           <div class="loader-crest-wrap">
             <div class="loader-spinner"></div>
             <img class="loader-crest" src="assets/ui/brand_crest.webp" alt="">
@@ -243,7 +248,7 @@
           </div>
         </div>
         <div class="strip-right">
-          <div class="deck-pill" title="Cartas restantes"><img class="mini-ico" src="assets/icons/ic_deck.webp" alt=""><span id="player-deck-left">8</span></div>
+          <div class="deck-pill" title="Cartas restantes"><img class="mini-ico" src="assets/icons/ic_deck.webp?v=3.3.0" alt=""><span id="player-deck-left">8</span></div>
           <button id="btn-duel-action" class="btn-gold duel-cta">PASSAR TURNO</button>
         </div>
       </div>
@@ -358,6 +363,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="src/main.js?v=3.2.0"></script>
+  <script type="module" src="src/main.js?v=3.3.0"></script>
 </body>
 </html>
