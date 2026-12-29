@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=3.1.0">
+  <link rel="stylesheet" href="../styles.css?v=3.2.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
   <script>window.ETHERIA_ROUTE = "gm"; window.ETHERIA_BASE = "../";</script>
 </head>
@@ -110,7 +110,18 @@
             <option value="mage">Mago</option>
             <option value="support">Suporte</option>
           </select>
+          <select id="deck-faction-select" class="deck-select" aria-label="Facção">
+            <option value="all">Facção</option>
+            <option value="celestial">Celestial</option>
+            <option value="draconic">Dracônico</option>
+            <option value="shadow">Sombrio</option>
+            <option value="feral">Feral</option>
+            <option value="arcane">Arcano</option>
+            <option value="mecha">Mecânico</option>
+          </select>
         </div>
+
+        <div id="deck-synergy-summary" class="deck-syn-bar"></div>
 
         <div class="filter-row" id="deck-filter-row">
           <button class="filter-chip active" data-filter="all">Todas</button>
@@ -206,6 +217,8 @@
         </div>
       </div>
 
+      <div id="duel-synergy-bar" class="duel-syn-bar hidden"></div>
+
       <div id="duel-player-strip">
         <div class="cmd-badge player">
           <div class="hp-orb player"><span id="player-hp-text">24</span></div>
@@ -240,6 +253,7 @@
         <div class="modal-body center-col">
           <div id="ci-card-preview" class="ci-card-preview"></div>
           <div id="ci-keywords" class="ci-keywords"></div>
+          <div id="ci-synergy-info" class="ci-syn-info"></div>
           <p id="ci-desc" class="ci-desc"></p>
           <div id="ci-level" class="ci-level"></div>
           <div id="gm-ci-level-box" class="gm-lvl-row">
@@ -355,6 +369,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="../src/main.js?v=3.1.0"></script>
+  <script type="module" src="../src/main.js?v=3.2.0"></script>
 </body>
 </html>

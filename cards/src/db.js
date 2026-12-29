@@ -55,7 +55,7 @@ export async function loadDb() {
     // ignore corrupt override and fall back to JSON file
   }
 
-  const res = await fetch(`${baseUrl}data/cards_db.json?v=3.1.0`, { cache: "no-store" });
+  const res = await fetch(`${baseUrl}data/cards_db.json?v=3.2.0`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Falha ao carregar cards_db.json (${res.status})`);
   activeDb = await res.json();
   rebuildIndexes();
@@ -82,6 +82,34 @@ export function getSkills() {
 
 export function getKeywordMeta(id) {
   return (getSkills().keywords || []).find(k => k.id === id) || { id, label: id, icon: "assets/ui/icon_constellation.webp", desc: "" };
+}
+
+export function getSynergies() {
+  return activeDb?.synergies || { factions: [], roles: [], combos: [], bonds: [] };
+}
+
+export function getFactions() {
+  return getSynergies().factions || [];
+}
+
+export function getFactionMeta(id) {
+  return getFactions().find(f => f.id === id) || null;
+}
+
+export function getRoleSynergyMeta(id) {
+  return (getSynergies().roles || []).find(r => r.id === id) || null;
+}
+
+export function getComboMeta(id) {
+  return (getSynergies().combos || []).find(c => c.id === id) || null;
+}
+
+export function getBonds() {
+  return getSynergies().bonds || [];
+}
+
+export function getBondsForCard(cardId) {
+  return getBonds().filter(b => Array.isArray(b.cards) && b.cards.includes(cardId));
 }
 
 export function getArenas() {

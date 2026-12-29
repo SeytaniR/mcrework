@@ -71,6 +71,7 @@ function renderCardsTab() {
   const q = $("f-search").value.trim().toLowerCase();
   const rar = $("f-rarity").value;
   const role = $("f-role").value;
+  const fac = $("f-faction").value;
   const src = $("f-source").value;
 
   const filtered = db.cards
@@ -78,6 +79,7 @@ function renderCardsTab() {
     .filter(({ c }) => {
       if (rar !== "all" && c.rarity !== rar) return false;
       if (role !== "all" && c.role !== role) return false;
+      if (fac !== "all" && c.faction !== fac) return false;
       if (src !== "all" && c.source !== src) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q) && !(c.desc || "").toLowerCase().includes(q)) return false;
       return true;
@@ -131,6 +133,9 @@ function readEditorDraft() {
     bcPower: bc ? (Number($("ec-bcpower").value) || 1) : undefined,
     deathrattle: dr || undefined,
     drPower: dr ? (Number($("ec-drpower").value) || 1) : undefined,
+    faction: $("ec-faction").value || "arcane",
+    combo: $("ec-combo").value || undefined,
+    comboPower: $("ec-combo").value ? (Number($("ec-combopower").value) || 1) : undefined,
     spellType: sp || undefined,
     starter: $("ec-starter").checked,
     enabled: $("ec-enabled").checked,
@@ -214,6 +219,9 @@ function openCardEditor(idx) {
   $("ec-bcpower").value = c.bcPower || 1;
   $("ec-deathrattle").value = c.deathrattle || "";
   $("ec-drpower").value = c.drPower || 1;
+  $("ec-faction").value = c.faction || "arcane";
+  $("ec-combo").value = c.combo || "";
+  $("ec-combopower").value = c.comboPower || 1;
   $("ec-starter").checked = !!c.starter;
   $("ec-enabled").checked = c.enabled !== false;
   $("ec-desc").value = c.desc || "";
@@ -375,6 +383,125 @@ function renderEconomyTab() {
   });
 }
 
+function renderSynergiesTab() {
+  const wrap = $("synergies-editor-wrap");
+  if (!wrap) return;
+  if (!db.synergies) db.synergies = { factions: [], roles: [], combos: [], bonds: [] };
+  const s = db.synergies;
+
+  const facHtml = (s.factions || []).map((f, fi) => `
+    <div class="fgrid" style="align-items:end;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <label style="flex-direction:row;align-items:center;gap:6px"><img class="mini-ico" src="${resolveAsset(f.icon)}" alt=""> <span>${f.id}</span></label>
+      <label>Nome <input data-fac="${fi}:label" value="${f.label}"></label>
+      <label>(2) ATK <input data-fac="${fi}:t0:bonusAtk" type="number" value="${f.tiers?.[0]?.bonusAtk ?? 0}"></label>
+      <label>(2) HP <input data-fac="${fi}:t0:bonusHp" type="number" value="${f.tiers?.[0]?.bonusHp ?? 0}"></label>
+      <label>(3) ATK <input data-fac="${fi}:t1:bonusAtk" type="number" value="${f.tiers?.[1]?.bonusAtk ?? 0}"></label>
+      <label>(3) HP <input data-fac="${fi}:t1:bonusHp" type="number" value="${f.tiers?.[1]?.bonusHp ?? 0}"></label>
+      <label style="grid-column:span 2">Desc (2) <input data-fac="${fi}:t0:desc" value="${f.tiers?.[0]?.desc || ""}"></label>
+      <label style="grid-column:span 2">Desc (3) <input data-fac="${fi}:t1:desc" value="${f.tiers?.[1]?.desc || ""}"></label>
+    </div>
+  `).join("");
+
+  const roleHtml = (s.roles || []).map((r, ri) => `
+    <div class="fgrid" style="align-items:end">
+      <label>Função <input value="${r.id}" disabled></label>
+      <label>Nome <input data-rsyn="${ri}:label" value="${r.label}"></label>
+      <label>ATK <input data-rsyn="${ri}:bonusAtk" type="number" value="${r.bonusAtk ?? 0}"></label>
+      <label>HP <input data-rsyn="${ri}:bonusHp" type="number" value="${r.bonusHp ?? 0}"></label>
+      <label>Poder Mágico <input data-rsyn="${ri}:spellPower" type="number" value="${r.spellPower ?? 0}"></label>
+      <label style="grid-column:span 2">Descrição <input data-rsyn="${ri}:desc" value="${r.desc || ""}"></label>
+    </div>
+  `).join("");
+
+  const bondsHtml = (s.bonds || []).map((b, bi) => `
+    <div class="sub-panel" style="padding:10px;border-color:rgba(229,190,103,0.35)">
+      <div class="fgrid">
+        <label>Nome do Vínculo <input data-bnd="${bi}:name" value="${b.name}"></label>
+        <label>Carta A (ID) <input data-bnd="${bi}:c0" value="${b.cards?.[0] || ""}"></label>
+        <label>Carta B (ID) <input data-bnd="${bi}:c1" value="${b.cards?.[1] || ""}"></label>
+        <label>+ATK <input data-bnd="${bi}:bonusAtk" type="number" value="${b.bonusAtk ?? 0}"></label>
+        <label>+HP <input data-bnd="${bi}:bonusHp" type="number" value="${b.bonusHp ?? 0}"></label>
+        <label>Keyword
+          <select data-bnd="${bi}:grantKeyword">
+            <option value="">Nenhuma</option>
+            ${["divine_shield","rush","double_strike","taunt","lifesteal","venom","ranged"].map(k => `<option value="${k}" ${b.grantKeyword === k ? "selected" : ""}>${k}</option>`).join("")}
+          </select>
+        </label>
+        <label>Efeito
+          <select data-bnd="${bi}:effect">
+            ${["none","heal_cmd","dmg_cmd","draw","shield_both","snipe_dmg","aoe_dmg"].map(e => `<option value="${e}" ${b.effect === e ? "selected" : ""}>${e}</option>`).join("")}
+          </select>
+        </label>
+        <label>Poder <input data-bnd="${bi}:power" type="number" value="${b.power ?? 1}"></label>
+        <label style="grid-column:span 2">Descrição <input data-bnd="${bi}:desc" value="${b.desc || ""}"></label>
+      </div>
+      <div style="margin-top:8px;text-align:right">
+        <button class="abtn danger" data-del-bond="${bi}">Remover Vínculo</button>
+      </div>
+    </div>
+  `).join("");
+
+  wrap.innerHTML = `
+    <div class="sub-panel"><h3>Sinergias de Facção (2 / 3 em campo)</h3><div class="panel-stack">${facHtml}</div></div>
+    <div class="sub-panel"><h3>Sinergias por Função (2+ em campo)</h3><div class="panel-stack">${roleHtml}</div></div>
+    <div class="sub-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <h3 style="margin:0">Vínculos / Combos Duplos (${(s.bonds || []).length})</h3>
+        <button id="btn-new-bond" class="abtn gold">+ Novo Vínculo</button>
+      </div>
+      <div class="panel-stack">${bondsHtml}</div>
+    </div>
+    <button id="btn-save-synergies" class="abtn gold">${ico("save", "a-ico")} Salvar Sinergias &amp; Vínculos</button>
+  `;
+
+  $("btn-new-bond").addEventListener("click", () => {
+    db.synergies.bonds.push({
+      id: `bond_${Date.now()}`, name: "Novo Vínculo", cards: ["paladino", "mago"],
+      bonusAtk: 1, bonusHp: 2, grantKeyword: "divine_shield", effect: "draw", power: 1, color: "#fde047",
+      desc: "Par especial de Etheria."
+    });
+    persist("Novo vínculo criado!");
+    renderSynergiesTab();
+  });
+
+  wrap.querySelectorAll("[data-del-bond]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      db.synergies.bonds.splice(Number(btn.dataset.delBond), 1);
+      persist("Vínculo removido.");
+      renderSynergiesTab();
+    });
+  });
+
+  $("btn-save-synergies").addEventListener("click", () => {
+    wrap.querySelectorAll("[data-fac]").forEach(el => {
+      const parts = el.dataset.fac.split(":");
+      const f = db.synergies.factions[Number(parts[0])];
+      if (!f) return;
+      if (parts.length === 2) f[parts[1]] = el.value;
+      else {
+        const ti = parts[1] === "t0" ? 0 : 1;
+        f.tiers[ti][parts[2]] = parts[2].startsWith("bonus") ? (Number(el.value) || 0) : el.value;
+      }
+    });
+    wrap.querySelectorAll("[data-rsyn]").forEach(el => {
+      const [i, field] = el.dataset.rsyn.split(":");
+      const r = db.synergies.roles[Number(i)];
+      if (!r) return;
+      r[field] = ["bonusAtk", "bonusHp", "spellPower"].includes(field) ? (Number(el.value) || 0) : el.value;
+    });
+    wrap.querySelectorAll("[data-bnd]").forEach(el => {
+      const [i, field] = el.dataset.bnd.split(":");
+      const b = db.synergies.bonds[Number(i)];
+      if (!b) return;
+      if (field === "c0") b.cards[0] = el.value.trim();
+      else if (field === "c1") b.cards[1] = el.value.trim();
+      else if (["bonusAtk", "bonusHp", "power"].includes(field)) b[field] = Number(el.value) || 0;
+      else b[field] = el.value;
+    });
+    persist("Sinergias e Vínculos salvos!");
+  });
+}
+
 function downloadJson() {
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -394,7 +521,7 @@ function bindEvents() {
     });
   });
 
-  ["f-search", "f-rarity", "f-role", "f-source"].forEach(id => {
+  ["f-search", "f-rarity", "f-role", "f-faction", "f-source"].forEach(id => {
     $(id).addEventListener(id === "f-search" ? "input" : "change", () => { page = 1; renderCardsTab(); });
   });
   $("btn-aprev").addEventListener("click", () => { if (page > 1) { page--; renderCardsTab(); } });
@@ -485,7 +612,7 @@ function bindEvents() {
       if (!Array.isArray(parsed.cards) || !Array.isArray(parsed.arenas)) throw new Error("Estrutura inválida.");
       db = parsed;
       persist("JSON importado e salvo!");
-      renderCardsTab(); renderSkillsTab(); renderArenasTab(); renderEconomyTab();
+      renderCardsTab(); renderSkillsTab(); renderSynergiesTab(); renderArenasTab(); renderEconomyTab();
     } catch (err) {
       toast("JSON inválido: " + err.message);
     }
@@ -493,7 +620,7 @@ function bindEvents() {
   $("btn-json-reset").addEventListener("click", async () => {
     db = await resetAdminDb();
     updateBadge();
-    renderCardsTab(); renderSkillsTab(); renderArenasTab(); renderEconomyTab();
+    renderCardsTab(); renderSkillsTab(); renderSynergiesTab(); renderArenasTab(); renderEconomyTab();
     $("json-textarea").value = JSON.stringify(db, null, 2);
     toast("Restaurado para cards_db.json padrão!");
   });
@@ -505,6 +632,7 @@ async function init() {
   bindEvents();
   renderCardsTab();
   renderSkillsTab();
+  renderSynergiesTab();
   renderArenasTab();
   renderEconomyTab();
 }

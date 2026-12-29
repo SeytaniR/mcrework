@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=3.1.0">
+  <link rel="stylesheet" href="admin.css?v=3.2.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
   <script>window.ETHERIA_ROUTE = "admin"; window.ETHERIA_BASE = "../";</script>
 </head>
@@ -32,6 +32,7 @@
     <nav id="admin-tabs">
       <button class="atab active" data-tab="cards"><img class="a-ico" src="../assets/icons/ic_deck.webp" alt=""> Cartas (<span id="stat-cards-count">0</span>)</button>
       <button class="atab" data-tab="skills"><img class="a-ico" src="../assets/icons/kw_battlecry.webp" alt=""> Habilidades</button>
+      <button class="atab" data-tab="synergies"><img class="a-ico" src="../assets/ui/icon_constellation.webp" alt=""> Sinergias &amp; Vínculos</button>
       <button class="atab" data-tab="arenas"><img class="a-ico" src="../assets/icons/ic_map.webp" alt=""> Arenas &amp; Decks</button>
       <button class="atab" data-tab="economy"><img class="a-ico" src="../assets/ui/crystal_gem.png" alt=""> Economia &amp; Pacotes</button>
       <button class="atab" data-tab="json"><img class="a-ico" src="../assets/icons/ic_save.webp" alt=""> Banco JSON</button>
@@ -58,6 +59,15 @@
             <option value="mage">Mago</option>
             <option value="support">Suporte</option>
           </select>
+          <select id="f-faction">
+            <option value="all">Todas Facções</option>
+            <option value="celestial">Celestial</option>
+            <option value="draconic">Dracônico</option>
+            <option value="shadow">Sombrio</option>
+            <option value="feral">Feral</option>
+            <option value="arcane">Arcano</option>
+            <option value="mecha">Mecânico</option>
+          </select>
           <select id="f-source">
             <option value="all">Todas Origens</option>
             <option value="hero">Heróis (24)</option>
@@ -78,6 +88,11 @@
       <!-- TAB 2: SKILLS -->
       <section id="tab-skills" class="apane">
         <div id="skills-editor-wrap" class="panel-stack"></div>
+      </section>
+
+      <!-- TAB 2B: SYNERGIES & BONDS -->
+      <section id="tab-synergies" class="apane">
+        <div id="synergies-editor-wrap" class="panel-stack"></div>
       </section>
 
       <!-- TAB 3: ARENAS -->
@@ -219,6 +234,28 @@
                 </select>
               </label>
               <label>Poder Suspiro <input id="ec-drpower" type="number" min="0" max="15"></label>
+              <label>Facção
+                <select id="ec-faction">
+                  <option value="celestial">Celestial</option>
+                  <option value="draconic">Dracônico</option>
+                  <option value="shadow">Sombrio</option>
+                  <option value="feral">Feral</option>
+                  <option value="arcane">Arcano</option>
+                  <option value="mecha">Mecânico</option>
+                </select>
+              </label>
+              <label>Combo de Turno
+                <select id="ec-combo">
+                  <option value="">Nenhum</option>
+                  <option value="combo_buff">Combo: Fortalecer (+X/+X)</option>
+                  <option value="combo_snipe">Combo: Emboscada (Dano)</option>
+                  <option value="combo_aoe">Combo: Onda (Área)</option>
+                  <option value="combo_draw">Combo: Fluxo (Comprar)</option>
+                  <option value="combo_shield">Combo: Égide (Escudo)</option>
+                  <option value="combo_rush">Combo: Avanço (Ímpeto)</option>
+                </select>
+              </label>
+              <label>Poder Combo <input id="ec-combopower" type="number" min="0" max="15"></label>
             </div>
 
             <div class="kw-box">
@@ -245,6 +282,6 @@
     <div id="admin-toast" class="hidden"></div>
   </div>
 
-  <script type="module" src="admin.js?v=3.1.0"></script>
+  <script type="module" src="admin.js?v=3.2.0"></script>
 </body>
 </html>

@@ -330,7 +330,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial",
+      "combo": "combo_shield",
+      "comboPower": 1
     },
     {
       "id": "mago",
@@ -360,7 +363,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane",
+      "combo": "combo_aoe",
+      "comboPower": 1
     },
     {
       "id": "cacadora",
@@ -388,7 +394,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "curandeira",
@@ -418,7 +427,8 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "lanceiro",
@@ -445,7 +455,8 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "espadachim",
@@ -472,7 +483,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial",
+      "combo": "combo_buff",
+      "comboPower": 2
     },
     {
       "id": "ladina",
@@ -500,7 +514,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_snipe",
+      "comboPower": 2
     },
     {
       "id": "barda",
@@ -530,7 +547,8 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "guerreira",
@@ -559,7 +577,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 2
     },
     {
       "id": "assassina",
@@ -587,7 +608,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_snipe",
+      "comboPower": 3
     },
     {
       "id": "atirador",
@@ -617,7 +641,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha",
+      "combo": "combo_snipe",
+      "comboPower": 2
     },
     {
       "id": "necromante",
@@ -648,7 +675,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "novica_guerreira",
@@ -675,7 +705,8 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "aprendiz_maga",
@@ -705,7 +736,8 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "arqueira_jovem",
@@ -733,7 +765,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "acolita_luz",
@@ -763,7 +798,8 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "artifice_vapor",
@@ -793,7 +829,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "mistica_nevoa",
@@ -820,7 +859,8 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "escudeiro_izumo",
@@ -847,7 +887,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_shield",
+      "comboPower": 1
     },
     {
       "id": "aprendiz_arcano",
@@ -875,7 +918,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_aoe",
+      "comboPower": 1
     },
     {
       "id": "batedor_real",
@@ -904,7 +950,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "sacerdote_solar",
@@ -934,7 +983,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "mecanico_engrenagem",
@@ -961,7 +1013,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "assassino_veu",
@@ -988,7 +1043,10 @@
       "source": "hero",
       "spriteType": "char",
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_000004",
@@ -1016,7 +1074,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "ent_guardiao",
@@ -1045,7 +1106,8 @@
       "drPower": 3,
       "effectId": 404,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +3 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "civeta_neve",
@@ -1070,7 +1132,8 @@
       "keywords": [],
       "effectId": 10008,
       "desc": "Uma raposa esperta, conhece até magia.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "ovelha_tigre",
@@ -1097,7 +1160,8 @@
       ],
       "effectId": 10008,
       "desc": "Todos sabem que é uma ovelha, mas sua força realmente é de um tigre.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001000",
@@ -1124,7 +1188,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001065",
@@ -1152,7 +1217,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "gato_feerico",
@@ -1177,7 +1243,8 @@
       "keywords": [],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001079",
@@ -1206,7 +1273,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001084",
@@ -1234,7 +1302,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "dragao_divino",
@@ -1263,7 +1332,10 @@
       "bcPower": 2,
       "effectId": 410,
       "desc": "Mago lendário de Etheria. Grito: Causa 2 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_aoe",
+      "comboPower": 2
     },
     {
       "id": "creature_001099",
@@ -1292,7 +1364,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "caranguejo_blindado",
@@ -1319,7 +1392,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001110",
@@ -1346,7 +1420,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001116",
@@ -1376,7 +1451,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001126",
@@ -1401,7 +1477,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001127",
@@ -1430,7 +1507,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001128",
@@ -1460,7 +1538,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001130",
@@ -1487,13 +1566,14 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001131",
       "kind": "unit",
       "source": "monster",
-      "name": "Arqueiro undefined",
+      "name": "Arqueiro de Safira",
       "rarity": "R",
       "role": "bruiser",
       "cost": 2,
@@ -1512,7 +1592,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001132",
@@ -1539,13 +1620,14 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001133",
       "kind": "unit",
       "source": "monster",
-      "name": "Nômade undefined",
+      "name": "Nômade do Crepúsculo",
       "rarity": "R",
       "role": "support",
       "cost": 3,
@@ -1567,13 +1649,14 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001134",
       "kind": "unit",
       "source": "monster",
-      "name": "Soberano undefined",
+      "name": "Soberano de Éter",
       "rarity": "R",
       "role": "tank",
       "cost": 1,
@@ -1594,13 +1677,14 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001135",
       "kind": "unit",
       "source": "monster",
-      "name": "Errante undefined",
+      "name": "Errante da Aurora",
       "rarity": "R",
       "role": "support",
       "cost": 3,
@@ -1622,7 +1706,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_001136",
@@ -1650,13 +1737,14 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_001137",
       "kind": "unit",
       "source": "monster",
-      "name": "Bestial undefined",
+      "name": "Bestial de Izumo",
       "rarity": "SR",
       "role": "marksman",
       "cost": 3,
@@ -1678,13 +1766,14 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001138",
       "kind": "unit",
       "source": "monster",
-      "name": "Colosso undefined",
+      "name": "Colosso de Obsidiana",
       "rarity": "R",
       "role": "tank",
       "cost": 1,
@@ -1705,7 +1794,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001144",
@@ -1730,7 +1820,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001145",
@@ -1759,7 +1850,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001146",
@@ -1787,7 +1879,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_001147",
@@ -1814,7 +1909,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001148",
@@ -1844,7 +1940,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001162",
@@ -1871,7 +1968,10 @@
       "drPower": 2,
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_001163",
@@ -1898,7 +1998,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001164",
@@ -1923,7 +2024,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_001165",
@@ -1952,7 +2054,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001166",
@@ -1980,7 +2083,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001167",
@@ -2010,7 +2114,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Congela todos os inimigos por 1 turno.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001171",
@@ -2038,7 +2143,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001172",
@@ -2066,7 +2172,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001173",
@@ -2094,7 +2201,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001175",
@@ -2119,7 +2227,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001176",
@@ -2149,7 +2258,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001177",
@@ -2177,7 +2287,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_001178",
@@ -2207,7 +2320,8 @@
       "bcPower": 2,
       "effectId": 10008,
       "desc": "Assassino lendário de Etheria. Grito: Causa 2 de dano direto ao comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001179",
@@ -2232,7 +2346,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_001180",
@@ -2259,7 +2376,10 @@
       "bcPower": 1,
       "effectId": 427,
       "desc": "Lutador lendário de Etheria. Grito: Concede +1/+1 a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial",
+      "combo": "combo_buff",
+      "comboPower": 2
     },
     {
       "id": "creature_001181",
@@ -2288,7 +2408,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001182",
@@ -2318,7 +2439,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001183",
@@ -2348,7 +2470,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001185",
@@ -2375,7 +2498,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001186",
@@ -2403,7 +2527,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001187",
@@ -2431,7 +2556,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001188",
@@ -2459,7 +2585,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001189",
@@ -2486,7 +2613,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001190",
@@ -2515,13 +2643,14 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001192",
       "kind": "unit",
       "source": "monster",
-      "name": "Vanguarda undefined",
+      "name": "Vanguarda de Éter",
       "rarity": "SR",
       "role": "mage",
       "cost": 4,
@@ -2545,7 +2674,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Congela todos os inimigos por 1 turno.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001193",
@@ -2573,7 +2703,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001195",
@@ -2601,7 +2732,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001196",
@@ -2630,13 +2762,14 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001198",
       "kind": "unit",
       "source": "monster",
-      "name": "Titã undefined",
+      "name": "Titã das Nuvens",
       "rarity": "SSR",
       "role": "tank",
       "cost": 5,
@@ -2660,7 +2793,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001199",
@@ -2688,13 +2822,14 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001201",
       "kind": "unit",
       "source": "monster",
-      "name": "Espectro undefined",
+      "name": "Espectro do Crepúsculo",
       "rarity": "SR",
       "role": "support",
       "cost": 5,
@@ -2716,7 +2851,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001202",
@@ -2743,13 +2879,14 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001204",
       "kind": "unit",
       "source": "monster",
-      "name": "Paladino undefined",
+      "name": "Paladino das Nuvens",
       "rarity": "SSR",
       "role": "mage",
       "cost": 6,
@@ -2773,7 +2910,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago lendário de Etheria. Grito: Causa 2 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "arcanjo_rafael",
@@ -2801,7 +2939,10 @@
       ],
       "effectId": 303,
       "desc": "Lutador lendário de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial",
+      "combo": "combo_shield",
+      "comboPower": 1
     },
     {
       "id": "minion_horda",
@@ -2826,7 +2967,8 @@
       "keywords": [],
       "effectId": 10008,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001208",
@@ -2856,7 +2998,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Causa 1 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001210",
@@ -2884,7 +3027,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "orc_vursak",
@@ -2909,7 +3053,8 @@
       "keywords": [],
       "effectId": 301,
       "desc": "Vursak é líder na vanguarda da horda, possui uma alta resistência.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "orc_maoak",
@@ -2938,7 +3083,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "O líder da horda, montado em seu lobo feroz descente direto de Fenrir. Grito: Concede +1/+1 a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001214",
@@ -2965,13 +3111,16 @@
       "bcPower": 1,
       "effectId": 427,
       "desc": "Lutador lendário de Etheria. Grito: Concede +1/+1 a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_buff",
+      "comboPower": 2
     },
     {
       "id": "creature_001216",
       "kind": "unit",
       "source": "monster",
-      "name": "Draco undefined",
+      "name": "Draco do Crepúsculo",
       "rarity": "SR",
       "role": "support",
       "cost": 5,
@@ -2993,7 +3142,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_001217",
@@ -3022,13 +3172,14 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001219",
       "kind": "unit",
       "source": "monster",
-      "name": "Feiticeiro undefined",
+      "name": "Feiticeiro de Éter",
       "rarity": "SR",
       "role": "assassin",
       "cost": 5,
@@ -3051,7 +3202,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001220",
@@ -3080,7 +3232,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001237",
@@ -3109,7 +3262,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001238",
@@ -3137,7 +3291,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001239",
@@ -3166,7 +3321,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001240",
@@ -3196,7 +3352,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Causa 1 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001241",
@@ -3224,7 +3381,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001242",
@@ -3251,7 +3409,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001243",
@@ -3279,7 +3438,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001244",
@@ -3308,7 +3468,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001245",
@@ -3338,7 +3499,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001246",
@@ -3367,7 +3529,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001247",
@@ -3392,7 +3555,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_001248",
@@ -3421,7 +3587,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001249",
@@ -3448,13 +3615,14 @@
       "bcPower": 1,
       "effectId": 427,
       "desc": "Lutador lendário de Etheria. Grito: Concede +1/+1 a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001250",
       "kind": "unit",
       "source": "monster",
-      "name": "Sentinela undefined",
+      "name": "Sentinela de Safira",
       "rarity": "SSR",
       "role": "bruiser",
       "cost": 6,
@@ -3475,13 +3643,14 @@
       "bcPower": 1,
       "effectId": 427,
       "desc": "Lutador lendário de Etheria. Grito: Concede +1/+1 a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001251",
       "kind": "unit",
       "source": "monster",
-      "name": "Vigia undefined",
+      "name": "Vigia de Obsidiana",
       "rarity": "SSR",
       "role": "assassin",
       "cost": 7,
@@ -3505,7 +3674,8 @@
       "bcPower": 2,
       "effectId": 10008,
       "desc": "Assassino lendário de Etheria. Grito: Causa 2 de dano direto ao comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_001252",
@@ -3533,13 +3703,16 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_001253",
       "kind": "unit",
       "source": "monster",
-      "name": "Guardião undefined",
+      "name": "Guardião Ancestral",
       "rarity": "R",
       "role": "tank",
       "cost": 1,
@@ -3562,7 +3735,8 @@
       "drPower": 1,
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001254",
@@ -3592,7 +3766,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_001255",
@@ -3621,13 +3798,14 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001256",
       "kind": "unit",
       "source": "monster",
-      "name": "Arauto undefined",
+      "name": "Arauto de Izumo",
       "rarity": "R",
       "role": "marksman",
       "cost": 1,
@@ -3649,13 +3827,14 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001257",
       "kind": "unit",
       "source": "monster",
-      "name": "Caçador undefined",
+      "name": "Caçador das Nuvens",
       "rarity": "R",
       "role": "mage",
       "cost": 2,
@@ -3677,7 +3856,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001258",
@@ -3707,7 +3887,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_001259",
@@ -3734,7 +3915,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001260",
@@ -3764,7 +3946,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago lendário de Etheria. Grito: Causa 2 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001261",
@@ -3794,7 +3977,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador lendário de Etheria. Grito: Causa 2 de dano no inimigo mais forte.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_001262",
@@ -3823,7 +4007,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001263",
@@ -3848,7 +4033,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_001264",
@@ -3878,7 +4066,8 @@
       "bcPower": 2,
       "effectId": 10008,
       "desc": "Assassino lendário de Etheria. Grito: Causa 2 de dano direto ao comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001265",
@@ -3905,7 +4094,8 @@
       "bcPower": 1,
       "effectId": 427,
       "desc": "Lutador lendário de Etheria. Grito: Concede +1/+1 a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_001266",
@@ -3935,7 +4125,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001267",
@@ -3963,7 +4154,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_001268",
@@ -3993,7 +4185,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001269",
@@ -4023,7 +4216,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha",
+      "combo": "combo_draw",
+      "comboPower": 2
     },
     {
       "id": "creature_001271",
@@ -4053,7 +4249,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Causa 1 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001272",
@@ -4081,7 +4278,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_001273",
@@ -4110,7 +4308,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_001274",
@@ -4135,13 +4334,14 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_001901",
       "kind": "unit",
       "source": "monster",
-      "name": "Golem undefined",
+      "name": "Golem de Obsidiana",
       "rarity": "R",
       "role": "mage",
       "cost": 2,
@@ -4163,7 +4363,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_100000",
@@ -4191,7 +4392,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "minotauro_dourado",
@@ -4220,7 +4422,8 @@
       "bcPower": 2,
       "effectId": 425,
       "desc": "Tanque lendário de Etheria. Grito: Causa 2 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100002",
@@ -4249,7 +4452,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100004",
@@ -4276,7 +4480,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "espirito_silvestre",
@@ -4303,7 +4508,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Guardião encantado dos bosques arcanos que protege ninhos e fontes de água pura. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "enfermeira_trix",
@@ -4333,7 +4539,8 @@
       "projColor": 16020150,
       "effectId": 10,
       "desc": "Trixie percorre o mundo todo com um único objetivo: curar as pessoas. Grito: Restaura +1 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100008",
@@ -4362,7 +4569,8 @@
       "drPower": 1,
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_100009",
@@ -4390,7 +4598,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Um demônio que assumiu a forma de um abacaxi, possui espinhos afiados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_100010",
@@ -4418,7 +4627,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_100012",
@@ -4446,7 +4658,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100013",
@@ -4473,7 +4686,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100014",
@@ -4498,7 +4712,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100015",
@@ -4525,7 +4740,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100017",
@@ -4553,7 +4769,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100018",
@@ -4581,7 +4798,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100019",
@@ -4610,7 +4828,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100020",
@@ -4637,7 +4856,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100021",
@@ -4662,7 +4882,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100022",
@@ -4690,7 +4911,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100023",
@@ -4720,7 +4942,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100024",
@@ -4750,7 +4973,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100025",
@@ -4778,7 +5002,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_100026",
@@ -4805,7 +5032,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100027",
@@ -4835,7 +5063,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_100029",
@@ -4863,7 +5092,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_100030",
@@ -4888,7 +5120,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100032",
@@ -4918,7 +5151,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_draw",
+      "comboPower": 2
     },
     {
       "id": "creature_100033",
@@ -4948,7 +5184,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100034",
@@ -4978,7 +5215,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_100035",
@@ -5007,7 +5245,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100036",
@@ -5035,7 +5274,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100037",
@@ -5065,7 +5305,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Causa 1 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100038",
@@ -5095,7 +5336,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100039",
@@ -5125,13 +5367,14 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100040",
       "kind": "unit",
       "source": "monster",
-      "name": "Oráculo undefined",
+      "name": "Oráculo de Éter",
       "rarity": "R",
       "role": "assassin",
       "cost": 3,
@@ -5154,7 +5397,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "mestre_wukong",
@@ -5182,7 +5426,8 @@
       ],
       "effectId": 10008,
       "desc": "Lutador lendário de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_100042",
@@ -5212,7 +5457,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100043",
@@ -5240,7 +5486,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100044",
@@ -5268,7 +5515,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100045",
@@ -5298,7 +5546,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador lendário de Etheria. Grito: Causa 2 de dano no inimigo mais forte.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100046",
@@ -5327,7 +5576,8 @@
       "bcPower": 2,
       "effectId": 10008,
       "desc": "Assassino lendário de Etheria. Grito: Causa 2 de dano direto ao comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100047",
@@ -5352,7 +5602,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_100048",
@@ -5379,7 +5632,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100049",
@@ -5407,7 +5661,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100050",
@@ -5432,7 +5687,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_100051",
@@ -5461,7 +5719,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_100052",
@@ -5491,7 +5750,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador lendário de Etheria. Grito: Causa 2 de dano no inimigo mais forte.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_100053",
@@ -5521,7 +5781,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "O arcanjo que foi expulso e agora vaga pelo mundo causando caos e destruição. Grito: Congela todos os inimigos por 1 turno.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_100054",
@@ -5551,7 +5812,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador lendário de Etheria. Grito: Causa 2 de dano no inimigo mais forte.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_100055",
@@ -5581,7 +5843,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Causa 1 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100056",
@@ -5611,7 +5874,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "thor",
@@ -5640,7 +5904,8 @@
       "bcPower": 3,
       "effectId": 425,
       "desc": "Lutador lendário de Etheria. Grito: Causa 3 de dano no inimigo mais forte.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_100058",
@@ -5668,7 +5933,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "loki",
@@ -5699,7 +5965,8 @@
       "projColor": 3462041,
       "effectId": 303,
       "desc": "Mago lendário de Etheria. Grito: Compra 2 cartas.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_100060",
@@ -5729,7 +5996,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200023",
@@ -5758,7 +6026,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200024",
@@ -5788,7 +6057,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200025",
@@ -5818,7 +6088,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Causa 1 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200026",
@@ -5846,7 +6117,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200027",
@@ -5873,7 +6145,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200028",
@@ -5898,7 +6171,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200029",
@@ -5927,7 +6203,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200030",
@@ -5954,7 +6231,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200031",
@@ -5982,7 +6260,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200032",
@@ -6012,13 +6291,14 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200033",
       "kind": "unit",
       "source": "monster",
-      "name": "Espírito undefined",
+      "name": "Espírito do Crepúsculo",
       "rarity": "R",
       "role": "marksman",
       "cost": 1,
@@ -6040,13 +6320,14 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200034",
       "kind": "unit",
       "source": "monster",
-      "name": "Protetor undefined",
+      "name": "Protetor de Éter",
       "rarity": "R",
       "role": "mage",
       "cost": 2,
@@ -6068,7 +6349,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200037",
@@ -6093,7 +6375,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200038",
@@ -6122,7 +6407,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200042",
@@ -6150,7 +6436,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200043",
@@ -6177,7 +6464,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200044",
@@ -6205,7 +6493,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_200045",
@@ -6235,13 +6524,14 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200046",
       "kind": "unit",
       "source": "monster",
-      "name": "Lâmina undefined",
+      "name": "Lâmina do Crepúsculo",
       "rarity": "SR",
       "role": "bruiser",
       "cost": 4,
@@ -6260,13 +6550,16 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200047",
       "kind": "unit",
       "source": "monster",
-      "name": "Sombra undefined",
+      "name": "Sombra Ancestral",
       "rarity": "SR",
       "role": "assassin",
       "cost": 5,
@@ -6289,13 +6582,14 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200048",
       "kind": "unit",
       "source": "monster",
-      "name": "Gladiador undefined",
+      "name": "Gladiador da Aurora",
       "rarity": "SR",
       "role": "marksman",
       "cost": 3,
@@ -6317,7 +6611,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_200049",
@@ -6347,7 +6644,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Congela todos os inimigos por 1 turno.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200052",
@@ -6375,13 +6673,14 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200057",
       "kind": "unit",
       "source": "monster",
-      "name": "Saqueador undefined",
+      "name": "Saqueador da Aurora",
       "rarity": "SR",
       "role": "bruiser",
       "cost": 4,
@@ -6400,7 +6699,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200060",
@@ -6428,7 +6728,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_200061",
@@ -6455,7 +6756,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200062",
@@ -6482,7 +6784,8 @@
       "drPower": 2,
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_200063",
@@ -6509,7 +6812,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200068",
@@ -6539,7 +6843,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_200069",
@@ -6567,7 +6874,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200070",
@@ -6596,7 +6904,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200071",
@@ -6624,7 +6933,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200072",
@@ -6652,7 +6962,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200073",
@@ -6680,7 +6991,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200074",
@@ -6710,7 +7022,8 @@
       "bcPower": 2,
       "effectId": 10008,
       "desc": "Assassino lendário de Etheria. Grito: Causa 2 de dano direto ao comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200075",
@@ -6735,7 +7048,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200076",
@@ -6762,7 +7078,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200077",
@@ -6790,7 +7107,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200078",
@@ -6818,7 +7136,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200083",
@@ -6847,7 +7166,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200084",
@@ -6872,7 +7192,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_200085",
@@ -6899,7 +7220,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200086",
@@ -6927,7 +7249,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200087",
@@ -6954,7 +7277,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200088",
@@ -6982,7 +7306,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_200089",
@@ -7011,7 +7338,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200090",
@@ -7041,7 +7369,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Causa 1 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200091",
@@ -7069,7 +7398,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200092",
@@ -7096,7 +7426,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200093",
@@ -7124,7 +7455,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200108",
@@ -7153,7 +7485,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200111",
@@ -7181,7 +7514,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200112",
@@ -7209,7 +7543,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200113",
@@ -7238,7 +7573,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200114",
@@ -7263,7 +7599,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_200115",
@@ -7290,7 +7627,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200116",
@@ -7318,7 +7656,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200117",
@@ -7346,7 +7685,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200118",
@@ -7376,7 +7716,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200119",
@@ -7403,7 +7744,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200120",
@@ -7432,7 +7774,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200121",
@@ -7457,7 +7800,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200122",
@@ -7487,7 +7833,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Congela todos os inimigos por 1 turno.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200123",
@@ -7515,7 +7862,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "dragao_celeste",
@@ -7546,7 +7894,8 @@
       "projColor": 3718648,
       "effectId": 410,
       "desc": "Mago lendário de Etheria. Grito: Causa 2 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_200125",
@@ -7576,7 +7925,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200126",
@@ -7603,7 +7953,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "novico_celestial",
@@ -7631,7 +7982,8 @@
       "projColor": 16638023,
       "effectId": 302,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200128",
@@ -7658,7 +8010,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200129",
@@ -7686,7 +8039,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200130",
@@ -7711,7 +8065,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200131",
@@ -7740,7 +8097,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200132",
@@ -7768,7 +8126,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200133",
@@ -7797,7 +8156,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200134",
@@ -7827,7 +8187,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200135",
@@ -7857,7 +8218,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200136",
@@ -7887,7 +8249,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador lendário de Etheria. Grito: Causa 2 de dano no inimigo mais forte.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200137",
@@ -7917,7 +8280,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago lendário de Etheria. Grito: Causa 2 de dano em todos os inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200138",
@@ -7945,7 +8309,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_200139",
@@ -7972,7 +8337,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200140",
@@ -7999,7 +8365,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200141",
@@ -8024,7 +8391,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200142",
@@ -8053,7 +8423,8 @@
       "drPower": 2,
       "effectId": 301,
       "desc": "Tanque de elite de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200143",
@@ -8081,7 +8452,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200144",
@@ -8109,7 +8481,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200145",
@@ -8137,7 +8510,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200146",
@@ -8166,7 +8540,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200147",
@@ -8191,7 +8566,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200148",
@@ -8218,7 +8594,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200149",
@@ -8246,7 +8623,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200150",
@@ -8273,7 +8651,10 @@
       "drPower": 2,
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "creature_200151",
@@ -8300,7 +8681,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200152",
@@ -8328,7 +8710,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200153",
@@ -8356,7 +8739,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_200154",
@@ -8384,7 +8768,8 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200155",
@@ -8412,13 +8797,14 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200156",
       "kind": "unit",
       "source": "monster",
-      "name": "Andarilho undefined",
+      "name": "Andarilho de Safira",
       "rarity": "R",
       "role": "support",
       "cost": 3,
@@ -8440,7 +8826,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "creature_200157",
@@ -8467,7 +8856,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200158",
@@ -8495,7 +8885,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200159",
@@ -8522,13 +8913,14 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200160",
       "kind": "unit",
       "source": "monster",
-      "name": "Serafim undefined",
+      "name": "Serafim Ancestral",
       "rarity": "R",
       "role": "tank",
       "cost": 1,
@@ -8549,7 +8941,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200161",
@@ -8577,13 +8970,14 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200162",
       "kind": "unit",
       "source": "monster",
-      "name": "Bastião undefined",
+      "name": "Bastião de Obsidiana",
       "rarity": "R",
       "role": "assassin",
       "cost": 3,
@@ -8604,13 +8998,14 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200163",
       "kind": "unit",
       "source": "monster",
-      "name": "Executor undefined",
+      "name": "Executor de Safira",
       "rarity": "R",
       "role": "bruiser",
       "cost": 2,
@@ -8631,7 +9026,8 @@
       "drPower": 2,
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200164",
@@ -8659,13 +9055,14 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200165",
       "kind": "unit",
       "source": "monster",
-      "name": "Abutre undefined",
+      "name": "Abutre de Izumo",
       "rarity": "R",
       "role": "marksman",
       "cost": 1,
@@ -8687,7 +9084,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_200166",
@@ -8716,7 +9116,8 @@
       "drPower": 1,
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200167",
@@ -8744,7 +9145,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200168",
@@ -8772,7 +9174,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "golem_argila",
@@ -8799,7 +9202,8 @@
       ],
       "effectId": 404,
       "desc": "Tanque de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_200170",
@@ -8829,7 +9233,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte lendário de Etheria. Grito: Restaura +2 HP ao comandante e aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "general_rebelde",
@@ -8858,7 +9263,8 @@
       "bcPower": 1,
       "effectId": 427,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200172",
@@ -8886,7 +9292,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "viper",
@@ -8914,7 +9323,10 @@
       ],
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_snipe",
+      "comboPower": 2
     },
     {
       "id": "creature_200174",
@@ -8941,7 +9353,8 @@
       "bcPower": 1,
       "effectId": 427,
       "desc": "Lutador lendário de Etheria. Grito: Concede +1/+1 a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_200175",
@@ -8971,7 +9384,8 @@
       "bcPower": 2,
       "effectId": 10008,
       "desc": "Assassino lendário de Etheria. Grito: Causa 2 de dano direto ao comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "colosso_runico",
@@ -8999,7 +9413,8 @@
       ],
       "effectId": 404,
       "desc": "Tanque lendário de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "mecha"
     },
     {
       "id": "creature_200177",
@@ -9026,7 +9441,8 @@
       ],
       "effectId": 301,
       "desc": "Um demônio travesso que assumiu a forma de um urso de pelúcia e se auto denomina Teddy.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200178",
@@ -9051,7 +9467,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_200179",
@@ -9080,7 +9497,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200180",
@@ -9110,7 +9528,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago de elite de Etheria. Grito: Congela todos os inimigos por 1 turno.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200181",
@@ -9138,7 +9557,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Azazel é um dos generais de lúcifer, possui um alto poder mágico e velocidade.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_200182",
@@ -9167,7 +9589,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200183",
@@ -9192,7 +9615,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_200184",
@@ -9219,7 +9643,8 @@
       ],
       "effectId": 301,
       "desc": "Tanque selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "valquiria_norte",
@@ -9247,7 +9672,8 @@
       ],
       "effectId": 14,
       "desc": "Uma lendária guerreira nórdica, possui uma agilidade incrível.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "creature_200186",
@@ -9277,7 +9703,8 @@
       "projColor": 16638023,
       "effectId": 410,
       "desc": "Mago selvagem de Etheria. Último Suspiro: causa 1 de dano aos inimigos.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200187",
@@ -9305,7 +9732,10 @@
       "projColor": 3462041,
       "effectId": 425,
       "desc": "Essa raposa humanoide é muito astuta e ágil, tome cuidado.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral",
+      "combo": "combo_rush",
+      "comboPower": 1
     },
     {
       "id": "creature_200188",
@@ -9332,7 +9762,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200189",
@@ -9357,7 +9788,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200190",
@@ -9382,7 +9814,10 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Lutador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "domadora_scarlett",
@@ -9410,7 +9845,8 @@
       "projColor": 16478597,
       "effectId": 302,
       "desc": "Atirador de elite de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "feral"
     },
     {
       "id": "creature_200208",
@@ -9438,7 +9874,10 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "bruxa_negra",
@@ -9468,7 +9907,8 @@
       "projColor": 11032055,
       "effectId": 14,
       "desc": "Essa bruxa tem mais de 1.000 anos, não se engane pela aderência, ela é maligna. Grito: Congela todos os inimigos por 1 turno.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200223",
@@ -9495,7 +9935,8 @@
       ],
       "effectId": 10008,
       "desc": "Assassino selvagem de Etheria.",
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "creature_200237",
@@ -9520,7 +9961,8 @@
       "keywords": [],
       "effectId": 427,
       "desc": "Um ceifeiro mortal. Dizem que para quem o vê, a morte é certa.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200238",
@@ -9550,7 +9992,8 @@
       "bcPower": 1,
       "effectId": 301,
       "desc": "Tanque lendário de Etheria. Grito: Concede Escudo Divino a todos os aliados.",
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "creature_200263",
@@ -9579,7 +10022,8 @@
       "drPower": 1,
       "effectId": 10008,
       "desc": "Assassino de elite de Etheria. Último Suspiro: compra 1 carta.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "creature_200264",
@@ -9609,7 +10053,8 @@
       "projColor": 16478597,
       "effectId": 303,
       "desc": "Suporte selvagem de Etheria. Último Suspiro: cura +2 HP do comandante.",
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "spell_meteor",
@@ -9628,7 +10073,10 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_aoe",
+      "comboPower": 1
     },
     {
       "id": "spell_heal",
@@ -9647,7 +10095,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "spell_shield",
@@ -9666,7 +10115,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "celestial"
     },
     {
       "id": "spell_frost",
@@ -9685,7 +10135,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "spell_bolt",
@@ -9704,7 +10155,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane"
     },
     {
       "id": "spell_venom",
@@ -9723,7 +10175,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "spell_dragon",
@@ -9742,7 +10195,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "spell_draw",
@@ -9761,7 +10215,10 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "arcane",
+      "combo": "combo_draw",
+      "comboPower": 1
     },
     {
       "id": "spell_wall",
@@ -9780,7 +10237,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic"
     },
     {
       "id": "spell_fury",
@@ -9799,7 +10257,10 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "draconic",
+      "combo": "combo_buff",
+      "comboPower": 1
     },
     {
       "id": "spell_blessing",
@@ -9818,7 +10279,8 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     },
     {
       "id": "spell_veil",
@@ -9837,7 +10299,404 @@
       "hp": 0,
       "keywords": [],
       "isCreatureArt": false,
-      "enabled": true
+      "enabled": true,
+      "faction": "shadow"
     }
-  ]
+  ],
+  "synergies": {
+    "factions": [
+      {
+        "id": "celestial",
+        "label": "Celestial",
+        "icon": "assets/factions/fac_celestial.webp",
+        "color": "#fde047",
+        "tiers": [
+          {
+            "count": 2,
+            "bonusAtk": 0,
+            "bonusHp": 2,
+            "effect": "heal_cmd_2",
+            "desc": "+0/+2 para aliados Celestiais e cura 2 HP ao ativar."
+          },
+          {
+            "count": 3,
+            "bonusAtk": 1,
+            "bonusHp": 3,
+            "effect": "shield_all",
+            "desc": "+1/+3 e concede Escudo Divino ao ativar."
+          }
+        ]
+      },
+      {
+        "id": "draconic",
+        "label": "Dracônico",
+        "icon": "assets/factions/fac_draconic.webp",
+        "color": "#f97316",
+        "tiers": [
+          {
+            "count": 2,
+            "bonusAtk": 1,
+            "bonusHp": 0,
+            "effect": "none",
+            "desc": "+1/+0 para aliados Dracônicos."
+          },
+          {
+            "count": 3,
+            "bonusAtk": 2,
+            "bonusHp": 1,
+            "effect": "aoe_2",
+            "desc": "+2/+1 e causa 2 de dano em todos os inimigos ao ativar."
+          }
+        ]
+      },
+      {
+        "id": "shadow",
+        "label": "Sombrio",
+        "icon": "assets/factions/fac_shadow.webp",
+        "color": "#c084fc",
+        "tiers": [
+          {
+            "count": 2,
+            "bonusAtk": 1,
+            "bonusHp": 0,
+            "effect": "dmg_cmd_2",
+            "desc": "+1/+0 para Sombrios e causa 2 de dano ao Comandante inimigo."
+          },
+          {
+            "count": 3,
+            "bonusAtk": 2,
+            "bonusHp": 1,
+            "effect": "lifesteal_all",
+            "desc": "+2/+1 e concede Dreno de Vida aos aliados Sombrios."
+          }
+        ]
+      },
+      {
+        "id": "feral",
+        "label": "Feral",
+        "icon": "assets/factions/fac_feral.webp",
+        "color": "#4ade80",
+        "tiers": [
+          {
+            "count": 2,
+            "bonusAtk": 1,
+            "bonusHp": 1,
+            "effect": "none",
+            "desc": "+1/+1 para aliados Ferais."
+          },
+          {
+            "count": 3,
+            "bonusAtk": 2,
+            "bonusHp": 2,
+            "effect": "rush_all",
+            "desc": "+2/+2 e concede Ímpeto aos aliados Ferais."
+          }
+        ]
+      },
+      {
+        "id": "arcane",
+        "label": "Arcano",
+        "icon": "assets/factions/fac_arcane.webp",
+        "color": "#38bdf8",
+        "tiers": [
+          {
+            "count": 2,
+            "bonusAtk": 0,
+            "bonusHp": 1,
+            "spellPower": 1,
+            "effect": "none",
+            "desc": "+0/+1 e +1 Poder Mágico em magias e gritos."
+          },
+          {
+            "count": 3,
+            "bonusAtk": 1,
+            "bonusHp": 2,
+            "spellPower": 2,
+            "effect": "draw_1",
+            "desc": "+1/+2, +2 Poder Mágico e compra 1 carta ao ativar."
+          }
+        ]
+      },
+      {
+        "id": "mecha",
+        "label": "Mecânico",
+        "icon": "assets/factions/fac_mecha.webp",
+        "color": "#93c5fd",
+        "tiers": [
+          {
+            "count": 2,
+            "bonusAtk": 1,
+            "bonusHp": 1,
+            "effect": "none",
+            "desc": "+1/+1 de blindagem para aliados Mecânicos."
+          },
+          {
+            "count": 3,
+            "bonusAtk": 2,
+            "bonusHp": 2,
+            "effect": "shield_all",
+            "desc": "+2/+2 e concede Escudo Divino aos Mecânicos."
+          }
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "id": "tank",
+        "label": "Bastião (Tanque)",
+        "icon": "assets/icons/kw_taunt.webp",
+        "color": "#f5c542",
+        "count": 2,
+        "bonusAtk": 0,
+        "bonusHp": 2,
+        "spellPower": 0,
+        "effect": "shield_newest",
+        "desc": "2+ Tanques: +0/+2 e Escudo Divino no novo Tanque."
+      },
+      {
+        "id": "bruiser",
+        "label": "Vanguarda (Lutador)",
+        "icon": "assets/icons/kw_double_strike.webp",
+        "color": "#fb923c",
+        "count": 2,
+        "bonusAtk": 1,
+        "bonusHp": 1,
+        "spellPower": 0,
+        "effect": "none",
+        "desc": "2+ Lutadores: +1/+1 em campo."
+      },
+      {
+        "id": "assassin",
+        "label": "Lâminas (Assassino)",
+        "icon": "assets/icons/kw_venom.webp",
+        "color": "#c084fc",
+        "count": 2,
+        "bonusAtk": 1,
+        "bonusHp": 0,
+        "spellPower": 0,
+        "effect": "venom_newest",
+        "desc": "2+ Assassinos: +1/+0 e Veneno ao ativar."
+      },
+      {
+        "id": "marksman",
+        "label": "Salva (Atirador)",
+        "icon": "assets/icons/kw_ranged.webp",
+        "color": "#34d399",
+        "count": 2,
+        "bonusAtk": 1,
+        "bonusHp": 0,
+        "spellPower": 0,
+        "effect": "snipe_2",
+        "desc": "2+ Atiradores: +1/+0 e disparo extra de 2 ao ativar."
+      },
+      {
+        "id": "mage",
+        "label": "Círculo (Mago)",
+        "icon": "assets/icons/kw_battlecry.webp",
+        "color": "#38bdf8",
+        "count": 2,
+        "bonusAtk": 0,
+        "bonusHp": 0,
+        "spellPower": 1,
+        "effect": "none",
+        "desc": "2+ Magos: +1 Poder Mágico em magias e gritos."
+      },
+      {
+        "id": "support",
+        "label": "Graça (Suporte)",
+        "icon": "assets/icons/kw_lifesteal.webp",
+        "color": "#6ee7b7",
+        "count": 2,
+        "bonusAtk": 0,
+        "bonusHp": 1,
+        "spellPower": 0,
+        "effect": "heal_cmd_3",
+        "desc": "2+ Suportes: +0/+1 e cura 3 HP do Comandante ao ativar."
+      }
+    ],
+    "combos": [
+      {
+        "id": "combo_buff",
+        "label": "Combo: Fortalecer",
+        "desc": "Se já jogou outra carta neste turno, ganha +X/+X."
+      },
+      {
+        "id": "combo_snipe",
+        "label": "Combo: Emboscada",
+        "desc": "Se já jogou outra carta neste turno, causa X de dano ao inimigo mais forte."
+      },
+      {
+        "id": "combo_aoe",
+        "label": "Combo: Onda",
+        "desc": "Se já jogou outra carta neste turno, causa X de dano em todos os inimigos."
+      },
+      {
+        "id": "combo_draw",
+        "label": "Combo: Fluxo",
+        "desc": "Se já jogou outra carta neste turno, compra X carta(s)."
+      },
+      {
+        "id": "combo_shield",
+        "label": "Combo: Égide",
+        "desc": "Se já jogou outra carta neste turno, ganha Escudo Divino."
+      },
+      {
+        "id": "combo_rush",
+        "label": "Combo: Avanço",
+        "desc": "Se já jogou outra carta neste turno, ganha Ímpeto e pode atacar agora."
+      }
+    ],
+    "bonds": [
+      {
+        "id": "guardioes_luz",
+        "name": "Vanguarda Sagrada",
+        "cards": [
+          "paladino",
+          "curandeira"
+        ],
+        "bonusAtk": 1,
+        "bonusHp": 2,
+        "grantKeyword": "divine_shield",
+        "effect": "heal_cmd",
+        "power": 4,
+        "color": "#fde047",
+        "desc": "Paladino + Curandeira: ambos ganham +1/+2 e Escudo Divino; cura 4 HP do Comandante."
+      },
+      {
+        "id": "lamina_sombra",
+        "name": "Dança das Lâminas",
+        "cards": [
+          "espadachim",
+          "ladina"
+        ],
+        "bonusAtk": 2,
+        "bonusHp": 1,
+        "grantKeyword": "rush",
+        "effect": "snipe_dmg",
+        "power": 3,
+        "color": "#c084fc",
+        "desc": "Espadachim + Ladina: ambos ganham +2/+1 e Ímpeto; dispara 3 de dano no inimigo mais forte."
+      },
+      {
+        "id": "canto_flecha",
+        "name": "Flecha Harmoniosa",
+        "cards": [
+          "cacadora",
+          "barda"
+        ],
+        "bonusAtk": 2,
+        "bonusHp": 1,
+        "grantKeyword": "double_strike",
+        "effect": "draw",
+        "power": 1,
+        "color": "#34d399",
+        "desc": "Caçadora + Barda: ambos ganham +2/+1 e Ataque Duplo; compra 1 carta."
+      },
+      {
+        "id": "muralha_arcana",
+        "name": "Bastião de Etheria",
+        "cards": [
+          "lanceiro",
+          "mago"
+        ],
+        "bonusAtk": 1,
+        "bonusHp": 3,
+        "grantKeyword": "taunt",
+        "effect": "aoe_dmg",
+        "power": 2,
+        "color": "#38bdf8",
+        "desc": "Lanceiro + Mago: ambos ganham +1/+3 e Provocar; causa 2 de dano em todos os inimigos."
+      },
+      {
+        "id": "furia_draconica",
+        "name": "Fúria dos Dragões",
+        "cards": [
+          "dragao_divino",
+          "creature_001136"
+        ],
+        "bonusAtk": 3,
+        "bonusHp": 2,
+        "grantKeyword": "rush",
+        "effect": "aoe_dmg",
+        "power": 3,
+        "color": "#f97316",
+        "desc": "Dragão Divino + Draco Espiritual: +3/+2 e Ímpeto; labareda de 3 de dano em área."
+      },
+      {
+        "id": "asas_celestiais",
+        "name": "Julgamento Celestial",
+        "cards": [
+          "arcanjo_rafael",
+          "creature_001180"
+        ],
+        "bonusAtk": 2,
+        "bonusHp": 3,
+        "grantKeyword": "divine_shield",
+        "effect": "heal_cmd",
+        "power": 6,
+        "color": "#fff1a8",
+        "desc": "Arcanjo Rafael + Guerreiro Sagrado: +2/+3 e Escudo Divino; cura 6 HP do Comandante."
+      },
+      {
+        "id": "pacto_abismo",
+        "name": "Pacto do Abismo",
+        "cards": [
+          "necromante",
+          "assassina"
+        ],
+        "bonusAtk": 2,
+        "bonusHp": 1,
+        "grantKeyword": "lifesteal",
+        "effect": "dmg_cmd",
+        "power": 4,
+        "color": "#a855f7",
+        "desc": "Necromante + Assassina: +2/+1 e Dreno de Vida; causa 4 de dano ao Comandante inimigo."
+      },
+      {
+        "id": "forja_vapor",
+        "name": "Forja de Vapor",
+        "cards": [
+          "artifice_vapor",
+          "mecanico_engrenagem"
+        ],
+        "bonusAtk": 2,
+        "bonusHp": 2,
+        "grantKeyword": "divine_shield",
+        "effect": "draw",
+        "power": 2,
+        "color": "#60a5fa",
+        "desc": "Artífice de Vapor + Engenheiro Rúnico: +2/+2 e Escudo Divino; compra 2 cartas."
+      },
+      {
+        "id": "cacada_suprema",
+        "name": "Tiro Certeiro",
+        "cards": [
+          "atirador",
+          "guerreira"
+        ],
+        "bonusAtk": 3,
+        "bonusHp": 1,
+        "grantKeyword": "double_strike",
+        "effect": "snipe_dmg",
+        "power": 5,
+        "color": "#fb923c",
+        "desc": "Atirador + Guerreira: +3/+1 e Ataque Duplo; disparo letal de 5 de dano."
+      },
+      {
+        "id": "furia_ancestral",
+        "name": "Fúria da Floresta",
+        "cards": [
+          "ent_guardiao",
+          "minotauro_dourado"
+        ],
+        "bonusAtk": 2,
+        "bonusHp": 4,
+        "grantKeyword": "taunt",
+        "effect": "shield_both",
+        "power": 1,
+        "color": "#4ade80",
+        "desc": "Ent Guardião + Minotauro Dourado: +2/+4, Provocar e Escudo Divino em ambos."
+      }
+    ]
+  }
 }
