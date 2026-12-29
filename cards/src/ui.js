@@ -6,6 +6,7 @@ import {
 import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js";
 import { cardState } from "./state.js";
 import { sound } from "./audio.js";
+import { UiVfxEngine, attachCardTilt } from "./vfx.js";
 
 function ico(key, cls = "inline-ico") {
   const rel = ICONS_REL[key];
@@ -29,12 +30,18 @@ export class CardsUI {
     this.inspectedCardId = null;
     this.bannerTimer = null;
     this.toastTimer = null;
+    this.vfx = null;
+    this.prevPlayerHp = null;
+    this.prevEnemyHp = null;
+    this.prevTurnNum = null;
+    this.prevHandCount = 0;
   }
 
   $(id) { return document.getElementById(id); }
 
   init() {
     sound.setMuted(cardState.data.muted);
+    this.vfx = new UiVfxEngine(this.$("ui-vfx-canvas"));
     this.bindEvents();
     this.setupGmChrome();
     this.renderAll();
@@ -94,10 +101,11 @@ export class CardsUI {
       : (opts.level && opts.level > 1 ? `<span class="tcg-lvl-badge">Nv${opts.level}</span>` : "");
 
     return `
-      <div class="tcg-card${opts.locked ? " locked" : ""}">
+      <div class="tcg-card rar-${(card.rarity || "R").toLowerCase()}${opts.locked ? " locked" : ""}">
         <div class="tcg-art-clip">
           <img loading="lazy" class="${card.isCreatureArt ? "creature-art" : ""}" src="${artSrc}" alt="${card.name}">
         </div>
+        <div class="tcg-foil rar-${(card.rarity || "R").toLowerCase()}"></div>
         <img loading="lazy" class="tcg-frame" src="${frameSrc}" alt="">
         <div class="tcg-mana">${card.cost}</div>
         ${topBadge}
@@ -181,6 +189,7 @@ export class CardsUI {
       if (!res.ok) this.toast(res.reason);
       else {
         sound.playClick();
+        if (this.vfx && res.action === "added") this.vfx.burstElement(this.$("ci-card-preview"), "emerald", 20);
         this.toast(res.action === "added" ? "Adicionada ao baralho!" : "Removida do baralho.");
       }
       this.openCardInspector(this.inspectedCardId);
@@ -301,6 +310,7 @@ export class CardsUI {
   }
 
   switchTab(tab) {
+    if (this.currentTab !== tab) sound.playWhoosh();
     this.currentTab = tab;
     document.querySelectorAll("#bottom-nav .nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `view-${tab}`));
@@ -333,10 +343,11 @@ export class CardsUI {
 
     const list = this.$("arena-list");
     list.innerHTML = "";
-    getArenas().forEach(arena => {
+    getArenas().forEach((arena, idx) => {
       const wins = cardState.data.wins[arena.id] || 0;
       const card = document.createElement("div");
       card.className = `arena-card${wins > 0 ? " cleared" : ""}`;
+      card.style.setProperty("--stagger", `${Math.min(180, idx * 55)}ms`);
       card.innerHTML = `
         <img class="arena-bg" src="${resolveAsset(arena.image)}" alt="${arena.name}">
         <div class="arena-card-content">
@@ -400,12 +411,13 @@ export class CardsUI {
 
     const grid = this.$("deck-grid");
     grid.innerHTML = "";
-    slice.forEach(def => {
+    slice.forEach((def, idx) => {
       const prog = cardState.getCardProgress(def.id);
       const eff = cardState.getEffectiveCard(def.id);
       const inDeck = cardState.data.deck.includes(def.id);
       const wrap = document.createElement("div");
       wrap.className = `deck-card-wrap${inDeck ? " in-deck" : ""}`;
+      wrap.style.setProperty("--stagger", `${Math.min(180, idx * 14)}ms`);
       wrap.innerHTML = this.buildCardHtml(eff, { inDeck, locked: !prog.owned, level: prog.level });
       wrap.addEventListener("click", () => {
         sound.playClick();
@@ -432,7 +444,10 @@ export class CardsUI {
 
     this.$("ci-kicker").textContent = `${eff.rarity === "SPELL" ? "MAGIA" : eff.rarity} · ${ROLE_LABELS[eff.role] || eff.role}`;
     this.$("ci-title").textContent = eff.name;
-    this.$("ci-card-preview").innerHTML = this.buildCardHtml(eff, { locked: !prog.owned });
+    const ciPrev = this.$("ci-card-preview");
+    ciPrev.innerHTML = this.buildCardHtml(eff, { locked: !prog.owned });
+    attachCardTilt(ciPrev);
+    sound.playWhoosh();
 
     const chips = (eff.keywords || []).map(k => {
       const km = getKeywordMeta(k);
@@ -489,6 +504,7 @@ export class CardsUI {
     const res = cardState.openBoosterPack();
     if (!res.ok) { this.toast(res.reason); return; }
     sound.playCardDraw();
+    if (this.vfx) this.vfx.burstElement(this.$("pack-visual-btn"), "gold", 38);
     this.renderAll();
 
     const grid = this.$("pack-reveal-grid");
@@ -501,10 +517,11 @@ export class CardsUI {
     res.results.forEach((item) => {
       const slot = document.createElement("div");
       const eff = cardState.getEffectiveCard(item.card.id);
+      const rarKey = (eff.rarity || "R").toLowerCase();
       const tag = item.status === "new"
         ? "NOVA!"
         : (item.status === "levelup" ? `Nv.${item.newLevel}` : `+${item.bonusGold} ${ico("gold", "mini-ico")}`);
-      slot.className = "flip-slot";
+      slot.className = `flip-slot rar-${rarKey}`;
       slot.innerHTML = `
         <div class="flip-inner">
           <div class="flip-face flip-back"><img src="${resolveAsset(FRAMES_REL.BACK)}" alt=""></div>
@@ -517,7 +534,17 @@ export class CardsUI {
       slot.addEventListener("click", () => {
         if (slot.classList.contains("revealed")) return;
         slot.classList.add("revealed");
-        sound.playPackFlip();
+        if (rarKey === "ssr") {
+          sound.playLegendReveal();
+          if (this.vfx) this.vfx.burstElement(slot, "legendary", 46);
+        } else if (rarKey === "sr") {
+          sound.playPackFlip();
+          if (this.vfx) this.vfx.burstElement(slot, "amethyst", 26);
+        } else {
+          sound.playPackFlip();
+          if (this.vfx) this.vfx.burstElement(slot, "sapphire", rarKey === "spell" ? 24 : 14);
+        }
+        attachCardTilt(slot);
         revealed += 1;
         if (revealed >= res.results.length) {
           doneBtn.disabled = false;
@@ -531,6 +558,11 @@ export class CardsUI {
 
   async startDuel(arena) {
     this.activeArena = arena;
+    this.prevPlayerHp = null;
+    this.prevEnemyHp = null;
+    this.prevTurnNum = null;
+    this.prevHandCount = 0;
+    if (this.vfx) this.vfx.pause();
     this.$("duel-screen").classList.remove("hidden");
     this.$("enemy-cmd-avatar").src = resolveAsset(arena.commanderAvatar);
     this.$("enemy-cmd-name").textContent = arena.commanderName;
@@ -567,6 +599,28 @@ export class CardsUI {
   }
 
   updateDuelHud(st) {
+    const pulseOrb = (sel, cls) => {
+      const orb = document.querySelector(sel);
+      if (!orb) return;
+      orb.classList.remove("hp-hit", "hp-heal");
+      void orb.offsetWidth;
+      orb.classList.add(cls);
+    };
+    if (this.prevEnemyHp !== null && st.enemyHp !== this.prevEnemyHp) {
+      pulseOrb(".hp-orb.enemy", st.enemyHp < this.prevEnemyHp ? "hp-hit" : "hp-heal");
+    }
+    if (this.prevPlayerHp !== null && st.playerHp !== this.prevPlayerHp) {
+      pulseOrb(".hp-orb.player", st.playerHp < this.prevPlayerHp ? "hp-hit" : "hp-heal");
+    }
+    this.prevEnemyHp = st.enemyHp;
+    this.prevPlayerHp = st.playerHp;
+
+    const newTurnRefill = this.prevTurnNum !== null && st.turnNum > this.prevTurnNum && st.turn === "player";
+    this.prevTurnNum = st.turnNum;
+    const drewCard = st.playerHand.length > this.prevHandCount;
+    const oldHandCount = this.prevHandCount;
+    this.prevHandCount = st.playerHand.length;
+
     this.$("enemy-hp-text").textContent = String(st.enemyHp);
     this.$("player-hp-text").textContent = String(st.playerHp);
     this.$("enemy-mana-text").textContent = `${st.enemyMana}/${st.enemyMaxMana}`;
@@ -578,7 +632,7 @@ export class CardsUI {
     const pips = this.$("mana-pips");
     let pHtml = "";
     for (let i = 0; i < st.playerMaxMana; i++) {
-      pHtml += `<span class="mana-pip${i < st.playerMana ? " full" : ""}"></span>`;
+      pHtml += `<span class="mana-pip${i < st.playerMana ? " full" : ""}${newTurnRefill && i < st.playerMana ? " mana-refill" : ""}"></span>`;
     }
     pips.innerHTML = pHtml;
 
@@ -598,8 +652,9 @@ export class CardsUI {
       const y = Math.abs(offset) * 4.2;
       const playable = st.turn === "player" && !st.busy && card.cost <= st.playerMana;
       const selected = st.selectedHandIdx === idx;
+      const isNew = drewCard && idx >= oldHandCount && oldHandCount > 0;
       const slot = document.createElement("div");
-      slot.className = `hand-card-slot${playable ? " playable" : " unplayable"}${selected ? " selected" : ""}`;
+      slot.className = `hand-card-slot${playable ? " playable" : " unplayable"}${selected ? " selected" : ""}${isNew ? " deal-in" : ""}`;
       slot.style.setProperty("--fan-rot", `${rot}deg`);
       slot.style.setProperty("--fan-y", `${y}px`);
       slot.innerHTML = this.buildCardHtml(card);
@@ -624,11 +679,13 @@ export class CardsUI {
       this.$("res-rewards").innerHTML = "";
     }
     this.openModal("modal-result");
+    if (this.vfx) this.vfx.startCelebration(win);
   }
 
   exitDuel() {
     this.engine.stopDuel();
     this.$("duel-screen").classList.add("hidden");
+    if (this.vfx) this.vfx.resume();
     this.renderAll();
   }
 }

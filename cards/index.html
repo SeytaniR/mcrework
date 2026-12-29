@@ -11,12 +11,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.0.0">
+  <link rel="stylesheet" href="styles.css?v=3.1.0">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
   <script>window.ETHERIA_ROUTE = "player"; window.ETHERIA_BASE = "./";</script>
 </head>
 <body>
   <div id="app-shell">
+    <canvas id="ui-vfx-canvas" aria-hidden="true"></canvas>
     <!-- Hidden in player route -->
     <div id="gm-route-bar" class="hidden">
       <span class="gm-bar-title"><img class="mini-ico" src="assets/ui/icon_gm.webp" alt=""> MODO GM</span>
@@ -209,7 +210,10 @@
         <div id="turn-banner" class="hidden">SEU TURNO</div>
         <div id="duel-hint" class="duel-hint hidden"></div>
         <div id="duel-loader" class="hidden">
-          <div class="loader-spinner"></div>
+          <div class="loader-crest-wrap">
+            <div class="loader-spinner"></div>
+            <img class="loader-crest" src="assets/ui/brand_crest.webp" alt="">
+          </div>
           <div id="duel-loader-text">Preparando arena 2.5D...</div>
         </div>
       </div>
@@ -340,6 +344,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="src/main.js?v=3.0.0"></script>
+  <script type="module" src="src/main.js?v=3.1.0"></script>
 </body>
 </html>
