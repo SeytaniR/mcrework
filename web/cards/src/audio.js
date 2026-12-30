@@ -12,6 +12,13 @@ class CardAudio {
     this.samples = new Map();
     this.autoUnlockBound = false;
     this.hwUnlocked = false;
+    this.bgmTracks = new Map();
+    this.currentBgmKey = null;
+    this.desiredBgmKey = null;
+    this.bgmMuted = false;
+    this.bgmDuckFactor = 1;
+    this.bgmDuckTimer = 0;
+    this.bgmFadeTimer = 0;
     this.bindAutoUnlock();
   }
 
@@ -19,15 +26,27 @@ class CardAudio {
     if (this.autoUnlockBound || typeof document === "undefined") return;
     this.autoUnlockBound = true;
     const wake = () => {
-      if (this.ctx && this.ctx.state === "running" && this.hwUnlocked) return;
-      this.unlock();
+      if (!this.ctx || this.ctx.state !== "running" || !this.hwUnlocked) {
+        this.unlock();
+      }
+      if (this.desiredBgmKey && !this.muted && !this.bgmMuted) {
+        const cur = this.bgmTracks.get(this.desiredBgmKey);
+        if (cur && cur.el.paused) this.ensureBgmPlaying();
+      }
     };
     ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach((ev) => {
       document.addEventListener(ev, wake, { passive: true, capture: true });
     });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && this.ctx && this.ctx.state === "suspended" && !this.muted) {
-        this.ctx.resume().catch(() => {});
+      if (document.hidden) {
+        this.pauseAllBgm();
+      } else {
+        if (this.ctx && this.ctx.state === "suspended" && !this.muted) {
+          this.ctx.resume().catch(() => {});
+        }
+        if (!this.muted && !this.bgmMuted && this.desiredBgmKey) {
+          this.playBgm(this.desiredBgmKey, 450, false);
+        }
       }
     });
   }
@@ -163,6 +182,137 @@ class CardAudio {
         this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1.0, this.ctx.currentTime);
       } catch (_) {}
     }
+    if (this.muted) {
+      this.pauseAllBgm();
+    } else if (!this.bgmMuted && this.desiredBgmKey) {
+      this.playBgm(this.desiredBgmKey, 450, false);
+    }
+  }
+
+  // ---- Streaming BGM Engine (HTMLAudioElement + Crossfade + Ducking + Mobile Auto-Unlock) ----
+
+  registerBgm(key, url, { volume = 0.42 } = {}) {
+    if (!key || !url || typeof Audio === "undefined") return;
+    const el = new Audio();
+    el.src = url;
+    el.loop = true;
+    el.preload = "auto";
+    el.volume = 0;
+    el.playsInline = true;
+    this.bgmTracks.set(key, { el, url, targetVol: Math.max(0, Math.min(1, volume)) });
+  }
+
+  setBgmMuted(flag) {
+    this.bgmMuted = !!flag;
+    if (this.bgmMuted || this.muted) {
+      this.pauseAllBgm();
+    } else if (this.desiredBgmKey) {
+      this.playBgm(this.desiredBgmKey, 450, false);
+    }
+  }
+
+  pauseAllBgm() {
+    if (this.bgmFadeTimer) {
+      clearInterval(this.bgmFadeTimer);
+      this.bgmFadeTimer = 0;
+    }
+    for (const tr of this.bgmTracks.values()) {
+      try {
+        tr.el.pause();
+        tr.el.volume = 0;
+      } catch (_) {}
+    }
+  }
+
+  ensureBgmPlaying() {
+    if (this.muted || this.bgmMuted || !this.desiredBgmKey) return;
+    const tr = this.bgmTracks.get(this.desiredBgmKey);
+    if (tr && tr.el.paused) {
+      this.playBgm(this.desiredBgmKey, 500, false);
+    }
+  }
+
+  playBgm(key, fadeMs = 700, restartOnSwitch = true) {
+    if (!key || !this.bgmTracks.has(key)) return;
+    this.desiredBgmKey = key;
+    if (this.muted || this.bgmMuted) {
+      this.pauseAllBgm();
+      return;
+    }
+
+    const next = this.bgmTracks.get(key);
+    const prevKey = this.currentBgmKey;
+    const prev = (prevKey && prevKey !== key) ? this.bgmTracks.get(prevKey) : null;
+    this.currentBgmKey = key;
+
+    if (restartOnSwitch && prevKey !== key) {
+      try { next.el.currentTime = 0; } catch (_) {}
+    }
+
+    try {
+      const p = next.el.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (_) {}
+
+    if (this.bgmFadeTimer) {
+      clearInterval(this.bgmFadeTimer);
+      this.bgmFadeTimer = 0;
+    }
+
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const startPrevVol = prev ? prev.el.volume : 0;
+    const startNextVol = next.el.volume;
+    const targetNext = next.targetVol * this.bgmDuckFactor;
+    const steps = Math.max(1, Math.round(fadeMs / 30));
+    let step = 0;
+
+    this.bgmFadeTimer = setInterval(() => {
+      step += 1;
+      const t = Math.min(1, step / steps);
+      if (prev) {
+        try { prev.el.volume = clamp(startPrevVol * (1 - t)); } catch (_) {}
+      }
+      try { next.el.volume = clamp(startNextVol + (targetNext - startNextVol) * t); } catch (_) {}
+      if (t >= 1) {
+        if (prev) {
+          try { prev.el.pause(); prev.el.volume = 0; } catch (_) {}
+        }
+        clearInterval(this.bgmFadeTimer);
+        this.bgmFadeTimer = 0;
+      }
+    }, 30);
+  }
+
+  duckBgm(factor = 0.25, holdMs = 1500) {
+    this.bgmDuckFactor = Math.max(0.05, Math.min(1, factor));
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    if (this.currentBgmKey && !this.bgmFadeTimer) {
+      const cur = this.bgmTracks.get(this.currentBgmKey);
+      if (cur && !cur.el.paused) {
+        try { cur.el.volume = clamp(cur.targetVol * this.bgmDuckFactor); } catch (_) {}
+      }
+    }
+    if (this.bgmDuckTimer) clearTimeout(this.bgmDuckTimer);
+    this.bgmDuckTimer = setTimeout(() => {
+      this.bgmDuckTimer = 0;
+      this.bgmDuckFactor = 1;
+      if (this.muted || this.bgmMuted || !this.currentBgmKey || this.bgmFadeTimer) return;
+      const cur = this.bgmTracks.get(this.currentBgmKey);
+      if (!cur || cur.el.paused) return;
+      const startVol = cur.el.volume;
+      const targetVol = cur.targetVol;
+      const steps = Math.max(1, Math.round(500 / 30));
+      let step = 0;
+      this.bgmFadeTimer = setInterval(() => {
+        step += 1;
+        const t = Math.min(1, step / steps);
+        try { cur.el.volume = clamp(startVol + (targetVol - startVol) * t); } catch (_) {}
+        if (t >= 1) {
+          clearInterval(this.bgmFadeTimer);
+          this.bgmFadeTimer = 0;
+        }
+      }, 30);
+    }, holdMs);
   }
 
   canPlay() {
@@ -517,6 +667,7 @@ class CardAudio {
   }
 
   playLegendReveal() {
+    this.duckBgm(0.28, 1300);
     if (this.playSample("legendReveal", { gain: 0.98, wet: 0.58 })) return;
     [130.81, 196.0].forEach((f) => {
       this.playOsc({ type: "sawtooth", freq: f, dur: 0.78, gain: 0.22, attack: 0.08, wet: 0.54, filterFreq: 680 });
@@ -531,6 +682,7 @@ class CardAudio {
   }
 
   playVictory() {
+    this.duckBgm(0.20, 1800);
     if (this.playSample("victory", { gain: 0.98, wet: 0.54 })) return;
     const chords = [
       { delay: 0.00, dur: 0.26, notes: [261.63, 392.0, 523.25] },
@@ -551,6 +703,7 @@ class CardAudio {
   }
 
   playDefeat() {
+    this.duckBgm(0.20, 1800);
     if (this.playSample("defeat", { gain: 0.95, wet: 0.50 })) return;
     this.playOsc({ type: "sawtooth", freq: 73.42, dur: 1.05, gain: 0.24, attack: 0.08, wet: 0.50, filterFreq: 320 });
     [293.66, 261.63, 233.08, 220.0].forEach((f, i) => {

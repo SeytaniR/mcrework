@@ -263,8 +263,8 @@ html, body {
   z-index: 3;
   pointer-events: none;
   overflow: hidden;
-  -webkit-mask-image: url("assets/ui/logo_magic_etheria.webp?v=4.4.1");
-  mask-image: url("assets/ui/logo_magic_etheria.webp?v=4.4.1");
+  -webkit-mask-image: url("assets/ui/logo_magic_etheria.webp?v=4.5.0");
+  mask-image: url("assets/ui/logo_magic_etheria.webp?v=4.5.0");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;

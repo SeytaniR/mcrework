@@ -1,8 +1,8 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.4.1";
-import { cardState } from "./state.js?v=4.4.1";
-import { sound } from "./audio.js?v=4.4.1";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.4.1";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.5.0";
+import { cardState } from "./state.js?v=4.5.0";
+import { sound } from "./audio.js?v=4.5.0";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.5.0";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
