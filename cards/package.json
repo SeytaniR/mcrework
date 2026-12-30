@@ -1,0 +1,11 @@
+{
+  "name": "magic-etheria-cards",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Magic Etheria — 2.5D Tactical TCG (Player, GM & Admin Studio)",
+  "scripts": {
+    "test": "node tests/run.js",
+    "audit": "node tests/run.js"
+  }
+}

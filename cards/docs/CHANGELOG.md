@@ -1,0 +1,44 @@
+# Changelog — Magic Etheria
+
+## v5.0.0 — Fundação de Produção AAA
+- Documentação viva no repositório (`AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`, `docs/DATA_SCHEMA.md`, `docs/CHANGELOG.md`).
+- Suíte de auditoria e testes unitários headless no repositório (`tests/run.js`, `package.json`).
+- Sistema multi-idioma (`src/i18n.js`, `data/locales/pt-BR.json`, `data/locales/en-US.json`) com seletor em Configurações.
+- Base multi-idioma para vozes (`voiceLocale`, `voiceInstalledLocales`, `voiceNeutralProfiles`, `getVoiceUrl`, pasta `assets/audio/voices/en-US/`).
+- Camadas multiplayer-ready: `src/core/SeededRng.js`, `src/core/BattleRules.js`, `src/net/MatchTransport.js`, `src/services/StorageAdapter.js`.
+- PixiJS 7.3.2 embutido offline em `vendor/pixi.min.js`, `manifest.json` PWA, `capacitor.config.json` Android/Google Play e handler de botão Voltar (`backbutton`/`Escape`).
+
+## v4.6.2 — Prioridade Anti-Corte e Ritmo de Vozes
+- Sistema de prioridade em `src/audio.js` (`SSR summon: 4 > summon: 3 > attack: 2 > death: 1`), fade-out suave de `45ms`, respiro entre falas de combate, velocidade ajustada e `sleep(180)` entre ataques no "ATAQUE TOTAL".
+
+## v4.6.1 — Dublagem Teatral Gemini TTS Studio
+- 42 clipes `.mp3` (`14 perfis x 3 eventos`, `0.93 MB`) gerados via Gemini TTS com pós-processamento leve e vocalizações puras para monstros.
+
+## v4.6.0 — Infraestrutura de Vozes & Controle Independente
+- Canal único de voz em `src/audio.js`, cache de `AudioBuffer`, pré-carregamento por baralho e botão **Vozes dos Heróis** nas Configurações.
+
+## v4.5.0 — Trilhas Sonoras Orquestrais
+- Adicionadas `bgm_menu.mp3` e `bgm_battle.mp3` com streaming `HTMLAudioElement`, crossfade, ducking automático e botão **Música de Fundo**.
+
+## v4.4.1 — Correção de Tela Preta e Áudio Mobile
+- Corrigida falha na 2ª partida (limpeza de `godRays`, `mistClouds` e `scorchMarks` em `clearLayers()` + guardas em `tick()`).
+- Destravamento persistente de `AudioContext`, barramento seco isolado e calibração de volume para celular.
+
+## v4.4.0 — Pedestal Híbrido Sempre Vivo & Áudio Procedural AAA
+- Modelos 2.5D ampliados (`+22%` a `+32%`), carta-pedestal em perspectiva, sprite sempre visível em *idle*, cúpula de escudo e camada `unitHudLayer`.
+- Motor procedural Web Audio multicamadas com ruído branco/rosa, FM metálico, reverb `ConvolverNode`, compressor e suporte a samples.
+
+## v4.3.1 — Cache-Busting Total & Logo Vivo
+- `?v=` consistente em todos os ES modules, remoção do bloqueio `prefers-reduced-motion` no motor VFX, cometa duplo mais intenso e brilho metálico mascarado no logo.
+
+## v4.3.0 — Logo HD + Cometa Orbital 60 FPS
+- Substituído logo animado pesado por `logo_magic_etheria.webp` ultra-HD com cometa contínuo em Canvas 2D.
+
+## v4.0.0 — Packs AAA Visuais
+- Booster 3D com rasgo cinematográfico, 12/12 magias com pinturas próprias, peças de HUD esculpidas, textura pedra/bronze e 4 sprites VFX aditivos.
+
+## v3.2.0 — Sinergias, Vínculos e Combos
+- Implementados 6 Facções, 6 Sinergias de Função, 60 Combos de Turno e 10 Vínculos (`bonds`).
+
+## v3.0.0 — Rebrand Magic Etheria
+- Identidade visual Hearthstone AAA, zero emojis Unicode, fontes `Cinzel` + `Plus Jakarta Sans` e rotas Jogador / GM / Admin.

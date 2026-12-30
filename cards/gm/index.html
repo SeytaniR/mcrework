@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=4.6.2">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+  <link rel="manifest" href="../manifest.json?v=5.0.0">
+  <link rel="stylesheet" href="../styles.css?v=5.0.0">
+  <script src="../vendor/pixi.min.js?v=5.0.0"></script>
   <script>window.ETHERIA_ROUTE = "gm"; window.ETHERIA_BASE = "../";</script>
 </head>
 <body>
@@ -64,12 +65,12 @@
             <div class="hero-logo-wrap">
               <div class="hero-logo-aura"></div>
               <div class="hero-logo-stage">
-                <img class="hero-logo-img" src="../assets/ui/logo_magic_etheria.webp?v=4.6.2" alt="Magic Etheria">
+                <img class="hero-logo-img" src="../assets/ui/logo_magic_etheria.webp?v=5.0.0" alt="Magic Etheria">
                 <div class="hero-logo-sheen" aria-hidden="true"></div>
               </div>
             </div>
             <div class="lhb-kicker">SANDBOX GM · <span id="lobby-total-cards">343</span> CARTAS DESBLOQUEADAS</div>
-            <h1>Testar Arenas 2.5D</h1>
+            <h1 data-i18n="lobby.title_gm">Testar Arenas 2.5D</h1>
             <p>Todas as cartas liberadas! Dentro do duelo, toque no emblema <strong>GM</strong> para invocar qualquer herói, monstro ou chefe em tempo real.</p>
             <div class="lhb-deck-chip">
               <span class="lhb-deck-info"><img class="inline-ico" src="../assets/icons/ic_deck.webp?v=3.3.0" alt=""> Baralho ativo: <strong id="lobby-deck-count">12/12</strong></span>
@@ -87,7 +88,7 @@
       <section id="view-deck" class="tab-view">
         <div class="section-head">
           <div>
-            <h2>Todas as Cartas (GM)</h2>
+            <h2 data-i18n="deck.title_gm">Todas as Cartas (GM)</h2>
             <p class="section-sub">Toque para editar nível (1–4) ou escalar no baralho.</p>
           </div>
           <div class="deck-count-pill"><img class="mini-ico" src="../assets/icons/ic_deck.webp?v=3.3.0" alt=""> <span id="deck-count-num">12</span>/<span id="deck-max-num">12</span></div>
@@ -176,15 +177,15 @@
     <nav id="bottom-nav">
       <button class="nav-tab active" data-tab="duel">
         <span class="nt-icon-wrap"><img class="nt-img" src="../assets/ui/nav_duel.webp" alt=""></span>
-        <span class="nt-label">Duelo</span>
+        <span class="nt-label" data-i18n="nav.duel">Duelo</span>
       </button>
       <button class="nav-tab" data-tab="deck">
         <span class="nt-icon-wrap"><img class="nt-img" src="../assets/ui/nav_deck.webp" alt=""></span>
-        <span class="nt-label">Baralho</span>
+        <span class="nt-label" data-i18n="nav.deck">Baralho</span>
       </button>
       <button class="nav-tab" data-tab="packs">
         <span class="nt-icon-wrap"><img class="nt-img" src="../assets/ui/nav_packs.webp" alt=""></span>
-        <span class="nt-label">Pacotes</span>
+        <span class="nt-label" data-i18n="nav.packs">Pacotes</span>
         <span id="nav-packs-dot" class="nav-dot hidden"></span>
       </button>
     </nav>
@@ -219,7 +220,7 @@
         <div id="turn-banner" class="hidden">SEU TURNO</div>
         <div id="duel-hint" class="duel-hint hidden"></div>
         <div id="duel-loader" class="hidden">
-          <img class="loader-logo" src="../assets/ui/logo_magic_etheria.webp?v=4.6.2" alt="Magic Etheria">
+          <img class="loader-logo" src="../assets/ui/logo_magic_etheria.webp?v=5.0.0" alt="Magic Etheria">
           <div class="loader-crest-wrap">
             <div class="loader-spinner"></div>
             <img class="loader-crest" src="../assets/ui/brand_crest.webp" alt="">
@@ -359,16 +360,23 @@
         </div>
         <div class="modal-body">
           <div class="setting-row">
-            <span>Efeitos Sonoros</span>
+            <span data-i18n="settings.sfx">Efeitos Sonoros</span>
             <button id="btn-settings-mute" class="btn-secondary">Ligado</button>
           </div>
           <div class="setting-row">
-            <span>Música de Fundo</span>
+            <span data-i18n="settings.bgm">Música de Fundo</span>
             <button id="btn-settings-bgm" class="btn-secondary">Ligada</button>
           </div>
           <div class="setting-row">
-            <span>Vozes dos Heróis</span>
+            <span data-i18n="settings.voices">Vozes dos Heróis</span>
             <button id="btn-settings-voice" class="btn-secondary">Ligadas</button>
+          </div>
+          <div class="setting-row">
+            <span data-i18n="settings.language">Idioma</span>
+            <select id="select-settings-locale" class="deck-select" aria-label="Idioma">
+              <option value="pt-BR">Português (BR)</option>
+              <option value="en-US">English (US)</option>
+            </select>
           </div>
           <div class="setting-row">
             <span>Alternar Rota</span>
@@ -388,6 +396,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="../src/main.js?v=4.6.2"></script>
+  <script type="module" src="../src/main.js?v=5.0.0"></script>
 </body>
 </html>

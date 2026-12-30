@@ -1,0 +1,19 @@
+{
+  "name": "Magic Etheria",
+  "short_name": "Magic Etheria",
+  "description": "Duelo tático de cartas 2.5D com sinergias, vínculos e vozes teatrais.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b12",
+  "theme_color": "#080b12",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/ui/brand_crest.webp",
+      "sizes": "256x256",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

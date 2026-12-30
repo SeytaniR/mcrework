@@ -3,11 +3,12 @@ import {
   getEnabledCards, getCard, getArenas, getConfig, getSkills, getKeywordMeta,
   getFactions, getFactionMeta, getRoleSynergyMeta, getComboMeta, getBonds, getBondsForCard,
   resolveAsset, getRouteMode, ROLE_LABELS
-} from "./db.js?v=4.6.2";
-import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=4.6.2";
-import { cardState } from "./state.js?v=4.6.2";
-import { sound } from "./audio.js?v=4.6.2";
-import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=4.6.2";
+} from "./db.js?v=5.0.0";
+import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=5.0.0";
+import { cardState } from "./state.js?v=5.0.0";
+import { sound } from "./audio.js?v=5.0.0";
+import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=5.0.0";
+import { t, tRole, tCardName, tArenaName, setLocale, getLocale, applyDomI18n } from "./i18n.js?v=5.0.0";
 
 function ico(key, cls = "inline-ico") {
   const rel = ICONS_REL[key];
@@ -42,9 +43,10 @@ export class CardsUI {
   $(id) { return document.getElementById(id); }
 
   init() {
-    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=4.6.2"), { volume: 0.42 });
-    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=4.6.2"), { volume: 0.46 });
-    sound.configureVoices(resolveAsset("assets/audio/voices/"), "4.6.2");
+    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=5.0.0"), { volume: 0.42 });
+    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=5.0.0"), { volume: 0.46 });
+    sound.configureVoices(resolveAsset("assets/audio/voices/"), "5.0.0");
+    sound.setVoiceLocale(getLocale());
     sound.setMuted(cardState.data.muted);
     sound.setBgmMuted(!!cardState.data.bgmMuted);
     sound.setVoiceMuted(!!cardState.data.voiceMuted);
@@ -52,7 +54,20 @@ export class CardsUI {
     this.vfx = new UiVfxEngine(this.$("ui-vfx-canvas"));
     this.bindEvents();
     this.setupGmChrome();
+    applyDomI18n();
+    this.syncSettingsLabels();
     this.renderAll();
+  }
+
+  syncSettingsLabels() {
+    const muteBtn = this.$("btn-settings-mute");
+    if (muteBtn) muteBtn.textContent = cardState.data.muted ? t("settings.muted") : t("settings.on");
+    const bgmBtn = this.$("btn-settings-bgm");
+    if (bgmBtn) bgmBtn.textContent = cardState.data.bgmMuted ? t("settings.off_f") : t("settings.on_f");
+    const voiceBtn = this.$("btn-settings-voice");
+    if (voiceBtn) voiceBtn.textContent = cardState.data.voiceMuted ? t("settings.off_fp") : t("settings.on_fp");
+    const locSel = this.$("select-settings-locale");
+    if (locSel) locSel.value = getLocale();
   }
 
   setupGmChrome() {
@@ -123,8 +138,8 @@ export class CardsUI {
         ${facBadge}
         ${topBadge}
         <div class="tcg-nameplate">
-          <div class="tcg-name">${card.name}</div>
-          <div class="tcg-kw">${kwIcons || (ROLE_LABELS[card.role] || "")}</div>
+          <div class="tcg-name">${tCardName(card)}</div>
+          <div class="tcg-kw">${kwIcons || tRole(card.role) || (ROLE_LABELS[card.role] || "")}</div>
         </div>
         ${statsHtml}
       </div>
@@ -152,16 +167,12 @@ export class CardsUI {
       sound.setMuted(cardState.data.muted);
       cardState.save();
       this.renderTopBar();
-      this.$("btn-settings-mute").textContent = cardState.data.muted ? "Mudo" : "Ligado";
+      this.syncSettingsLabels();
       if (!cardState.data.muted) sound.playClick();
     });
     this.$("btn-settings").addEventListener("click", () => {
       sound.playClick();
-      this.$("btn-settings-mute").textContent = cardState.data.muted ? "Mudo" : "Ligado";
-      const bgmBtn = this.$("btn-settings-bgm");
-      if (bgmBtn) bgmBtn.textContent = cardState.data.bgmMuted ? "Desligada" : "Ligada";
-      const voiceBtn = this.$("btn-settings-voice");
-      if (voiceBtn) voiceBtn.textContent = cardState.data.voiceMuted ? "Desligadas" : "Ligadas";
+      this.syncSettingsLabels();
       this.openModal("modal-settings");
     });
     this.$("btn-settings-mute").addEventListener("click", () => this.$("btn-mute").click());
@@ -172,7 +183,7 @@ export class CardsUI {
         sound.unlock();
         sound.setBgmMuted(cardState.data.bgmMuted);
         cardState.save();
-        bgmBtn.textContent = cardState.data.bgmMuted ? "Desligada" : "Ligada";
+        this.syncSettingsLabels();
         sound.playClick();
       });
     }
@@ -183,7 +194,7 @@ export class CardsUI {
         sound.unlock();
         sound.setVoiceMuted(cardState.data.voiceMuted);
         cardState.save();
-        voiceBtn.textContent = cardState.data.voiceMuted ? "Desligadas" : "Ligadas";
+        this.syncSettingsLabels();
         if (!cardState.data.voiceMuted) {
           sound.playVoice("knight", "summon", { priority: true });
         } else {
@@ -191,11 +202,39 @@ export class CardsUI {
         }
       });
     }
+    const locSel = this.$("select-settings-locale");
+    if (locSel) {
+      locSel.addEventListener("change", async () => {
+        const chosen = await setLocale(locSel.value);
+        cardState.data.locale = chosen;
+        cardState.save();
+        sound.setVoiceLocale(chosen);
+        applyDomI18n();
+        this.syncSettingsLabels();
+        this.renderAll();
+        sound.playClick();
+      });
+    }
+    const handleBack = (e) => {
+      const overlay = this.$("modal-overlay");
+      if (overlay && !overlay.classList.contains("hidden")) {
+        if (e?.preventDefault) e.preventDefault();
+        this.closeModals();
+        return;
+      }
+      const duelEl = this.$("duel-screen");
+      if (duelEl && !duelEl.classList.contains("hidden")) {
+        if (e?.preventDefault) e.preventDefault();
+        this.openModal("modal-duel-menu");
+      }
+    };
+    document.addEventListener("backbutton", handleBack);
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") handleBack(e); });
     this.$("btn-reset-save").addEventListener("click", () => {
       cardState.resetSave();
       this.closeModals();
       this.renderAll();
-      this.toast("Progresso reiniciado!");
+      this.toast(t("settings.reset_toast"));
     });
 
     document.querySelectorAll("[data-close-modal]").forEach(b => {
@@ -395,18 +434,18 @@ export class CardsUI {
       card.className = `arena-card${wins > 0 ? " cleared" : ""}`;
       card.style.setProperty("--stagger", `${Math.min(180, idx * 55)}ms`);
       card.innerHTML = `
-        <img class="arena-bg" src="${resolveAsset(arena.image)}" alt="${arena.name}">
+        <img class="arena-bg" src="${resolveAsset(arena.image)}" alt="${tArenaName(arena)}">
         <div class="arena-card-content">
           <img class="arena-boss-thumb" src="${resolveAsset(arena.commanderAvatar)}" alt="${arena.commanderName}">
           <div class="arena-info">
-            <span class="arena-tag">${wins > 0 ? `${ico("medal", "mini-ico")} ${wins} VITÓRIA${wins > 1 ? "S" : ""}` : arena.difficulty.toUpperCase()}</span>
-            <div class="arena-name">${arena.name}</div>
+            <span class="arena-tag">${wins > 0 ? `${ico("medal", "mini-ico")} ${t("lobby.arena_wins", { count: wins }).toUpperCase()}` : arena.difficulty.toUpperCase()}</span>
+            <div class="arena-name">${tArenaName(arena)}</div>
             <div class="arena-meta">
               <span>${ico("gm", "mini-ico")} ${arena.commanderName} (${arena.commanderHp} HP)</span>
               <span>${ico("gold", "mini-ico")} ${arena.rewards.gold} · ${ico("crystal", "mini-ico")} ${arena.rewards.crystals}</span>
             </div>
           </div>
-          <div class="arena-play-btn">DUELAR</div>
+          <div class="arena-play-btn">${t("lobby.arena_play")}</div>
         </div>
       `;
       card.addEventListener("click", () => {
@@ -782,9 +821,9 @@ export class CardsUI {
 
     const btn = this.$("btn-duel-action");
     btn.disabled = st.turn !== "player" || st.busy;
-    if (st.turn !== "player") { btn.textContent = "AGUARDE..."; btn.classList.remove("attack-ready"); }
-    else if (st.hasReadyAttacker) { btn.innerHTML = `${ico("duel", "btn-inline-ico")} ATAQUE TOTAL`; btn.classList.add("attack-ready"); }
-    else { btn.textContent = "PASSAR TURNO"; btn.classList.remove("attack-ready"); }
+    if (st.turn !== "player") { btn.textContent = t("duel.wait"); btn.classList.remove("attack-ready"); }
+    else if (st.hasReadyAttacker) { btn.innerHTML = `${ico("duel", "btn-inline-ico")} ${t("duel.attack_all")}`; btn.classList.add("attack-ready"); }
+    else { btn.textContent = t("duel.end_turn"); btn.classList.remove("attack-ready"); }
 
     const synBar = this.$("duel-synergy-bar");
     if (synBar) {
@@ -826,18 +865,18 @@ export class CardsUI {
   }
 
   showResult(win, arena) {
-    this.$("res-kicker").textContent = arena.name.toUpperCase();
-    this.$("res-title").textContent = win ? "VITÓRIA!" : "DERROTA";
+    this.$("res-kicker").textContent = tArenaName(arena).toUpperCase();
+    this.$("res-title").textContent = win ? t("duel.victory") : t("duel.defeat");
     this.$("res-title").style.color = win ? "#fff0b8" : "#f87171";
     const crestImg = this.$("res-crest-img");
     if (crestImg) crestImg.src = resolveAsset(win ? ICONS_REL.victory : ICONS_REL.defeat);
     if (win) {
       const r = cardState.recordWin(arena);
-      this.$("res-subtitle").textContent = `Você dominou ${arena.commanderName} em ${arena.name}!`;
+      this.$("res-subtitle").textContent = t("duel.victory_sub", { commander: arena.commanderName, arena: tArenaName(arena) });
       this.$("res-rewards").innerHTML = `<span class="reward-chip">${ico("gold", "mini-ico")} +${r.gold}</span><span class="reward-chip">${ico("crystal", "mini-ico")} +${r.crystals}</span>`;
       this.renderAll();
     } else {
-      this.$("res-subtitle").textContent = "Ajuste seu baralho ou abra um pacote para fortalecer suas cartas!";
+      this.$("res-subtitle").textContent = t("duel.defeat_sub");
       this.$("res-rewards").innerHTML = "";
     }
     this.openModal("modal-result");

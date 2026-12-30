@@ -21,7 +21,10 @@ class CardAudio {
     this.bgmFadeTimer = 0;
     this.voiceMuted = false;
     this.voiceBaseUrl = "";
-    this.voiceVersion = "4.6.2";
+    this.voiceVersion = "5.0.0";
+    this.voiceLocale = "pt-BR";
+    this.voiceInstalledLocales = new Set(["pt-BR"]);
+    this.voiceNeutralProfiles = new Set(["mon_draconic", "mon_feral"]);
     this.voiceBuffers = new Map();
     this.voiceLoading = new Map();
     this.activeVoiceSource = null;
@@ -204,9 +207,27 @@ class CardAudio {
 
   // ---- Voice Acting Engine (14 Archetypes + Monster Packs, Single-Channel, Cached) ----
 
-  configureVoices(baseUrl, version = "4.6.2") {
+  configureVoices(baseUrl, version = "5.0.0") {
     this.voiceBaseUrl = baseUrl || "";
-    this.voiceVersion = version || "4.6.2";
+    this.voiceVersion = version || "5.0.0";
+  }
+
+  setVoiceLocale(locale) {
+    const next = String(locale || "pt-BR").toLowerCase().startsWith("en") ? "en-US" : "pt-BR";
+    if (next !== this.voiceLocale) {
+      this.voiceLocale = next;
+      this.stopActiveVoice();
+      this.voiceBuffers.clear();
+    }
+  }
+
+  getVoiceUrl(profile, event) {
+    const useLocaleFolder =
+      this.voiceLocale !== "pt-BR" &&
+      !this.voiceNeutralProfiles.has(profile) &&
+      this.voiceInstalledLocales.has(this.voiceLocale);
+    const prefix = useLocaleFolder ? `${this.voiceLocale}/` : "";
+    return `${this.voiceBaseUrl}${prefix}${profile}_${event}.mp3?v=${this.voiceVersion}`;
   }
 
   setVoiceMuted(flag) {
@@ -338,7 +359,7 @@ class CardAudio {
       ["summon", "attack", "death"].forEach((ev) => {
         const key = `${pf}_${ev}`;
         if (!this.voiceBuffers.has(key) && !this.voiceLoading.has(key)) {
-          const url = `${this.voiceBaseUrl}${key}.mp3?v=${this.voiceVersion}`;
+          const url = this.getVoiceUrl(pf, ev);
           this.loadVoiceBuffer(key, url).catch(() => {});
         }
       });
@@ -364,7 +385,7 @@ class CardAudio {
       : this.resolveVoiceProfile(cardOrProfile);
     const cardId = typeof cardOrProfile === "object" && cardOrProfile ? cardOrProfile.id : profile;
     const key = `${profile}_${event}`;
-    const url = `${this.voiceBaseUrl}${key}.mp3?v=${this.voiceVersion}`;
+    const url = this.getVoiceUrl(profile, event);
 
     try {
       if (!this.ctx || !this.masterGain) this.unlock();

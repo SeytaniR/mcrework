@@ -1,8 +1,11 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.6.2";
-import { cardState } from "./state.js?v=4.6.2";
-import { sound } from "./audio.js?v=4.6.2";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.6.2";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=5.0.0";
+import { cardState } from "./state.js?v=5.0.0";
+import { sound } from "./audio.js?v=5.0.0";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=5.0.0";
+import { createRng } from "./core/SeededRng.js?v=5.0.0";
+import { enemyHasTaunt as rulesEnemyHasTaunt } from "./core/BattleRules.js?v=5.0.0";
+import { t } from "./i18n.js?v=5.0.0";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -387,6 +390,7 @@ export class DuelEngine {
   }
 
   shuffle(arr) {
+    if (this.rng) return this.rng.shuffle(arr);
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -400,6 +404,8 @@ export class DuelEngine {
     this.clearLayers();
     this.app.ticker.start();
     const cfg = getConfig();
+    this.matchSeed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+    this.rng = createRng(this.matchSeed);
 
     this.arena = arena;
     this.assets = assets;
@@ -446,7 +452,7 @@ export class DuelEngine {
     for (let i = 0; i < 3; i++) this.drawCard("enemy");
 
     this.emitState();
-    this.showBanner("SEU TURNO");
+    this.showBanner(t("duel.your_turn"));
     this.spawnShockwave(ARENA_W / 2, ARENA_H / 2, 0xf5c542, 3.2, 520, 0.45);
     sound.playCardDraw();
     const preloadList = [...new Set([...playerDeckIds, ...(arena.deck || [])])].map(id => getCard(id)).filter(Boolean);
@@ -795,7 +801,7 @@ export class DuelEngine {
     } else {
       const card = this.playerHand[idx];
       if (!card || card.cost > this.playerMana) {
-        if (this.callbacks.onHint) this.callbacks.onHint("Mana insuficiente!");
+        if (this.callbacks.onHint) this.callbacks.onHint(t("duel.hint_no_mana"));
         return;
       }
       this.selectedHandIdx = idx;
@@ -856,7 +862,7 @@ export class DuelEngine {
       if (side === "enemy" && this.board.enemy[slotIdx] && att) {
         const hasTaunt = this.enemyHasTaunt();
         if (hasTaunt && !this.board.enemy[slotIdx].keywords.includes("taunt")) {
-          if (this.callbacks.onHint) this.callbacks.onHint("Ataque a unidade com Provocar primeiro!");
+          if (this.callbacks.onHint) this.callbacks.onHint(t("duel.hint_taunt"));
           return;
         }
         const attIdx = this.selectedAttackerSlot;
@@ -882,9 +888,9 @@ export class DuelEngine {
         this.updateHighlights();
         this.emitState();
       } else if (u && u.frozen) {
-        if (this.callbacks.onHint) this.callbacks.onHint("Congelado neste turno!");
+        if (this.callbacks.onHint) this.callbacks.onHint(t("duel.hint_frozen"));
       } else if (u && u.attacksLeft <= 0) {
-        if (this.callbacks.onHint) this.callbacks.onHint("Aguarda o próximo turno para atacar.");
+        if (this.callbacks.onHint) this.callbacks.onHint(t("duel.hint_sleep"));
       }
     }
   }
@@ -898,7 +904,7 @@ export class DuelEngine {
       return;
     }
     if (this.enemyHasTaunt()) {
-      if (this.callbacks.onHint) this.callbacks.onHint("Derrote primeiro a unidade com Provocar!");
+      if (this.callbacks.onHint) this.callbacks.onHint(t("duel.hint_taunt_cmd"));
       return;
     }
     const idx = this.selectedAttackerSlot;
@@ -908,7 +914,7 @@ export class DuelEngine {
   }
 
   enemyHasTaunt() {
-    return this.board.enemy.some(u => u && !u.dead && u.keywords.includes("taunt"));
+    return rulesEnemyHasTaunt(this.board.enemy);
   }
 
   updateHighlights() {
@@ -2314,7 +2320,7 @@ export class DuelEngine {
     this.selectedHandIdx = null;
     this.selectedAttackerSlot = null;
     this.updateHighlights();
-    this.showBanner("TURNO INIMIGO");
+    this.showBanner(t("duel.enemy_turn"));
     this.emitState();
 
     await sleep(560);
