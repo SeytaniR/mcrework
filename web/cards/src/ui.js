@@ -3,11 +3,11 @@ import {
   getEnabledCards, getCard, getArenas, getConfig, getSkills, getKeywordMeta,
   getFactions, getFactionMeta, getRoleSynergyMeta, getComboMeta, getBonds, getBondsForCard,
   resolveAsset, getRouteMode, ROLE_LABELS
-} from "./db.js?v=4.4.0";
-import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=4.4.0";
-import { cardState } from "./state.js?v=4.4.0";
-import { sound } from "./audio.js?v=4.4.0";
-import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=4.4.0";
+} from "./db.js?v=4.4.1";
+import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=4.4.1";
+import { cardState } from "./state.js?v=4.4.1";
+import { sound } from "./audio.js?v=4.4.1";
+import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=4.4.1";
 
 function ico(key, cls = "inline-ico") {
   const rel = ICONS_REL[key];
@@ -142,11 +142,12 @@ export class CardsUI {
 
     this.$("btn-mute").addEventListener("click", () => {
       cardState.data.muted = !cardState.data.muted;
+      sound.unlock();
       sound.setMuted(cardState.data.muted);
       cardState.save();
       this.renderTopBar();
       this.$("btn-settings-mute").textContent = cardState.data.muted ? "Mudo" : "Ligado";
-      sound.playClick();
+      if (!cardState.data.muted) sound.playClick();
     });
     this.$("btn-settings").addEventListener("click", () => {
       sound.playClick();

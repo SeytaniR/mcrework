@@ -1,8 +1,8 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.4.0";
-import { cardState } from "./state.js?v=4.4.0";
-import { sound } from "./audio.js?v=4.4.0";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.4.0";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.4.1";
+import { cardState } from "./state.js?v=4.4.1";
+import { sound } from "./audio.js?v=4.4.1";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.4.1";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -226,9 +226,6 @@ export class DuelEngine {
     this.godRays = [];
     this.mistClouds = [];
     this.scorchMarks = [];
-    this.godRays = [];
-    this.mistClouds = [];
-    this.scorchMarks = [];
     this.auraTimer = 0;
     this.fxPool = [];
     this.ringPool = [];
@@ -376,10 +373,16 @@ export class DuelEngine {
     this.board = { player: [null, null, null, null], enemy: [null, null, null, null] };
     this.pedestals = { player: [], enemy: [] };
     this.ambientParticles = [];
+    this.godRays = [];
+    this.mistClouds = [];
+    this.scorchMarks = [];
+    this.auraTimer = 0;
     this.floaters = [];
     this.tweens = [];
     this.shakeTime = 0;
+    this.shakeAmp = 0;
     this.zoomTime = 0;
+    this.zoomExtra = 0;
     this.flashTime = 0;
   }
 
@@ -434,6 +437,10 @@ export class DuelEngine {
     this.buildPedestals();
     this.buildAmbientParticles(arena.ambient);
     this.resize();
+    this.pulseTimer = 0;
+    if (this.app?.renderer) {
+      try { this.app.renderer.render(this.app.stage); } catch (_) {}
+    }
 
     for (let i = 0; i < 4; i++) this.drawCard("player");
     for (let i = 0; i < 3; i++) this.drawCard("enemy");
@@ -2556,11 +2563,13 @@ export class DuelEngine {
     // Living volumetric god-rays & drifting arena mist
     for (let i = 0; i < this.godRays.length; i++) {
       const r = this.godRays[i];
+      if (!r || !r.sp || r.sp.destroyed) continue;
       r.sp.x = r.baseX + Math.sin(this.pulseTimer * 0.45 + r.phase) * 18;
       r.sp.alpha = r.baseAlpha * (0.7 + 0.3 * Math.sin(this.pulseTimer * 0.8 + r.phase));
     }
     for (let i = 0; i < this.mistClouds.length; i++) {
       const m = this.mistClouds[i];
+      if (!m || !m.sp || m.sp.destroyed) continue;
       m.sp.x += m.vx * dt;
       if (m.sp.x > ARENA_W + 140) m.sp.x = -140;
       if (m.sp.x < -140) m.sp.x = ARENA_W + 140;
@@ -2568,6 +2577,7 @@ export class DuelEngine {
     }
     for (let i = this.scorchMarks.length - 1; i >= 0; i--) {
       const s = this.scorchMarks[i];
+      if (!s || !s.sp || s.sp.destroyed) { this.scorchMarks.splice(i, 1); continue; }
       s.life -= dt;
       if (s.life <= 0) {
         if (s.sp.parent) s.sp.parent.removeChild(s.sp);
@@ -2634,6 +2644,7 @@ export class DuelEngine {
     // Ambient sprite particles
     for (let i = 0; i < this.ambientParticles.length; i++) {
       const p = this.ambientParticles[i];
+      if (!p || !p.sp || p.sp.destroyed) continue;
       p.sp.x += (p.vx + Math.sin(this.pulseTimer * 1.9 + p.phase) * 10) * dt;
       p.sp.y += p.vy * dt;
       if (p.kind === "sakura") p.sp.rotation += dt * 1.1;
