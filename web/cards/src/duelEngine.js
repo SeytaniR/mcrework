@@ -1,8 +1,8 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.5.0";
-import { cardState } from "./state.js?v=4.5.0";
-import { sound } from "./audio.js?v=4.5.0";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.5.0";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.6.0";
+import { cardState } from "./state.js?v=4.6.0";
+import { sound } from "./audio.js?v=4.6.0";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.6.0";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -449,6 +449,8 @@ export class DuelEngine {
     this.showBanner("SEU TURNO");
     this.spawnShockwave(ARENA_W / 2, ARENA_H / 2, 0xf5c542, 3.2, 520, 0.45);
     sound.playCardDraw();
+    const preloadList = [...new Set([...playerDeckIds, ...(arena.deck || [])])].map(id => getCard(id)).filter(Boolean);
+    sound.preloadVoices(preloadList);
   }
 
   stopDuel() {
@@ -1793,6 +1795,7 @@ export class DuelEngine {
     }
 
     await this.riseFromCard(u, true);
+    sound.playVoice(u.card, "summon", { priority: u.card.rarity === "SSR" });
     this.setSpriteAnim(u, side === "player" ? 4 : 0, cardDef.battlecry ? 7 : 0, false, 0.2);
 
     if (cardDef.battlecry) await this.triggerBattlecry(u);
@@ -1966,6 +1969,7 @@ export class DuelEngine {
 
     if (u.hp <= 0) {
       u.dead = true;
+      sound.playVoice(u.card, "death");
       this.board[u.side][u.slotIdx] = null;
       if (u.standWrap.visible) {
         this.setSpriteAnim(u, u.dir, 4, false, 0.2);
@@ -2198,6 +2202,7 @@ export class DuelEngine {
     if (isRanged) {
       const dir = calculateDirection(tx - att.homeX, ty - att.homeY);
       this.setSpriteAnim(att, dir, 7, false, 0.22);
+      sound.playVoice(att.card, "attack");
       await sleep(150);
       await this.fireProjectile(att.homeX, att.homeY, tx, ty, att.card.projColor || 0x38bdf8, 28);
     } else {
@@ -2205,6 +2210,7 @@ export class DuelEngine {
       await this.runUnitTo(att, tx, stopY, 480);
       const dir = calculateDirection(tx - att.standWrap.x, ty - att.standWrap.y);
       this.setSpriteAnim(att, dir, att.card.rarity === "SSR" ? 10 : 3, false, 0.24);
+      sound.playVoice(att.card, "attack");
       await sleep(145);
       this.spawnSlashArc(tx, ty, attSide === "player" ? -0.4 : 2.75, isStrong ? 0xfde047 : 0xffffff, isStrong ? 1.25 : 0.95);
     }

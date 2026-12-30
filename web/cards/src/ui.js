@@ -3,11 +3,11 @@ import {
   getEnabledCards, getCard, getArenas, getConfig, getSkills, getKeywordMeta,
   getFactions, getFactionMeta, getRoleSynergyMeta, getComboMeta, getBonds, getBondsForCard,
   resolveAsset, getRouteMode, ROLE_LABELS
-} from "./db.js?v=4.5.0";
-import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=4.5.0";
-import { cardState } from "./state.js?v=4.5.0";
-import { sound } from "./audio.js?v=4.5.0";
-import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=4.5.0";
+} from "./db.js?v=4.6.0";
+import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=4.6.0";
+import { cardState } from "./state.js?v=4.6.0";
+import { sound } from "./audio.js?v=4.6.0";
+import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=4.6.0";
 
 function ico(key, cls = "inline-ico") {
   const rel = ICONS_REL[key];
@@ -42,10 +42,12 @@ export class CardsUI {
   $(id) { return document.getElementById(id); }
 
   init() {
-    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=4.5.0"), { volume: 0.42 });
-    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=4.5.0"), { volume: 0.46 });
+    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=4.6.0"), { volume: 0.42 });
+    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=4.6.0"), { volume: 0.46 });
+    sound.configureVoices(resolveAsset("assets/audio/voices/"), "4.6.0");
     sound.setMuted(cardState.data.muted);
     sound.setBgmMuted(!!cardState.data.bgmMuted);
+    sound.setVoiceMuted(!!cardState.data.voiceMuted);
     sound.playBgm("menu", 800);
     this.vfx = new UiVfxEngine(this.$("ui-vfx-canvas"));
     this.bindEvents();
@@ -158,6 +160,8 @@ export class CardsUI {
       this.$("btn-settings-mute").textContent = cardState.data.muted ? "Mudo" : "Ligado";
       const bgmBtn = this.$("btn-settings-bgm");
       if (bgmBtn) bgmBtn.textContent = cardState.data.bgmMuted ? "Desligada" : "Ligada";
+      const voiceBtn = this.$("btn-settings-voice");
+      if (voiceBtn) voiceBtn.textContent = cardState.data.voiceMuted ? "Desligadas" : "Ligadas";
       this.openModal("modal-settings");
     });
     this.$("btn-settings-mute").addEventListener("click", () => this.$("btn-mute").click());
@@ -170,6 +174,21 @@ export class CardsUI {
         cardState.save();
         bgmBtn.textContent = cardState.data.bgmMuted ? "Desligada" : "Ligada";
         sound.playClick();
+      });
+    }
+    const voiceBtn = this.$("btn-settings-voice");
+    if (voiceBtn) {
+      voiceBtn.addEventListener("click", () => {
+        cardState.data.voiceMuted = !cardState.data.voiceMuted;
+        sound.unlock();
+        sound.setVoiceMuted(cardState.data.voiceMuted);
+        cardState.save();
+        voiceBtn.textContent = cardState.data.voiceMuted ? "Desligadas" : "Ligadas";
+        if (!cardState.data.voiceMuted) {
+          sound.playVoice("knight", "summon", { priority: true });
+        } else {
+          sound.playClick();
+        }
       });
     }
     this.$("btn-reset-save").addEventListener("click", () => {
@@ -650,6 +669,9 @@ export class CardsUI {
           slot.classList.add("revealed");
           if (rarKey === "ssr") {
             sound.playLegendReveal();
+            if (eff.kind === "unit") {
+              setTimeout(() => sound.playVoice(eff, "summon", { priority: true }), 350);
+            }
             if (this.vfx) this.vfx.burstElement(slot, "legendary", 52);
             const mc = this.$("modal-pack");
             if (mc) {
