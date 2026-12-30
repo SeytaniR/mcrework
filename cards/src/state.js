@@ -1,5 +1,5 @@
 // Magic Etheria — Route-Aware Persistent State (Player vs GM)
-import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js?v=4.6.1";
+import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js?v=4.6.2";
 
 class CardGameState {
   constructor() {

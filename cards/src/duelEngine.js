@@ -1,8 +1,8 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.6.1";
-import { cardState } from "./state.js?v=4.6.1";
-import { sound } from "./audio.js?v=4.6.1";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.6.1";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=4.6.2";
+import { cardState } from "./state.js?v=4.6.2";
+import { sound } from "./audio.js?v=4.6.2";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=4.6.2";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -456,6 +456,7 @@ export class DuelEngine {
   stopDuel() {
     this.active = false;
     this.busy = false;
+    sound.stopActiveVoice();
     this.clearLayers();
     if (this.app) this.app.ticker.stop();
   }
@@ -1795,7 +1796,7 @@ export class DuelEngine {
     }
 
     await this.riseFromCard(u, true);
-    sound.playVoice(u.card, "summon", { priority: u.card.rarity === "SSR" });
+    sound.playVoice(u.card, "summon", { priorityLevel: u.card.rarity === "SSR" ? 4 : 3 });
     this.setSpriteAnim(u, side === "player" ? 4 : 0, cardDef.battlecry ? 7 : 0, false, 0.2);
 
     if (cardDef.battlecry) await this.triggerBattlecry(u);
@@ -1969,7 +1970,7 @@ export class DuelEngine {
 
     if (u.hp <= 0) {
       u.dead = true;
-      sound.playVoice(u.card, "death");
+      sound.playVoice(u.card, "death", { priorityLevel: 1 });
       this.board[u.side][u.slotIdx] = null;
       if (u.standWrap.visible) {
         this.setSpriteAnim(u, u.dir, 4, false, 0.2);
@@ -2202,7 +2203,7 @@ export class DuelEngine {
     if (isRanged) {
       const dir = calculateDirection(tx - att.homeX, ty - att.homeY);
       this.setSpriteAnim(att, dir, 7, false, 0.22);
-      sound.playVoice(att.card, "attack");
+      sound.playVoice(att.card, "attack", { priorityLevel: 2 });
       await sleep(150);
       await this.fireProjectile(att.homeX, att.homeY, tx, ty, att.card.projColor || 0x38bdf8, 28);
     } else {
@@ -2210,7 +2211,7 @@ export class DuelEngine {
       await this.runUnitTo(att, tx, stopY, 480);
       const dir = calculateDirection(tx - att.standWrap.x, ty - att.standWrap.y);
       this.setSpriteAnim(att, dir, att.card.rarity === "SSR" ? 10 : 3, false, 0.24);
-      sound.playVoice(att.card, "attack");
+      sound.playVoice(att.card, "attack", { priorityLevel: 2 });
       await sleep(145);
       this.spawnSlashArc(tx, ty, attSide === "player" ? -0.4 : 2.75, isStrong ? 0xfde047 : 0xffffff, isStrong ? 1.25 : 0.95);
     }
@@ -2297,6 +2298,7 @@ export class DuelEngine {
           } else {
             await this.runAttackSequence("player", i, "enemy_cmd", -1);
           }
+          await sleep(180);
         }
         if (!this.active) return;
       }
