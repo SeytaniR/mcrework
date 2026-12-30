@@ -21,11 +21,15 @@ class CardAudio {
     this.bgmFadeTimer = 0;
     this.voiceMuted = false;
     this.voiceBaseUrl = "";
-    this.voiceVersion = "4.6.1";
+    this.voiceVersion = "4.6.2";
     this.voiceBuffers = new Map();
     this.voiceLoading = new Map();
     this.activeVoiceSource = null;
+    this.activeVoiceGain = null;
     this.activeVoiceAudio = null;
+    this.activeVoicePriority = 0;
+    this.activeVoiceEndTs = 0;
+    this.lastVoiceFinishedTs = 0;
     this.lastVoiceTs = 0;
     this.bindAutoUnlock();
   }
@@ -200,9 +204,9 @@ class CardAudio {
 
   // ---- Voice Acting Engine (14 Archetypes + Monster Packs, Single-Channel, Cached) ----
 
-  configureVoices(baseUrl, version = "4.6.1") {
+  configureVoices(baseUrl, version = "4.6.2") {
     this.voiceBaseUrl = baseUrl || "";
-    this.voiceVersion = version || "4.6.1";
+    this.voiceVersion = version || "4.6.2";
   }
 
   setVoiceMuted(flag) {
@@ -210,15 +214,35 @@ class CardAudio {
     if (this.voiceMuted) this.stopActiveVoice();
   }
 
-  stopActiveVoice() {
+  isVoicePlaying() {
+    return !!((this.activeVoiceSource || this.activeVoiceAudio) && performance.now() < this.activeVoiceEndTs);
+  }
+
+  stopActiveVoice(fadeMs = 0) {
     if (this.activeVoiceSource) {
-      try { this.activeVoiceSource.stop(); } catch (_) {}
+      const src = this.activeVoiceSource;
+      const gn = this.activeVoiceGain;
       this.activeVoiceSource = null;
+      this.activeVoiceGain = null;
+      try {
+        if (fadeMs > 0 && gn && this.ctx) {
+          const now = this.ctx.currentTime;
+          const dur = fadeMs / 1000;
+          gn.gain.cancelScheduledValues(now);
+          gn.gain.setValueAtTime(Math.max(0.0001, gn.gain.value), now);
+          gn.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.stop(now + dur + 0.01);
+        } else {
+          src.stop();
+        }
+      } catch (_) {}
     }
     if (this.activeVoiceAudio) {
       try { this.activeVoiceAudio.pause(); this.activeVoiceAudio.currentTime = 0; } catch (_) {}
       this.activeVoiceAudio = null;
     }
+    this.activeVoicePriority = 0;
+    this.activeVoiceEndTs = 0;
   }
 
   resolveVoiceProfile(card) {
@@ -267,7 +291,7 @@ class CardAudio {
     }
   }
 
-  deterministicRate(cardId) {
+  deterministicRate(cardId, profile = "", event = "summon") {
     const s = String(cardId || "default");
     let h = 2166136261;
     for (let i = 0; i < s.length; i++) {
@@ -275,7 +299,10 @@ class CardAudio {
       h = Math.imul(h, 16777619);
     }
     const norm = ((h >>> 0) % 1001) / 1000; // 0..1
-    return 0.95 + norm * 0.10; // 0.95..1.05
+    const isHeavy = profile === "shadow_lord" || profile === "titan_celestial" || profile === "mon_draconic";
+    let rate = isHeavy ? (1.03 + norm * 0.07) : (1.09 + norm * 0.09);
+    if (event === "attack") rate = Math.min(1.22, rate * 1.04);
+    return rate;
   }
 
   async loadVoiceBuffer(key, url) {
@@ -318,11 +345,19 @@ class CardAudio {
     });
   }
 
-  async playVoice(cardOrProfile, event = "summon", { volume = 0.92, priority = false } = {}) {
+  async playVoice(cardOrProfile, event = "summon", { volume = 0.92, priority = false, priorityLevel = null } = {}) {
     if (this.muted || this.voiceMuted || !this.voiceBaseUrl) return false;
+
+    const level = priorityLevel !== null
+      ? priorityLevel
+      : (priority ? 4 : (event === "summon" ? 3 : (event === "attack" ? 2 : 1)));
+
     const now = performance.now();
-    if (!priority && now - this.lastVoiceTs < 220) return false;
-    this.lastVoiceTs = now;
+    // Anti-cut rule: never interrupt an equal or higher priority active line
+    if (this.isVoicePlaying() && level <= this.activeVoicePriority) return false;
+    // Breathing room between lower-priority combat lines
+    if (!this.isVoicePlaying() && level <= 2 && (now - this.lastVoiceFinishedTs) < 550) return false;
+    if (level < 4 && (now - this.lastVoiceTs) < 180) return false;
 
     const profile = typeof cardOrProfile === "string"
       ? cardOrProfile
@@ -339,21 +374,40 @@ class CardAudio {
       const buf = await this.loadVoiceBuffer(key, url);
       if (this.muted || this.voiceMuted) return false;
 
-      this.stopActiveVoice();
+      // Re-check after async buffer load to prevent race-condition cuts
+      if (this.isVoicePlaying() && level <= this.activeVoicePriority) return false;
+      this.lastVoiceTs = performance.now();
+
+      if (this.isVoicePlaying() && level > this.activeVoicePriority) {
+        this.stopActiveVoice(45);
+      } else {
+        this.stopActiveVoice(0);
+      }
       this.duckBgm(0.55, 1100);
+
+      const rate = this.deterministicRate(cardId, profile, event);
 
       if (buf && this.ctx && this.masterGain) {
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
-        src.playbackRate.setValueAtTime(this.deterministicRate(cardId), this.ctx.currentTime);
+        src.playbackRate.setValueAtTime(rate, this.ctx.currentTime);
         const g = this.ctx.createGain();
         g.gain.setValueAtTime(volume, this.ctx.currentTime);
         src.connect(g);
         this.routeDryWet(g, 0.08);
-        src.onended = () => {
-          if (this.activeVoiceSource === src) this.activeVoiceSource = null;
-        };
         this.activeVoiceSource = src;
+        this.activeVoiceGain = g;
+        this.activeVoicePriority = level;
+        this.activeVoiceEndTs = performance.now() + (buf.duration / Math.max(0.5, rate)) * 1000;
+        src.onended = () => {
+          if (this.activeVoiceSource === src) {
+            this.activeVoiceSource = null;
+            this.activeVoiceGain = null;
+            this.activeVoicePriority = 0;
+            this.activeVoiceEndTs = 0;
+            this.lastVoiceFinishedTs = performance.now();
+          }
+        };
         src.start(this.ctx.currentTime);
         return true;
       }
@@ -362,11 +416,23 @@ class CardAudio {
       if (typeof Audio !== "undefined") {
         const el = new Audio(url);
         el.volume = Math.max(0, Math.min(1, volume));
-        el.playbackRate = this.deterministicRate(cardId);
-        el.onended = () => {
-          if (this.activeVoiceAudio === el) this.activeVoiceAudio = null;
-        };
+        el.playbackRate = rate;
         this.activeVoiceAudio = el;
+        this.activeVoicePriority = level;
+        this.activeVoiceEndTs = performance.now() + 2600;
+        el.onloadedmetadata = () => {
+          if (this.activeVoiceAudio === el && Number.isFinite(el.duration) && el.duration > 0) {
+            this.activeVoiceEndTs = performance.now() + (el.duration / Math.max(0.5, rate)) * 1000;
+          }
+        };
+        el.onended = () => {
+          if (this.activeVoiceAudio === el) {
+            this.activeVoiceAudio = null;
+            this.activeVoicePriority = 0;
+            this.activeVoiceEndTs = 0;
+            this.lastVoiceFinishedTs = performance.now();
+          }
+        };
         el.play().catch(() => {});
         return true;
       }
