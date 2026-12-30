@@ -21,7 +21,7 @@ class CardAudio {
     this.bgmFadeTimer = 0;
     this.voiceMuted = false;
     this.voiceBaseUrl = "";
-    this.voiceVersion = "4.6.0";
+    this.voiceVersion = "4.6.1";
     this.voiceBuffers = new Map();
     this.voiceLoading = new Map();
     this.activeVoiceSource = null;
@@ -200,9 +200,9 @@ class CardAudio {
 
   // ---- Voice Acting Engine (14 Archetypes + Monster Packs, Single-Channel, Cached) ----
 
-  configureVoices(baseUrl, version = "4.6.0") {
+  configureVoices(baseUrl, version = "4.6.1") {
     this.voiceBaseUrl = baseUrl || "";
-    this.voiceVersion = version || "4.6.0";
+    this.voiceVersion = version || "4.6.1";
   }
 
   setVoiceMuted(flag) {
