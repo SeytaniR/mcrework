@@ -19,6 +19,14 @@ class CardAudio {
     this.bgmDuckFactor = 1;
     this.bgmDuckTimer = 0;
     this.bgmFadeTimer = 0;
+    this.voiceMuted = false;
+    this.voiceBaseUrl = "";
+    this.voiceVersion = "4.6.0";
+    this.voiceBuffers = new Map();
+    this.voiceLoading = new Map();
+    this.activeVoiceSource = null;
+    this.activeVoiceAudio = null;
+    this.lastVoiceTs = 0;
     this.bindAutoUnlock();
   }
 
@@ -184,9 +192,186 @@ class CardAudio {
     }
     if (this.muted) {
       this.pauseAllBgm();
+      this.stopActiveVoice();
     } else if (!this.bgmMuted && this.desiredBgmKey) {
       this.playBgm(this.desiredBgmKey, 450, false);
     }
+  }
+
+  // ---- Voice Acting Engine (14 Archetypes + Monster Packs, Single-Channel, Cached) ----
+
+  configureVoices(baseUrl, version = "4.6.0") {
+    this.voiceBaseUrl = baseUrl || "";
+    this.voiceVersion = version || "4.6.0";
+  }
+
+  setVoiceMuted(flag) {
+    this.voiceMuted = !!flag;
+    if (this.voiceMuted) this.stopActiveVoice();
+  }
+
+  stopActiveVoice() {
+    if (this.activeVoiceSource) {
+      try { this.activeVoiceSource.stop(); } catch (_) {}
+      this.activeVoiceSource = null;
+    }
+    if (this.activeVoiceAudio) {
+      try { this.activeVoiceAudio.pause(); this.activeVoiceAudio.currentTime = 0; } catch (_) {}
+      this.activeVoiceAudio = null;
+    }
+  }
+
+  resolveVoiceProfile(card) {
+    if (!card) return "knight";
+    if (card.voiceProfile) return card.voiceProfile;
+    const name = String(card.name || "");
+    const id = String(card.id || "");
+    const role = String(card.role || "");
+    const fac = String(card.faction || "");
+    const rar = String(card.rarity || "");
+
+    const isHumanoid =
+      card.spriteType === "char" ||
+      /(paladino|guerreir|soberan|tit[aã]|cavaleir|lanceir|espadachim|samurai|ninja|feiticeir|sacerdot|mago|maga|barda|ladina|assassin|atirador|ca[cç]ador|arqueir|curandeir|ac[oó]lit|recruta|escudeir|aprendiz|batedor|engenheir|art[ií]fice|m[ií]stica|necromante|iniciado|anjo|valqu[ií]ria|rainha|rei|lorde|imperador|arquimago)/i.test(name);
+
+    const femaleIds = new Set([
+      "cacadora", "curandeira", "ladina", "barda", "guerreira", "assassina",
+      "novica_guerreira", "aprendiz_maga", "arqueira_jovem", "acolita_luz", "mistica_nevoa"
+    ]);
+    const isFemale =
+      femaleIds.has(id) ||
+      /(^|\s)(a\b|rainha|valqu[ií]ria|ac[oó]lita|m[ií]stica|aprendiz arcana|sacerdotisa|feiticeira|arqueira|guerreira|ladina|assassina|ca[cç]adora|curandeira|barda|maga|dama|princesa)/i.test(name) ||
+      /(eira|ina|isa)\b/i.test(name);
+
+    if (isHumanoid) {
+      if (rar === "SSR" && fac === "celestial" && !isFemale) return "titan_celestial";
+      if (fac === "shadow" && !isFemale) return "shadow_lord";
+      if (isFemale) {
+        if (role === "tank" || role === "bruiser") return "valkyrie";
+        if (role === "mage" || role === "support") return "mage_f";
+        return "assassin_f";
+      }
+      if (role === "mage" || role === "support") return "mage_m";
+      if (role === "assassin" || role === "marksman") return "ranger_m";
+      return "knight";
+    }
+
+    switch (fac) {
+      case "draconic": return "mon_draconic";
+      case "feral": return "mon_feral";
+      case "shadow": return "mon_shadow";
+      case "mecha": return "mon_mecha";
+      case "arcane": return "mon_arcane";
+      case "celestial": return "mon_celestial";
+      default: return "mon_feral";
+    }
+  }
+
+  deterministicRate(cardId) {
+    const s = String(cardId || "default");
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const norm = ((h >>> 0) % 1001) / 1000; // 0..1
+    return 0.95 + norm * 0.10; // 0.95..1.05
+  }
+
+  async loadVoiceBuffer(key, url) {
+    if (this.voiceBuffers.has(key)) return this.voiceBuffers.get(key);
+    if (this.voiceLoading.has(key)) return this.voiceLoading.get(key);
+    const p = (async () => {
+      try {
+        if (!this.ctx) this.unlock();
+        if (!this.ctx) return null;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const arr = await res.arrayBuffer();
+        const buf = await this.ctx.decodeAudioData(arr);
+        this.voiceBuffers.set(key, buf);
+        return buf;
+      } catch (_) {
+        return null;
+      } finally {
+        this.voiceLoading.delete(key);
+      }
+    })();
+    this.voiceLoading.set(key, p);
+    return p;
+  }
+
+  preloadVoices(cards) {
+    if (!this.voiceBaseUrl || !Array.isArray(cards) || this.voiceMuted || this.muted) return;
+    const profiles = new Set();
+    for (const c of cards) {
+      if (c && c.kind === "unit") profiles.add(this.resolveVoiceProfile(c));
+    }
+    profiles.forEach((pf) => {
+      ["summon", "attack", "death"].forEach((ev) => {
+        const key = `${pf}_${ev}`;
+        if (!this.voiceBuffers.has(key) && !this.voiceLoading.has(key)) {
+          const url = `${this.voiceBaseUrl}${key}.mp3?v=${this.voiceVersion}`;
+          this.loadVoiceBuffer(key, url).catch(() => {});
+        }
+      });
+    });
+  }
+
+  async playVoice(cardOrProfile, event = "summon", { volume = 0.92, priority = false } = {}) {
+    if (this.muted || this.voiceMuted || !this.voiceBaseUrl) return false;
+    const now = performance.now();
+    if (!priority && now - this.lastVoiceTs < 220) return false;
+    this.lastVoiceTs = now;
+
+    const profile = typeof cardOrProfile === "string"
+      ? cardOrProfile
+      : this.resolveVoiceProfile(cardOrProfile);
+    const cardId = typeof cardOrProfile === "object" && cardOrProfile ? cardOrProfile.id : profile;
+    const key = `${profile}_${event}`;
+    const url = `${this.voiceBaseUrl}${key}.mp3?v=${this.voiceVersion}`;
+
+    try {
+      if (!this.ctx || !this.masterGain) this.unlock();
+      if (this.ctx && this.ctx.state !== "running") {
+        this.ctx.resume().catch(() => {});
+      }
+      const buf = await this.loadVoiceBuffer(key, url);
+      if (this.muted || this.voiceMuted) return false;
+
+      this.stopActiveVoice();
+      this.duckBgm(0.55, 1100);
+
+      if (buf && this.ctx && this.masterGain) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.setValueAtTime(this.deterministicRate(cardId), this.ctx.currentTime);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(volume, this.ctx.currentTime);
+        src.connect(g);
+        this.routeDryWet(g, 0.08);
+        src.onended = () => {
+          if (this.activeVoiceSource === src) this.activeVoiceSource = null;
+        };
+        this.activeVoiceSource = src;
+        src.start(this.ctx.currentTime);
+        return true;
+      }
+
+      // Clean HTMLAudio fallback if Web Audio decode isn't ready
+      if (typeof Audio !== "undefined") {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        el.playbackRate = this.deterministicRate(cardId);
+        el.onended = () => {
+          if (this.activeVoiceAudio === el) this.activeVoiceAudio = null;
+        };
+        this.activeVoiceAudio = el;
+        el.play().catch(() => {});
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   // ---- Streaming BGM Engine (HTMLAudioElement + Crossfade + Ducking + Mobile Auto-Unlock) ----

@@ -1,8 +1,8 @@
 // Magic Etheria — Unified Entry Point (Jogador & GM)
-import { loadDb } from "./db.js?v=4.5.0";
-import { cardState } from "./state.js?v=4.5.0";
-import { DuelEngine } from "./duelEngine.js?v=4.5.0";
-import { CardsUI } from "./ui.js?v=4.5.0";
+import { loadDb } from "./db.js?v=4.6.0";
+import { cardState } from "./state.js?v=4.6.0";
+import { DuelEngine } from "./duelEngine.js?v=4.6.0";
+import { CardsUI } from "./ui.js?v=4.6.0";
 
 async function boot() {
   const wrap = document.getElementById("duel-canvas-wrap");

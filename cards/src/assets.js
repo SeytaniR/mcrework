@@ -1,5 +1,5 @@
 // Magic Etheria — Route-Safe Asset Preloader & Dynamic GM Card Loader
-import { getCard, resolveAsset, COMMON_VFX_IDS } from "./db.js?v=4.5.0";
+import { getCard, resolveAsset, COMMON_VFX_IDS } from "./db.js?v=4.6.0";
 
 export const FRAMES_REL = {
   R: "assets/frames/frame_r.png",
