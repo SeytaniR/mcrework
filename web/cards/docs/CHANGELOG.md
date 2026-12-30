@@ -1,5 +1,10 @@
 # Changelog — Magic Etheria
 
+## v5.1.1 — Artes AAA Completas (25/25 Arenas)
+- Substituídas as 8 prévias estilizadas restantes (`pantanal_proibido`, `montanhas_yunlu`, `meilin_nevada`, `vale_demonio`, `terra_guardiao`, `terra_ilusoes`, `abismo_polar`, `antigas_ruinas`) pelas artes AAA oficiais enviadas em `1125x2000` (`9:16`).
+- Cada imagem foi reenquadrada individualmente para a proporção exata `7:9` do `DuelEngine` (`420x540`) e salva em `630x810` (`1.5x` retina), alinhando as fileiras `ENEMY_Y` e `PLAYER_Y` sobre a área plana de duelo de cada arena.
+- `resolveAsset()` em `src/db.js` agora aplica cache-busting `?v=5.1.1` também em `assets/arenas/`.
+
 ## v5.1.0 — Campanha 4 Atos (25 Arenas) & Passe de Etheria (30 Níveis)
 - Campanha canônica de Magic Campus organizada em 4 Atos (`Nv 1–10`, `15–40`, `41–70`, `71–140`) com 25 arenas em ordem oficial, lore completa, falas de entrada/derrota dos chefes (`bossIntro`/`bossDefeat`), desbloqueio progressivo e mapa-múndi clássico (`assets/ui/world_map_mc.jpg`).
 - 22 novas artes de arena em `assets/arenas/` (14 novas arenas AAA geradas por IA + 8 prévias estilizadas dos mapas originais de Magic Campus aguardando upgrade externo, totalizando 25 arenas jogáveis).
