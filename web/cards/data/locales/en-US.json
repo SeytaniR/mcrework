@@ -1,8 +1,30 @@
 {
   "nav": {
     "duel": "Duel",
+    "pass": "Pass",
     "deck": "Deck",
     "packs": "Packs"
+  },
+  "campaign": {
+    "map_btn": "Map",
+    "map_title": "Map of Etheria",
+    "enter_arena": "ENTER ARENA",
+    "locked": "Locked",
+    "next": "NEXT",
+    "act_short": "ACT {num}",
+    "progress": "{done}/{total} arenas cleared"
+  },
+  "pass": {
+    "kicker": "FREE REWARD TRACK",
+    "title": "Etheria Pass",
+    "level_short": "LV",
+    "claim": "CLAIM",
+    "claimed": "DONE",
+    "claim_all": "Claim All",
+    "missions_title": "Campaign Missions",
+    "track_title": "Collection Track (30 Tiers)",
+    "level_up": "Reached Pass Level {lvl}!",
+    "first_clear": "First Clear"
   },
   "top": {
     "player_sub": "PLAYER · 2.5D",

@@ -1,14 +1,14 @@
 // Magic Etheria — Scalable Mobile Portrait UI Controller (343+ Cards · Jogador & GM)
 import {
-  getEnabledCards, getCard, getArenas, getConfig, getSkills, getKeywordMeta,
+  getEnabledCards, getCard, getArenas, getActs, getSeasonPass, getConfig, getSkills, getKeywordMeta,
   getFactions, getFactionMeta, getRoleSynergyMeta, getComboMeta, getBonds, getBondsForCard,
   resolveAsset, getRouteMode, ROLE_LABELS
-} from "./db.js?v=5.0.0";
-import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=5.0.0";
-import { cardState } from "./state.js?v=5.0.0";
-import { sound } from "./audio.js?v=5.0.0";
-import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=5.0.0";
-import { t, tRole, tCardName, tArenaName, setLocale, getLocale, applyDomI18n } from "./i18n.js?v=5.0.0";
+} from "./db.js?v=5.1.0";
+import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=5.1.0";
+import { cardState } from "./state.js?v=5.1.0";
+import { sound } from "./audio.js?v=5.1.0";
+import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=5.1.0";
+import { t, tRole, tCardName, tArenaName, setLocale, getLocale, applyDomI18n } from "./i18n.js?v=5.1.0";
 
 function ico(key, cls = "inline-ico") {
   const rel = ICONS_REL[key];
@@ -30,6 +30,8 @@ export class CardsUI {
     this.deckPage = 1;
     this.gmSearch = "";
     this.activeArena = null;
+    this.loreArena = null;
+    this.activeAct = 1;
     this.inspectedCardId = null;
     this.bannerTimer = null;
     this.toastTimer = null;
@@ -43,9 +45,9 @@ export class CardsUI {
   $(id) { return document.getElementById(id); }
 
   init() {
-    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=5.0.0"), { volume: 0.42 });
-    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=5.0.0"), { volume: 0.46 });
-    sound.configureVoices(resolveAsset("assets/audio/voices/"), "5.0.0");
+    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=5.1.0"), { volume: 0.42 });
+    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=5.1.0"), { volume: 0.46 });
+    sound.configureVoices(resolveAsset("assets/audio/voices/"), "5.1.0");
     sound.setVoiceLocale(getLocale());
     sound.setMuted(cardState.data.muted);
     sound.setBgmMuted(!!cardState.data.bgmMuted);
@@ -160,6 +162,47 @@ export class CardsUI {
       sound.playClick();
       this.switchTab("deck");
     });
+
+    const mapBtn = this.$("btn-world-map");
+    if (mapBtn) {
+      mapBtn.addEventListener("click", () => {
+        sound.playClick();
+        const arenas = getArenas();
+        const done = arenas.filter(a => (cardState.data.wins[a.id] || 0) > 0).length;
+        const progEl = this.$("world-map-progress");
+        if (progEl) progEl.textContent = t("campaign.progress", { done, total: arenas.length });
+        this.openModal("modal-world-map");
+      });
+    }
+
+    const loreFightBtn = this.$("btn-lore-fight");
+    if (loreFightBtn) {
+      loreFightBtn.addEventListener("click", () => {
+        sound.playClick();
+        const target = this.loreArena;
+        this.closeModals();
+        if (target) this.startDuel(target);
+      });
+    }
+
+    const claimAllBtn = this.$("btn-pass-claim-all");
+    if (claimAllBtn) {
+      claimAllBtn.addEventListener("click", () => {
+        const sp = getSeasonPass();
+        let claimed = 0;
+        for (const m of (sp.missions || [])) {
+          if (cardState.claimMission(m.id).ok) claimed++;
+        }
+        for (const tr of (sp.tiers || [])) {
+          if (cardState.claimPassTier(tr.level).ok) claimed++;
+        }
+        if (claimed > 0) {
+          sound.playLegendReveal();
+          if (this.vfx) this.vfx.burstElement(claimAllBtn, "legendary", 36);
+          this.renderAll();
+        }
+      });
+    }
 
     this.$("btn-mute").addEventListener("click", () => {
       cardState.data.muted = !cardState.data.muted;
@@ -400,6 +443,7 @@ export class CardsUI {
     document.querySelectorAll("#bottom-nav .nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `view-${tab}`));
     if (tab === "duel") this.renderDuelTab();
+    if (tab === "pass") this.renderPassTab();
     if (tab === "deck") this.renderDeckTab();
     if (tab === "packs") this.renderPacksTab();
   }
@@ -407,9 +451,13 @@ export class CardsUI {
   renderAll() {
     this.renderTopBar();
     this.renderDuelTab();
+    this.renderPassTab();
     this.renderDeckTab();
     this.renderPacksTab();
-    this.$("nav-packs-dot").classList.toggle("hidden", this.isGm || !cardState.data.freePackAvailable);
+    const hasFree = (cardState.data.freePacksCount || 0) > 0 || !!cardState.data.freePackAvailable;
+    this.$("nav-packs-dot").classList.toggle("hidden", this.isGm || !hasFree);
+    const passDot = this.$("nav-pass-dot");
+    if (passDot) passDot.classList.toggle("hidden", cardState.getUnclaimedPassCount() <= 0);
   }
 
   renderTopBar() {
@@ -426,34 +474,170 @@ export class CardsUI {
     const totalEl = this.$("lobby-total-cards");
     if (totalEl) totalEl.textContent = String(totalCards);
 
+    const acts = getActs();
+    const actTabs = this.$("act-tabs-row");
+    if (actTabs && acts.length > 0) {
+      actTabs.innerHTML = "";
+      acts.forEach((act) => {
+        const b = document.createElement("button");
+        b.className = `act-tab${this.activeAct === act.id ? " active" : ""}`;
+        b.innerHTML = `${t("campaign.act_short", { num: act.id })}<span>${act.levelRange}</span>`;
+        b.addEventListener("click", () => {
+          sound.playClick();
+          this.activeAct = act.id;
+          this.renderDuelTab();
+        });
+        actTabs.appendChild(b);
+      });
+    }
+
     const list = this.$("arena-list");
     list.innerHTML = "";
-    getArenas().forEach((arena, idx) => {
+    const allArenas = getArenas();
+    const filtered = acts.length > 0 ? allArenas.filter(a => a.act === this.activeAct) : allArenas;
+    filtered.forEach((arena, idx) => {
       const wins = cardState.data.wins[arena.id] || 0;
+      const unlocked = cardState.isArenaUnlocked(arena);
+      const isNext = unlocked && wins === 0;
       const card = document.createElement("div");
-      card.className = `arena-card${wins > 0 ? " cleared" : ""}`;
-      card.style.setProperty("--stagger", `${Math.min(180, idx * 55)}ms`);
+      card.className = `arena-card${wins > 0 ? " cleared" : ""}${!unlocked ? " locked" : ""}`;
+      card.style.setProperty("--stagger", `${Math.min(180, idx * 45)}ms`);
+      const badgeTxt = wins > 0
+        ? `${ico("medal", "mini-ico")} ${t("lobby.arena_wins", { count: wins }).toUpperCase()}`
+        : (!unlocked ? t("campaign.locked").toUpperCase() : (isNext ? `${t("campaign.next")} · ${arena.levelRange || ""}` : arena.difficulty.toUpperCase()));
       card.innerHTML = `
         <img class="arena-bg" src="${resolveAsset(arena.image)}" alt="${tArenaName(arena)}">
         <div class="arena-card-content">
           <img class="arena-boss-thumb" src="${resolveAsset(arena.commanderAvatar)}" alt="${arena.commanderName}">
           <div class="arena-info">
-            <span class="arena-tag">${wins > 0 ? `${ico("medal", "mini-ico")} ${t("lobby.arena_wins", { count: wins }).toUpperCase()}` : arena.difficulty.toUpperCase()}</span>
-            <div class="arena-name">${tArenaName(arena)}</div>
+            <span class="arena-tag">${badgeTxt}</span>
+            <div class="arena-name">#${arena.order || idx + 1} · ${tArenaName(arena)}</div>
             <div class="arena-meta">
               <span>${ico("gm", "mini-ico")} ${arena.commanderName} (${arena.commanderHp} HP)</span>
               <span>${ico("gold", "mini-ico")} ${arena.rewards.gold} · ${ico("crystal", "mini-ico")} ${arena.rewards.crystals}</span>
             </div>
+            ${arena.subtitle ? `<div class="arena-lore-line">${arena.subtitle}</div>` : ""}
           </div>
-          <div class="arena-play-btn">${t("lobby.arena_play")}</div>
+          <div class="arena-play-btn">${unlocked ? t("lobby.arena_play") : t("campaign.locked").toUpperCase()}</div>
         </div>
       `;
       card.addEventListener("click", () => {
+        if (!unlocked) {
+          this.toast(`${t("campaign.locked")} — vença a arena anterior!`);
+          return;
+        }
         sound.playClick();
-        this.startDuel(arena);
+        if (arena.lore) this.openLoreModal(arena);
+        else this.startDuel(arena);
       });
       list.appendChild(card);
     });
+  }
+
+  openLoreModal(arena) {
+    this.loreArena = arena;
+    const bg = this.$("lore-bg-img");
+    if (bg) bg.src = resolveAsset(arena.image);
+    const kick = this.$("lore-kicker");
+    if (kick) kick.textContent = `${t("campaign.act_short", { num: arena.act || 1 })} · ${arena.levelRange || arena.difficulty}`;
+    const title = this.$("lore-title");
+    if (title) title.textContent = tArenaName(arena);
+    const desc = this.$("lore-desc");
+    if (desc) desc.textContent = arena.lore || arena.subtitle || "";
+    const av = this.$("lore-boss-avatar");
+    if (av) av.src = resolveAsset(arena.commanderAvatar);
+    const bname = this.$("lore-boss-name");
+    if (bname) bname.textContent = `${arena.commanderName} (${arena.commanderHp} HP)`;
+    const bquote = this.$("lore-boss-quote");
+    if (bquote) bquote.textContent = arena.bossIntro ? `"${arena.bossIntro}"` : "";
+    const rew = this.$("lore-rewards");
+    if (rew) {
+      const first = !(cardState.data.wins[arena.id] > 0);
+      const xp = (arena.rewards.passXp || 120) + (first ? (arena.rewards.firstClearXp || 180) : 0);
+      rew.innerHTML = `<span class="reward-chip">${ico("gold", "mini-ico")} ${arena.rewards.gold}</span><span class="reward-chip">${ico("crystal", "mini-ico")} ${arena.rewards.crystals}</span><span class="reward-chip">${ico("medal", "mini-ico")} +${xp} XP</span>`;
+    }
+    this.openModal("modal-lore");
+  }
+
+  renderPassTab() {
+    const sp = getSeasonPass();
+    const info = cardState.getPassLevel();
+    const lvlEl = this.$("pass-level-badge");
+    if (lvlEl) lvlEl.textContent = String(info.level);
+    const xpTxt = this.$("pass-xp-text");
+    if (xpTxt) xpTxt.textContent = info.level >= info.maxLevel ? `MAX · ${info.totalXp} XP` : `${info.curXp} / ${info.xpPerLevel} XP`;
+    const fill = this.$("pass-xp-fill");
+    if (fill) fill.style.width = `${Math.min(100, Math.round((info.curXp / Math.max(1, info.xpPerLevel)) * 100))}%`;
+
+    const unclaimed = cardState.getUnclaimedPassCount();
+    const claimAll = this.$("btn-pass-claim-all");
+    if (claimAll) claimAll.classList.toggle("hidden", unclaimed <= 0);
+
+    const mBox = this.$("pass-missions-list");
+    if (mBox) {
+      mBox.innerHTML = "";
+      for (const m of (sp.missions || [])) {
+        const prog = cardState.getMissionProgress(m);
+        const row = document.createElement("div");
+        row.className = `pass-mission-row${prog.done && !prog.claimed ? " ready" : ""}`;
+        row.innerHTML = `
+          <div class="pass-mission-info">
+            <strong>${m.label}</strong>
+            <small>${prog.current}/${prog.target} · +${m.xp} XP</small>
+          </div>
+          <button class="pass-node-btn${prog.done && !prog.claimed ? " claim" : ""}" ${!prog.done || prog.claimed ? "disabled" : ""}>${prog.claimed ? t("pass.claimed") : (prog.done ? t("pass.claim") : `${prog.current}/${prog.target}`)}</button>
+        `;
+        const b = row.querySelector("button");
+        if (prog.done && !prog.claimed && b) {
+          b.addEventListener("click", () => {
+            const res = cardState.claimMission(m.id);
+            if (res.ok) {
+              sound.playPackFlip();
+              if (this.vfx) this.vfx.burstElement(b, "gold", 18);
+              if (res.leveledUp) this.toast(t("pass.level_up", { lvl: res.levelInfo.level }));
+              this.renderAll();
+            }
+          });
+        }
+        mBox.appendChild(row);
+      }
+    }
+
+    const tBox = this.$("pass-track-list");
+    if (tBox) {
+      tBox.innerHTML = "";
+      const claimedSet = new Set(cardState.data.pass?.claimedLevels || []);
+      for (const tr of (sp.tiers || [])) {
+        const isClaimed = claimedSet.has(tr.level);
+        const isClaimable = tr.level <= info.level && !isClaimed;
+        const iconKey = tr.type === "gold" ? "gold" : (tr.type === "crystals" ? "crystal" : (tr.type === "pack" ? "packs" : "medal"));
+        const node = document.createElement("div");
+        node.className = `pass-node${isClaimed ? " claimed" : (isClaimable ? " claimable" : " locked")}`;
+        node.innerHTML = `
+          <div class="pass-node-lvl">${tr.level}</div>
+          <img class="pass-node-ico" src="${resolveAsset(ICONS_REL[iconKey])}" alt="">
+          <div class="pass-node-info">
+            <strong>${tr.label}</strong>
+            <small>${isClaimed ? t("pass.claimed") : (isClaimable ? t("pass.claim") : `NV ${tr.level}`)}</small>
+          </div>
+          <button class="pass-node-btn${isClaimable ? " claim" : ""}" ${!isClaimable ? "disabled" : ""}>${isClaimed ? t("pass.claimed") : (isClaimable ? t("pass.claim") : `${tr.level}`)}</button>
+        `;
+        const b = node.querySelector("button");
+        if (isClaimable && b) {
+          b.addEventListener("click", () => {
+            const res = cardState.claimPassTier(tr.level);
+            if (res.ok) {
+              if (tr.type === "card" || tr.type === "grand") sound.playLegendReveal();
+              else sound.playPackFlip();
+              if (this.vfx) this.vfx.burstElement(b, tr.type === "grand" || tr.type === "card" ? "legendary" : "gold", 28);
+              this.toast(tr.label);
+              this.renderAll();
+            }
+          });
+        }
+        tBox.appendChild(node);
+      }
+    }
   }
 
   renderDeckTab() {
@@ -646,10 +830,11 @@ export class CardsUI {
         <span class="rate-chip rate-sp">MAG ${pct(rates.SPELL)}%</span>
       `;
     }
+    const freeCount = cardState.data.freePacksCount ?? (cardState.data.freePackAvailable ? 1 : 0);
     this.$("pack-btn-label").innerHTML = this.isGm
       ? `${ico("gm", "btn-inline-ico")} ABRIR PACOTE GRÁTIS (GM)`
-      : (cardState.data.freePackAvailable
-        ? `${ico("packs", "btn-inline-ico")} ABRIR PACOTE GRÁTIS`
+      : (freeCount > 0
+        ? `${ico("packs", "btn-inline-ico")} ABRIR GRÁTIS (${freeCount})`
         : `${ico("crystal", "btn-inline-ico")} ABRIR PACOTE (${cfg.packCost || 200})`);
   }
 
@@ -872,12 +1057,18 @@ export class CardsUI {
     if (crestImg) crestImg.src = resolveAsset(win ? ICONS_REL.victory : ICONS_REL.defeat);
     if (win) {
       const r = cardState.recordWin(arena);
-      this.$("res-subtitle").textContent = t("duel.victory_sub", { commander: arena.commanderName, arena: tArenaName(arena) });
-      this.$("res-rewards").innerHTML = `<span class="reward-chip">${ico("gold", "mini-ico")} +${r.gold}</span><span class="reward-chip">${ico("crystal", "mini-ico")} +${r.crystals}</span>`;
+      this.$("res-subtitle").textContent = arena.bossDefeat
+        ? `"${arena.bossDefeat}"`
+        : t("duel.victory_sub", { commander: arena.commanderName, arena: tArenaName(arena) });
+      this.$("res-rewards").innerHTML = `<span class="reward-chip">${ico("gold", "mini-ico")} +${r.gold}</span><span class="reward-chip">${ico("crystal", "mini-ico")} +${r.crystals}</span><span class="reward-chip">${ico("medal", "mini-ico")} +${r.passXp} XP</span>`;
+      if (r.leveledUp) this.toast(t("pass.level_up", { lvl: r.levelInfo.level }));
       this.renderAll();
     } else {
+      const l = cardState.recordLoss();
       this.$("res-subtitle").textContent = t("duel.defeat_sub");
-      this.$("res-rewards").innerHTML = "";
+      this.$("res-rewards").innerHTML = `<span class="reward-chip">${ico("medal", "mini-ico")} +${l.passXp} XP</span>`;
+      if (l.leveledUp) this.toast(t("pass.level_up", { lvl: l.levelInfo.level }));
+      this.renderAll();
     }
     this.openModal("modal-result");
     if (this.vfx) this.vfx.startCelebration(win);

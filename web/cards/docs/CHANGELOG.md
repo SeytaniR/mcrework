@@ -1,5 +1,13 @@
 # Changelog — Magic Etheria
 
+## v5.1.0 — Campanha 4 Atos (25 Arenas) & Passe de Etheria (30 Níveis)
+- Campanha canônica de Magic Campus organizada em 4 Atos (`Nv 1–10`, `15–40`, `41–70`, `71–140`) com 25 arenas em ordem oficial, lore completa, falas de entrada/derrota dos chefes (`bossIntro`/`bossDefeat`), desbloqueio progressivo e mapa-múndi clássico (`assets/ui/world_map_mc.jpg`).
+- 22 novas artes de arena em `assets/arenas/` (14 novas arenas AAA geradas por IA + 8 prévias estilizadas dos mapas originais de Magic Campus aguardando upgrade externo, totalizando 25 arenas jogáveis).
+- Passe de Etheria 100% gratuito estilo Marvel Snap com 30 níveis (`xpPerLevel: 200`, 6 pacotes grátis, cartas SR/SSR e grande prêmio Nv 30: `500 Cristais + Dragão Divino`) e 6 missões de campanha com resgate individual ou em lote.
+- Nova aba **Passe** (`#view-pass`), modal de **Lore** (`#modal-lore`), modal de **Mapa-Múndi** (`#modal-world-map`), abas de Ato (`#act-tabs-row`) e indicador de recompensas pendentes (`#nav-pass-dot`) nas rotas Jogador e GM.
+- Compatibilidade retroativa de saves (`freePacksCount`, `pass`), novos hooks de métricas de duelo em `src/duelEngine.js` e chaves `i18n` completas em `pt-BR.json` e `en-US.json`.
+- Testes automatizados em `tests/run.js` expandidos para auditar os 4 Atos, 25 arenas, decks de 12 cartas, 30 níveis do Passe, 6 missões e o mapa-múndi.
+
 ## v5.0.0 — Fundação de Produção AAA
 - Documentação viva no repositório (`AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/GAME_DESIGN.md`, `docs/DATA_SCHEMA.md`, `docs/CHANGELOG.md`).
 - Suíte de auditoria e testes unitários headless no repositório (`tests/run.js`, `package.json`).
