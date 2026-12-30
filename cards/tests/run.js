@@ -1,4 +1,4 @@
-// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.1.0)
+// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.1.1)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,7 +20,7 @@ import { LocalStorageAdapter } from "../src/services/StorageAdapter.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 
-const VERSION = "5.1.0";
+const VERSION = "5.1.1";
 let errors = 0;
 
 function check(label, fn) {
@@ -304,4 +304,4 @@ if (errors > 0) {
   console.error(`\nFAILED: ${errors} check(s) failed.`);
   process.exit(1);
 }
-console.log("\nALL v5.1.0 AUDITS & UNIT TESTS PASSED!");
+console.log("\nALL v5.1.1 AUDITS & UNIT TESTS PASSED!");

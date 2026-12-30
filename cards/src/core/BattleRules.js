@@ -1,5 +1,5 @@
 // Magic Etheria — Pure Headless Battle Rules Engine (Zero DOM / Zero PixiJS · Server-Authoritative Ready)
-import { createRng } from "./SeededRng.js?v=5.1.0";
+import { createRng } from "./SeededRng.js?v=5.1.1";
 
 export function enemyHasTaunt(boardSide) {
   return Array.isArray(boardSide) && boardSide.some(u => u && !u.dead && (u.keywords || []).includes("taunt"));

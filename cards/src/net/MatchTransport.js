@@ -1,5 +1,5 @@
 // Magic Etheria — Pluggable Match Transport (Local PvE today / Server-Authoritative WebSocket PvP tomorrow)
-import { applyCommand } from "../core/BattleRules.js?v=5.1.0";
+import { applyCommand } from "../core/BattleRules.js?v=5.1.1";
 
 export class LocalMatchTransport {
   constructor(state, cardLookup) {
