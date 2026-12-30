@@ -1,14 +1,16 @@
 // Magic Etheria — Unified Entry Point (Jogador & GM)
-import { loadDb } from "./db.js?v=4.6.2";
-import { cardState } from "./state.js?v=4.6.2";
-import { DuelEngine } from "./duelEngine.js?v=4.6.2";
-import { CardsUI } from "./ui.js?v=4.6.2";
+import { loadDb, getBaseUrl } from "./db.js?v=5.0.0";
+import { cardState } from "./state.js?v=5.0.0";
+import { initI18n } from "./i18n.js?v=5.0.0";
+import { DuelEngine } from "./duelEngine.js?v=5.0.0";
+import { CardsUI } from "./ui.js?v=5.0.0";
 
 async function boot() {
   const wrap = document.getElementById("duel-canvas-wrap");
   try {
     await loadDb();
     cardState.initFromDb();
+    await initI18n(cardState.data.locale, getBaseUrl(), "5.0.0");
   } catch (err) {
     console.error("Failed to initialize database:", err);
     if (wrap) wrap.innerHTML = `<div style="color:#f87171;padding:24px;text-align:center;">Erro ao carregar banco de cartas: ${err.message}</div>`;

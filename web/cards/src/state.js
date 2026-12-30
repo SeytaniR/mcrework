@@ -1,5 +1,7 @@
 // Magic Etheria — Route-Aware Persistent State (Player vs GM)
-import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js?v=4.6.2";
+import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js?v=5.0.0";
+import { storageAdapter } from "./services/StorageAdapter.js?v=5.0.0";
+import { t } from "./i18n.js?v=5.0.0";
 
 class CardGameState {
   constructor() {
@@ -60,14 +62,15 @@ class CardGameState {
       wins: {},
       muted: false,
       bgmMuted: false,
-      voiceMuted: false
+      voiceMuted: false,
+      locale: ""
     };
   }
 
   load() {
     const base = this.createDefaultSave();
     try {
-      const raw = localStorage.getItem(this.saveKey);
+      const raw = storageAdapter.get(this.saveKey);
       if (!raw) return base;
       const parsed = JSON.parse(raw);
       const merged = { ...base, ...parsed, collection: { ...base.collection } };
@@ -90,7 +93,7 @@ class CardGameState {
 
   save() {
     try {
-      localStorage.setItem(this.saveKey, JSON.stringify(this.data));
+      storageAdapter.set(this.saveKey, JSON.stringify(this.data));
     } catch {
       // ignore storage errors
     }
@@ -129,18 +132,18 @@ class CardGameState {
     const minDeck = cfg.minDeck || 8;
     const maxDeck = cfg.maxDeck || 12;
     const prog = this.getCardProgress(cardId);
-    if (!prog.owned) return { ok: false, reason: "Abra pacotes para desbloquear esta carta!" };
+    if (!prog.owned) return { ok: false, reason: t("deck.locked_reason") };
     const idx = this.data.deck.indexOf(cardId);
     if (idx >= 0) {
       if (this.data.deck.length <= minDeck) {
-        return { ok: false, reason: `O baralho precisa de ao menos ${minDeck} cartas.` };
+        return { ok: false, reason: t("deck.min_cards", { min: minDeck }) };
       }
       this.data.deck.splice(idx, 1);
       this.save();
       return { ok: true, action: "removed" };
     }
     if (this.data.deck.length >= maxDeck) {
-      return { ok: false, reason: `Limite máximo de ${maxDeck} cartas no baralho.` };
+      return { ok: false, reason: t("deck.max_cards", { max: maxDeck }) };
     }
     this.data.deck.push(cardId);
     this.save();
@@ -195,7 +198,7 @@ class CardGameState {
     const isFree = !this.isGm && this.data.freePackAvailable;
     const cost = this.isGm ? 0 : (isFree ? 0 : (cfg.packCost ?? 200));
     if (this.data.crystals < cost) {
-      return { ok: false, reason: `Cristais insuficientes (${cost} Cristais).` };
+      return { ok: false, reason: t("packs.not_enough_crystals", { cost }) };
     }
     this.data.crystals -= cost;
     if (isFree) this.data.freePackAvailable = false;
