@@ -1,7 +1,7 @@
 // Magic Etheria — Route-Aware Persistent State (Player vs GM)
-import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js?v=5.0.0";
-import { storageAdapter } from "./services/StorageAdapter.js?v=5.0.0";
-import { t } from "./i18n.js?v=5.0.0";
+import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode, getArenas, getSeasonPass } from "./db.js?v=5.1.0";
+import { storageAdapter } from "./services/StorageAdapter.js?v=5.1.0";
+import { t } from "./i18n.js?v=5.1.0";
 
 class CardGameState {
   constructor() {
@@ -57,9 +57,16 @@ class CardGameState {
       gold: this.isGm ? 999999 : (cfg.starterGold ?? 350),
       crystals: this.isGm ? 999999 : (cfg.starterCrystals ?? 500),
       freePackAvailable: true,
+      freePacksCount: 1,
       collection,
       deck: deck.slice(0, maxDeck),
       wins: {},
+      pass: {
+        xp: 0,
+        claimedLevels: [],
+        claimedMissions: [],
+        stats: { winsTotal: 0, cardsPlayed: 0, synergiesTriggered: 0, packsOpened: 0 }
+      },
       muted: false,
       bgmMuted: false,
       voiceMuted: false,
@@ -85,6 +92,25 @@ class CardGameState {
       if (!Array.isArray(merged.deck)) merged.deck = base.deck;
       merged.deck = merged.deck.filter(id => getCard(id) && merged.collection[id]?.owned).slice(0, cfg.maxDeck || 12);
       if (merged.deck.length < (cfg.minDeck || 8)) merged.deck = base.deck;
+      // Backwards-compatible migration for freePacksCount & season pass save fields
+      if (typeof parsed.freePacksCount === "number") {
+        merged.freePacksCount = Math.max(0, parsed.freePacksCount);
+      } else {
+        merged.freePacksCount = parsed.freePackAvailable === false ? 0 : 1;
+      }
+      merged.freePackAvailable = merged.freePacksCount > 0;
+      const p = parsed.pass || {};
+      merged.pass = {
+        xp: Math.max(0, Number(p.xp) || 0),
+        claimedLevels: Array.isArray(p.claimedLevels) ? p.claimedLevels : [],
+        claimedMissions: Array.isArray(p.claimedMissions) ? p.claimedMissions : [],
+        stats: {
+          winsTotal: Math.max(0, Number(p.stats?.winsTotal) || 0),
+          cardsPlayed: Math.max(0, Number(p.stats?.cardsPlayed) || 0),
+          synergiesTriggered: Math.max(0, Number(p.stats?.synergiesTriggered) || 0),
+          packsOpened: Math.max(0, Number(p.stats?.packsOpened) || 0)
+        }
+      };
       return merged;
     } catch {
       return base;
@@ -195,13 +221,22 @@ class CardGameState {
 
   openBoosterPack() {
     const cfg = getConfig();
-    const isFree = !this.isGm && this.data.freePackAvailable;
+    const freeCount = typeof this.data.freePacksCount === "number"
+      ? this.data.freePacksCount
+      : (this.data.freePackAvailable ? 1 : 0);
+    const isFree = !this.isGm && freeCount > 0;
     const cost = this.isGm ? 0 : (isFree ? 0 : (cfg.packCost ?? 200));
     if (this.data.crystals < cost) {
       return { ok: false, reason: t("packs.not_enough_crystals", { cost }) };
     }
     this.data.crystals -= cost;
-    if (isFree) this.data.freePackAvailable = false;
+    if (isFree) {
+      this.data.freePacksCount = Math.max(0, freeCount - 1);
+      this.data.freePackAvailable = this.data.freePacksCount > 0;
+    }
+    if (this.data.pass?.stats) {
+      this.data.pass.stats.packsOpened = (this.data.pass.stats.packsOpened || 0) + 1;
+    }
 
     const all = getEnabledCards();
     const byRar = {
@@ -254,12 +289,159 @@ class CardGameState {
     return { ok: true, results };
   }
 
+  isArenaUnlocked(arena) {
+    if (!arena) return false;
+    if (this.isGm) return true;
+    const order = Number(arena.order) || 1;
+    if (order <= 1) return true;
+    if ((this.data.wins[arena.id] || 0) > 0) return true;
+    const prev = getArenas().find(a => (Number(a.order) || 0) === order - 1);
+    return !prev || (this.data.wins[prev.id] || 0) > 0;
+  }
+
+  getPassLevel() {
+    const sp = getSeasonPass();
+    const xpPer = Math.max(1, sp.xpPerLevel || 200);
+    const maxLvl = sp.maxLevel || 30;
+    const totalXp = Math.max(0, this.data.pass?.xp || 0);
+    const rawLevel = Math.floor(totalXp / xpPer);
+    const level = Math.min(maxLvl, rawLevel);
+    const curXp = level >= maxLvl ? xpPer : (totalXp % xpPer);
+    return { level, curXp, xpPerLevel: xpPer, maxLevel: maxLvl, totalXp };
+  }
+
+  addPassXp(amount) {
+    if (!this.data.pass) this.data.pass = { xp: 0, claimedLevels: [], claimedMissions: [], stats: { winsTotal: 0, cardsPlayed: 0, synergiesTriggered: 0, packsOpened: 0 } };
+    const before = this.getPassLevel().level;
+    const add = Math.max(0, Math.round(Number(amount) || 0));
+    this.data.pass.xp = (this.data.pass.xp || 0) + add;
+    const after = this.getPassLevel();
+    this.save();
+    return { added: add, oldLevel: before, newLevel: after.level, levelInfo: after };
+  }
+
+  recordDuelMetric(metric, delta = 1) {
+    if (!this.data.pass?.stats) return;
+    this.data.pass.stats[metric] = (this.data.pass.stats[metric] || 0) + delta;
+    this.save();
+  }
+
   recordWin(arena) {
+    const isFirstClear = !(this.data.wins[arena.id] > 0);
     this.data.wins[arena.id] = (this.data.wins[arena.id] || 0) + 1;
     this.data.gold += arena.rewards.gold;
     this.data.crystals += arena.rewards.crystals;
+    if (this.data.pass?.stats) {
+      this.data.pass.stats.winsTotal = (this.data.pass.stats.winsTotal || 0) + 1;
+    }
+    const sp = getSeasonPass();
+    const baseXp = arena.rewards.passXp ?? sp.winXp ?? 120;
+    const bonusXp = isFirstClear ? (arena.rewards.firstClearXp ?? sp.firstClearBonusXp ?? 180) : 0;
+    const xpRes = this.addPassXp(baseXp + bonusXp);
+    return {
+      gold: arena.rewards.gold,
+      crystals: arena.rewards.crystals,
+      passXp: xpRes.added,
+      isFirstClear,
+      leveledUp: xpRes.newLevel > xpRes.oldLevel,
+      levelInfo: xpRes.levelInfo
+    };
+  }
+
+  recordLoss() {
+    const sp = getSeasonPass();
+    const xpRes = this.addPassXp(sp.lossXp ?? 40);
+    return {
+      passXp: xpRes.added,
+      leveledUp: xpRes.newLevel > xpRes.oldLevel,
+      levelInfo: xpRes.levelInfo
+    };
+  }
+
+  getMissionProgress(mission) {
+    const stats = this.data.pass?.stats || {};
+    let current = 0;
+    if (mission.metric === "uniqueArenas") {
+      current = Object.values(this.data.wins || {}).filter(v => v > 0).length;
+    } else if (mission.metric === "act1Cleared") {
+      current = getArenas().filter(a => a.act === 1 && (this.data.wins[a.id] || 0) > 0).length;
+    } else {
+      current = stats[mission.metric] || 0;
+    }
+    const target = Math.max(1, mission.target || 1);
+    const claimed = (this.data.pass?.claimedMissions || []).includes(mission.id);
+    return { current: Math.min(current, target), target, done: current >= target, claimed };
+  }
+
+  claimMission(missionId) {
+    const m = (getSeasonPass().missions || []).find(x => x.id === missionId);
+    if (!m) return { ok: false, reason: "missing" };
+    const prog = this.getMissionProgress(m);
+    if (!prog.done || prog.claimed) return { ok: false, reason: "unavailable" };
+    this.data.pass.claimedMissions.push(missionId);
+    const xpRes = this.addPassXp(m.xp || 200);
+    return { ok: true, xp: xpRes.added, leveledUp: xpRes.newLevel > xpRes.oldLevel, levelInfo: xpRes.levelInfo };
+  }
+
+  grantCardReward(cardId) {
+    const card = getCard(cardId);
+    if (!card) return null;
+    const prog = this.data.collection[card.id] || { owned: false, level: 0, copies: 0 };
+    this.data.collection[card.id] = prog;
+    if (!prog.owned) {
+      prog.owned = true;
+      prog.level = 1;
+      prog.copies = 1;
+      return { card, status: "new" };
+    }
+    prog.copies += 1;
+    if (prog.level < 4 && card.kind === "unit") {
+      prog.level += 1;
+      return { card, status: "levelup", newLevel: prog.level };
+    }
+    const bonusGold = card.rarity === "SSR" ? 150 : 80;
+    this.data.gold += bonusGold;
+    return { card, status: "gold", bonusGold };
+  }
+
+  claimPassTier(level) {
+    const sp = getSeasonPass();
+    const tier = (sp.tiers || []).find(x => x.level === level);
+    if (!tier) return { ok: false, reason: "missing" };
+    const info = this.getPassLevel();
+    if (level > info.level) return { ok: false, reason: "locked" };
+    if (this.data.pass.claimedLevels.includes(level)) return { ok: false, reason: "claimed" };
+
+    this.data.pass.claimedLevels.push(level);
+    let grantedCard = null;
+    if (tier.type === "gold") {
+      this.data.gold += tier.amount || 0;
+    } else if (tier.type === "crystals") {
+      this.data.crystals += tier.amount || 0;
+    } else if (tier.type === "pack") {
+      const add = tier.amount || 1;
+      this.data.freePacksCount = (this.data.freePacksCount || 0) + add;
+      this.data.freePackAvailable = this.data.freePacksCount > 0;
+    } else if (tier.type === "card") {
+      grantedCard = this.grantCardReward(tier.cardId);
+    } else if (tier.type === "grand") {
+      this.data.crystals += tier.crystals || 500;
+      grantedCard = this.grantCardReward(tier.cardId);
+    }
     this.save();
-    return arena.rewards;
+    return { ok: true, tier, grantedCard };
+  }
+
+  getUnclaimedPassCount() {
+    const sp = getSeasonPass();
+    const lvl = this.getPassLevel().level;
+    const claimedLvls = new Set(this.data.pass?.claimedLevels || []);
+    const tiersReady = (sp.tiers || []).filter(t => t.level <= lvl && !claimedLvls.has(t.level)).length;
+    const missionsReady = (sp.missions || []).filter(m => {
+      const p = this.getMissionProgress(m);
+      return p.done && !p.claimed;
+    }).length;
+    return tiersReady + missionsReady;
   }
 }
 

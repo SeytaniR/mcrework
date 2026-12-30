@@ -1,8 +1,30 @@
 {
   "nav": {
     "duel": "Duelo",
+    "pass": "Passe",
     "deck": "Baralho",
     "packs": "Pacotes"
+  },
+  "campaign": {
+    "map_btn": "Mapa",
+    "map_title": "Mapa de Etheria",
+    "enter_arena": "ENTRAR NA ARENA",
+    "locked": "Bloqueada",
+    "next": "PRÓXIMA",
+    "act_short": "ATO {num}",
+    "progress": "{done}/{total} arenas concluídas"
+  },
+  "pass": {
+    "kicker": "TRILHA DE RECOMPENSAS GRATUITA",
+    "title": "Passe de Etheria",
+    "level_short": "NV",
+    "claim": "RESGATAR",
+    "claimed": "OK",
+    "claim_all": "Resgatar Tudo",
+    "missions_title": "Missões da Campanha",
+    "track_title": "Trilha de Coleção (30 Níveis)",
+    "level_up": "Subiu para o Nível {lvl} do Passe!",
+    "first_clear": "1ª Vitória"
   },
   "top": {
     "player_sub": "JOGADOR · 2.5D",

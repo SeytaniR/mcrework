@@ -1,11 +1,11 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=5.0.0";
-import { cardState } from "./state.js?v=5.0.0";
-import { sound } from "./audio.js?v=5.0.0";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=5.0.0";
-import { createRng } from "./core/SeededRng.js?v=5.0.0";
-import { enemyHasTaunt as rulesEnemyHasTaunt } from "./core/BattleRules.js?v=5.0.0";
-import { t } from "./i18n.js?v=5.0.0";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=5.1.0";
+import { cardState } from "./state.js?v=5.1.0";
+import { sound } from "./audio.js?v=5.1.0";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=5.1.0";
+import { createRng } from "./core/SeededRng.js?v=5.1.0";
+import { enemyHasTaunt as rulesEnemyHasTaunt } from "./core/BattleRules.js?v=5.1.0";
+import { t } from "./i18n.js?v=5.1.0";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -1611,7 +1611,7 @@ export class DuelEngine {
     const fxY = unitOrNull ? unitOrNull.homeY : (side === "player" ? PLAYER_Y : ENEMY_Y);
 
     sound.playRise25D();
-    this.spawnShockwave(fxX, fxY, 0xf59e0b, 1.55, 360, 0.9);
+    if (side === "player") cardState.recordDuelMetric("synergiesTriggered", 1);
     this.spawnParticles(fxX, fxY, {
       count: 16, tex: "star", colors: [0xfff3b0, 0xf59e0b, 0x38bdf8],
       speedMin: 60, speedMax: 165, sizeMin: 0.24, sizeMax: 0.48
@@ -1668,6 +1668,7 @@ export class DuelEngine {
   async playBondCinematic(uA, uB, bond) {
     const colHex = parseInt((bond.color || "#fde047").replace("#", ""), 16);
     sound.playLegendReveal();
+    if (uA?.side === "player") cardState.recordDuelMetric("synergiesTriggered", 1);
     this.showBanner(`VÍNCULO: ${bond.name.toUpperCase()}`);
     this.screenFlash(colHex, 0.22, 260);
     this.zoomPunch(0.036, 260);
@@ -2004,6 +2005,7 @@ export class DuelEngine {
     if (!card || card.cost > this.playerMana) return;
     const isCombo = this.cardsPlayedThisTurn.player >= 1 && !!card.combo;
     this.cardsPlayedThisTurn.player += 1;
+    cardState.recordDuelMetric("cardsPlayed", 1);
     this.busy = true;
     this.playerMana -= card.cost;
     this.playerHand.splice(handIdx, 1);
@@ -2021,6 +2023,7 @@ export class DuelEngine {
     if (!card || card.cost > this.playerMana) return;
     const isCombo = this.cardsPlayedThisTurn.player >= 1 && !!card.combo;
     this.cardsPlayedThisTurn.player += 1;
+    cardState.recordDuelMetric("cardsPlayed", 1);
     this.busy = true;
     this.playerMana -= card.cost;
     this.playerHand.splice(handIdx, 1);

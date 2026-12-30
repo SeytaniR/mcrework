@@ -21,7 +21,7 @@ class CardAudio {
     this.bgmFadeTimer = 0;
     this.voiceMuted = false;
     this.voiceBaseUrl = "";
-    this.voiceVersion = "5.0.0";
+    this.voiceVersion = "5.1.0";
     this.voiceLocale = "pt-BR";
     this.voiceInstalledLocales = new Set(["pt-BR"]);
     this.voiceNeutralProfiles = new Set(["mon_draconic", "mon_feral"]);
@@ -207,9 +207,9 @@ class CardAudio {
 
   // ---- Voice Acting Engine (14 Archetypes + Monster Packs, Single-Channel, Cached) ----
 
-  configureVoices(baseUrl, version = "5.0.0") {
+  configureVoices(baseUrl, version = "5.1.0") {
     this.voiceBaseUrl = baseUrl || "";
-    this.voiceVersion = version || "5.0.0";
+    this.voiceVersion = version || "5.1.0";
   }
 
   setVoiceLocale(locale) {

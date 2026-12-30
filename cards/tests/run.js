@@ -1,4 +1,4 @@
-// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.0.0)
+// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.1.0)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,7 +20,7 @@ import { LocalStorageAdapter } from "../src/services/StorageAdapter.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 
-const VERSION = "5.0.0";
+const VERSION = "5.1.0";
 let errors = 0;
 
 function check(label, fn) {
@@ -82,6 +82,31 @@ check("Database integrity (units/factions/bonds/combos)", () => {
   assert.equal(db.cards.filter(c => /undefined/i.test(c.name || "")).length, 0, "Undefined card name");
   assert.equal(units.filter(u => !validFactions.has(u.faction)).length, 0, "Invalid faction");
   assert.equal((db.synergies?.bonds || []).filter(b => !b.cards.every(id => cardIds.has(id))).length, 0, "Invalid bond card ref");
+});
+
+// 3b. Campaign (4 acts, 25 canonical arenas) & 30-tier Season Pass integrity
+check("Campaign (4 acts, 25 arenas) & Season Pass (30 tiers, 6 missions)", () => {
+  const cardIds = new Set(db.cards.map(c => c.id));
+  assert.equal((db.acts || []).length, 4, `Expected 4 acts, got ${(db.acts || []).length}`);
+  assert.equal((db.arenas || []).length, 25, `Expected 25 arenas, got ${(db.arenas || []).length}`);
+  const orders = new Set();
+  for (const a of db.arenas) {
+    assert.ok(a.order >= 1 && a.order <= 25 && !orders.has(a.order), `Invalid or duplicate arena order: ${a.id} (${a.order})`);
+    orders.add(a.order);
+    assert.ok(a.act >= 1 && a.act <= 4, `Invalid act for arena ${a.id}: ${a.act}`);
+    assert.ok(typeof a.lore === "string" && a.lore.length > 15, `Missing lore for ${a.id}`);
+    assert.ok(typeof a.bossIntro === "string" && a.bossIntro.length > 5, `Missing bossIntro for ${a.id}`);
+    assert.ok(typeof a.bossDefeat === "string" && a.bossDefeat.length > 5, `Missing bossDefeat for ${a.id}`);
+    assert.ok(a.rewards && typeof a.rewards.gold === "number" && typeof a.rewards.passXp === "number", `Missing rewards for ${a.id}`);
+    assert.equal((a.deck || []).length, 12, `Expected 12-card deck for ${a.id}, got ${(a.deck || []).length}`);
+    for (const cid of a.deck) {
+      assert.ok(cardIds.has(cid), `Arena ${a.id} references invalid card ID: ${cid}`);
+    }
+  }
+  assert.ok(db.seasonPass, "Missing seasonPass in cards_db.json");
+  assert.equal((db.seasonPass.tiers || []).length, 30, `Expected 30 pass tiers, got ${(db.seasonPass.tiers || []).length}`);
+  assert.equal((db.seasonPass.missions || []).length, 6, `Expected 6 pass missions, got ${(db.seasonPass.missions || []).length}`);
+  assert.ok(fs.existsSync(path.join(root, "assets/ui/world_map_mc.jpg")), "Missing assets/ui/world_map_mc.jpg");
 });
 
 // 4. Assets, offline vendor, voices & living docs
@@ -279,4 +304,4 @@ if (errors > 0) {
   console.error(`\nFAILED: ${errors} check(s) failed.`);
   process.exit(1);
 }
-console.log("\nALL v5.0.0 AUDITS & UNIT TESTS PASSED!");
+console.log("\nALL v5.1.0 AUDITS & UNIT TESTS PASSED!");

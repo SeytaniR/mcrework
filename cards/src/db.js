@@ -19,7 +19,7 @@ export function resolveAsset(relPath) {
   if (/^(https?:|data:|\/)/i.test(relPath)) return relPath;
   let pathWithVer = relPath;
   if (/^assets\/(ui|icons|vfx|spells)\//.test(relPath) && !relPath.includes("?")) {
-    pathWithVer = `${relPath}?v=5.0.0`;
+    pathWithVer = `${relPath}?v=5.1.0`;
   }
   const base = getBaseUrl();
   if (base === "./" || base === "") return pathWithVer;
@@ -59,7 +59,7 @@ export async function loadDb() {
     // ignore corrupt override and fall back to JSON file
   }
 
-  const res = await fetch(`${baseUrl}data/cards_db.json?v=5.0.0`, { cache: "no-store" });
+  const res = await fetch(`${baseUrl}data/cards_db.json?v=5.1.0`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Falha ao carregar cards_db.json (${res.status})`);
   activeDb = await res.json();
   rebuildIndexes();
@@ -114,6 +114,14 @@ export function getBonds() {
 
 export function getBondsForCard(cardId) {
   return getBonds().filter(b => Array.isArray(b.cards) && b.cards.includes(cardId));
+}
+
+export function getActs() {
+  return activeDb?.acts || [];
+}
+
+export function getSeasonPass() {
+  return activeDb?.seasonPass || { xpPerLevel: 200, maxLevel: 30, winXp: 120, lossXp: 40, firstClearBonusXp: 180, tiers: [], missions: [] };
 }
 
 export function getArenas() {

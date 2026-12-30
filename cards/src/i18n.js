@@ -3,7 +3,7 @@ export const SUPPORTED_LOCALES = ["pt-BR", "en-US"];
 
 let currentLocale = "pt-BR";
 let baseUrlRef = "./";
-let versionRef = "5.0.0";
+let versionRef = "5.1.0";
 const dictionaries = new Map();
 
 function normalizeLocale(code) {
@@ -57,9 +57,9 @@ async function fetchLocale(code) {
   }
 }
 
-export async function initI18n(preferredLocale = "", baseUrl = "./", version = "5.0.0") {
+export async function initI18n(preferredLocale = "", baseUrl = "./", version = "5.1.0") {
   baseUrlRef = baseUrl || "./";
-  versionRef = version || "5.0.0";
+  versionRef = version || "5.1.0";
   const target = normalizeLocale(preferredLocale) || detectLocale();
   await fetchLocale("pt-BR");
   if (target !== "pt-BR") {
