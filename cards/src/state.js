@@ -1,5 +1,5 @@
 // Magic Etheria — Route-Aware Persistent State (Player vs GM)
-import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js?v=4.4.1";
+import { getAllCards, getEnabledCards, getCard, getConfig, getRouteMode } from "./db.js?v=4.5.0";
 
 class CardGameState {
   constructor() {
@@ -58,7 +58,8 @@ class CardGameState {
       collection,
       deck: deck.slice(0, maxDeck),
       wins: {},
-      muted: false
+      muted: false,
+      bgmMuted: false
     };
   }
 
