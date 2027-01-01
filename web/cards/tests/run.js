@@ -1,4 +1,4 @@
-// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.2.0)
+// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.2.1)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,7 +27,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 
-const VERSION = "5.2.0";
+const VERSION = "5.2.1";
 let errors = 0;
 
 function check(label, fn) {
@@ -406,8 +406,23 @@ check("EnemyAI: pops Divine Shield with low-ATK & matches Venom vs high-HP tank"
   assert.equal(chooseNextAttack(venomState, 1.0).targetSlot, 1, "Expected Venom unit to target 9-HP tank");
 });
 
+// 12. DuelEngine constructor smoke test (guards against v5.2.0 uninitialized field crash)
+try {
+  globalThis.document ??= { addEventListener() {}, getElementById() { return null; } };
+  globalThis.window ??= { addEventListener() {}, ETHERIA_BASE: "./", ETHERIA_ROUTE: "player" };
+  const { DuelEngine } = await import(`../src/duelEngine.js?v=${VERSION}`);
+  const eng = new DuelEngine(null);
+  assert.ok(Array.isArray(eng.tweens), "DuelEngine.tweens must be initialized array");
+  assert.ok(Array.isArray(eng.floaters), "DuelEngine.floaters must be initialized array");
+  assert.equal(eng.duelGen, 0, "DuelEngine.duelGen must start at 0");
+  console.log("[PASS] DuelEngine constructor smoke test");
+} catch (err) {
+  console.error("[FAIL] DuelEngine constructor smoke test:", err.message);
+  errors += 1;
+}
+
 if (errors > 0) {
   console.error(`\nFAILED: ${errors} check(s) failed.`);
   process.exit(1);
 }
-console.log("\nALL v5.2.0 AUDITS & UNIT TESTS PASSED!");
+console.log("\nALL v5.2.1 AUDITS & UNIT TESTS PASSED!");

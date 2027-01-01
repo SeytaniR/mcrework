@@ -1,12 +1,12 @@
 // Magic Etheria — 2.5D Tactical Card Duel Engine (PixiJS v7 · 60 FPS AAA Pooled VFX)
-import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=5.2.0";
-import { cardState } from "./state.js?v=5.2.0";
-import { sound } from "./audio.js?v=5.2.0";
-import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=5.2.0";
-import { createRng } from "./core/SeededRng.js?v=5.2.0";
-import { enemyHasTaunt as rulesEnemyHasTaunt } from "./core/BattleRules.js?v=5.2.0";
-import { getAiDifficulty, chooseNextPlay, chooseNextAttack } from "./core/EnemyAI.js?v=5.2.0";
-import { t } from "./i18n.js?v=5.2.0";
+import { getCard, getConfig, getFactions, getRoleSynergyMeta, getBonds } from "./db.js?v=5.2.1";
+import { cardState } from "./state.js?v=5.2.1";
+import { sound } from "./audio.js?v=5.2.1";
+import { calculateDirection, getAnimFrames, loadSingleCardAssets } from "./assets.js?v=5.2.1";
+import { createRng } from "./core/SeededRng.js?v=5.2.1";
+import { enemyHasTaunt as rulesEnemyHasTaunt } from "./core/BattleRules.js?v=5.2.1";
+import { getAiDifficulty, chooseNextPlay, chooseNextAttack } from "./core/EnemyAI.js?v=5.2.1";
+import { t } from "./i18n.js?v=5.2.1";
 
 const ARENA_W = 420;
 const ARENA_H = 540;
@@ -237,10 +237,6 @@ export class DuelEngine {
     this.fxPool = [];
     this.ringPool = [];
     this.tempFx = [];
-    const pendingTweens = this.tweens.splice(0);
-    for (const tw of pendingTweens) {
-      try { tw.resolve(); } catch (_) {}
-    }
     this.floaters = [];
     this.tweens = [];
     this.shakeTime = 0;
@@ -388,7 +384,7 @@ export class DuelEngine {
     this.mistClouds = [];
     this.scorchMarks = [];
     this.auraTimer = 0;
-    const pendingTweens = this.tweens.splice(0);
+    const pendingTweens = Array.isArray(this.tweens) ? this.tweens.splice(0) : [];
     for (const tw of pendingTweens) {
       try { tw.resolve(); } catch (_) {}
     }
@@ -1138,11 +1134,14 @@ export class DuelEngine {
     const rawName = String(cardDef.name || "");
     const shortName = rawName.length > 13 ? `${rawName.slice(0, 12)}…` : rawName;
     const nameTxt = new PIXI.Text(shortName, {
-      fontFamily: "Cinzel, Georgia, serif", fontSize: 7.8, fontWeight: "900",
+      fontFamily: "Cinzel, Georgia, serif", fontSize: 7.4, fontWeight: "900",
       fill: 0xfff7e0, stroke: 0x000000, strokeThickness: 2
     });
     nameTxt.anchor.set(0.5);
     nameTxt.y = -1;
+    if (nameTxt.width > 46) {
+      nameTxt.scale.set(46 / nameTxt.width);
+    }
     hudWrap.addChild(nameTxt);
 
     const kwBar = new PIXI.Container();

@@ -1,5 +1,11 @@
 # Changelog — Magic Etheria
 
+## v5.2.1 — Hotfix do Construtor de DuelEngine & Validação E2E
+- Corrigido crash fatal no boot da `v5.2.0` (`TypeError: Cannot read properties of undefined (reading 'splice')` em `new DuelEngine()`), causado por bloco `pendingTweens` inserido acidentalmente no construtor antes de inicializar `this.tweens`.
+- Adicionada guarda defensiva `Array.isArray(this.tweens)` em `clearLayers()`.
+- Adicionado teste de smoke do construtor de `DuelEngine` em `tests/run.js`.
+- Validado fluxo completo ponta a ponta em Chrome Headless (lobby, Passe, Baralho, Inspetor, abertura de pacote com **Revelar Todas**, duelo, invocação, turno da `EnemyAI` e 2º duelo).
+
 ## v5.2.0 — Correção Profunda de Bugs, IA Tática & Molduras Perfeitas
 - **Molduras e Placas de Nome (`frame_r.png`, `frame_sr.png`, `frame_spell.png`):** placas hexagonais metálicas esculpidas largas para alinhamento exato de nomes e palavras-chave, mantendo `frame_ssr.png` fiel ao estandarte dourado/carmesim.
 - **CSS Responsivo por Raridade (`styles.css`):** `container-type: inline-size` em `.tcg-card`, coordenadas por raridade para `.tcg-art-clip`, `.tcg-foil`, `.tcg-name-bar` e `.tcg-kw-box`, escala fluida `cqw` em orbes/ícones/badges e `.hand-card-slot` ampliado (`clamp(72px, 19.5vw, 84px)`). Cache-busting automático de `assets/frames/` em `src/db.js`.
