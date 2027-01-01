@@ -3,12 +3,12 @@ import {
   getEnabledCards, getCard, getArenas, getActs, getSeasonPass, getConfig, getSkills, getKeywordMeta,
   getFactions, getFactionMeta, getRoleSynergyMeta, getComboMeta, getBonds, getBondsForCard,
   resolveAsset, getRouteMode, ROLE_LABELS
-} from "./db.js?v=5.1.1";
-import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=5.1.1";
-import { cardState } from "./state.js?v=5.1.1";
-import { sound } from "./audio.js?v=5.1.1";
-import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=5.1.1";
-import { t, tRole, tCardName, tArenaName, setLocale, getLocale, applyDomI18n } from "./i18n.js?v=5.1.1";
+} from "./db.js?v=5.2.0";
+import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=5.2.0";
+import { cardState } from "./state.js?v=5.2.0";
+import { sound } from "./audio.js?v=5.2.0";
+import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=5.2.0";
+import { t, tRole, tCardName, tArenaName, setLocale, getLocale, applyDomI18n } from "./i18n.js?v=5.2.0";
 
 function ico(key, cls = "inline-ico") {
   const rel = ICONS_REL[key];
@@ -36,6 +36,9 @@ export class CardsUI {
     this.bannerTimer = null;
     this.toastTimer = null;
     this.vfx = null;
+    this.packOpening = false;
+    this.packRevealAll = null;
+    this.duelLoading = false;
     this.prevPlayerHp = null;
     this.prevEnemyHp = null;
     this.prevTurnNum = null;
@@ -45,9 +48,9 @@ export class CardsUI {
   $(id) { return document.getElementById(id); }
 
   init() {
-    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=5.1.1"), { volume: 0.42 });
-    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=5.1.1"), { volume: 0.46 });
-    sound.configureVoices(resolveAsset("assets/audio/voices/"), "5.1.1");
+    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=5.2.0"), { volume: 0.42 });
+    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=5.2.0"), { volume: 0.46 });
+    sound.configureVoices(resolveAsset("assets/audio/voices/"), "5.2.0");
     sound.setVoiceLocale(getLocale());
     sound.setMuted(cardState.data.muted);
     sound.setBgmMuted(!!cardState.data.bgmMuted);
@@ -56,6 +59,12 @@ export class CardsUI {
     this.vfx = new UiVfxEngine(this.$("ui-vfx-canvas"));
     this.bindEvents();
     this.setupGmChrome();
+    if (!this.isGm) {
+      const frontier = [...getArenas()]
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
+        .find(a => cardState.isArenaUnlocked(a) && !(cardState.data.wins[a.id] > 0));
+      if (frontier && frontier.act) this.activeAct = frontier.act;
+    }
     applyDomI18n();
     this.syncSettingsLabels();
     this.renderAll();
@@ -101,10 +110,11 @@ export class CardsUI {
   closeModals() {
     this.$("modal-overlay").classList.add("hidden");
     document.querySelectorAll("#modal-overlay .modal-card").forEach(c => c.classList.add("hidden"));
+    if (this.vfx) this.vfx.clearBursts();
   }
 
   kwIconsHtml(card) {
-    if (card.kind === "spell") return "MAGIA";
+    if (card.kind === "spell") return "";
     const parts = (card.keywords || [])
       .filter(k => ICONS_REL[k])
       .slice(0, 4)
@@ -118,6 +128,7 @@ export class CardsUI {
     const frameSrc = resolveAsset(FRAMES_REL[card.rarity] || FRAMES_REL.R);
     const artSrc = resolveAsset(card.art);
     const kwIcons = this.kwIconsHtml(card);
+    const kwFallback = card.kind === "spell" ? t("deck.spell").toUpperCase() : (tRole(card.role) || (ROLE_LABELS[card.role] || ""));
     const statsHtml = card.kind === "unit"
       ? `<div class="tcg-atk">${card.atk}</div><div class="tcg-hp">${card.hp}</div>`
       : "";
@@ -139,10 +150,8 @@ export class CardsUI {
         <div class="tcg-mana">${card.cost}</div>
         ${facBadge}
         ${topBadge}
-        <div class="tcg-nameplate">
-          <div class="tcg-name">${tCardName(card)}</div>
-          <div class="tcg-kw">${kwIcons || tRole(card.role) || (ROLE_LABELS[card.role] || "")}</div>
-        </div>
+        <div class="tcg-name-bar"><span class="tcg-name">${tCardName(card)}</span></div>
+        <div class="tcg-kw-box">${kwIcons || `<span class="tcg-role-txt">${kwFallback}</span>`}</div>
         ${statsHtml}
       </div>
     `;
@@ -313,12 +322,19 @@ export class CardsUI {
 
     this.$("btn-ci-toggle").addEventListener("click", () => {
       if (!this.inspectedCardId) return;
+      const prog = cardState.getCardProgress(this.inspectedCardId);
+      if (!prog.owned) {
+        sound.playClick();
+        this.closeModals();
+        this.switchTab("packs");
+        return;
+      }
       const res = cardState.toggleDeckCard(this.inspectedCardId);
       if (!res.ok) this.toast(res.reason);
       else {
         sound.playClick();
         if (this.vfx && res.action === "added") this.vfx.burstElement(this.$("ci-card-preview"), "emerald", 20);
-        this.toast(res.action === "added" ? "Adicionada ao baralho!" : "Removida do baralho.");
+        this.toast(res.action === "added" ? t("deck.added_toast") : t("deck.removed_toast"));
       }
       this.openCardInspector(this.inspectedCardId);
       this.renderAll();
@@ -351,6 +367,7 @@ export class CardsUI {
     this.$("pack-visual-btn").addEventListener("click", () => this.openPackFlow());
     this.$("btn-pack-done").addEventListener("click", () => {
       sound.playClick();
+      if (this.packRevealAll && this.packRevealAll()) return;
       this.closeModals();
     });
 
@@ -808,10 +825,8 @@ export class CardsUI {
     const btn = this.$("btn-ci-toggle");
     if (!prog.owned) {
       btn.textContent = "Ir para Pacotes";
-      btn.onclick = () => { this.closeModals(); this.switchTab("packs"); };
     } else {
-      btn.onclick = null;
-      btn.textContent = inDeck ? "Remover do Baralho" : "Adicionar ao Baralho";
+      btn.textContent = inDeck ? t("deck.remove_btn") : t("deck.add_btn");
     }
     this.openModal("modal-card");
   }
@@ -839,11 +854,13 @@ export class CardsUI {
   }
 
   openPackFlow() {
+    if (this.packOpening) return;
     const packEl = this.$("pack-visual-btn");
     const res = cardState.openBoosterPack();
     if (!res.ok) { this.toast(res.reason); return; }
+    this.packOpening = true;
 
-    // Cinematic Booster Pack Rip sequence (420ms anticipation -> explosion -> reveal modal)
+    // Cinematic Booster Pack Rip sequence (340ms anticipation -> explosion -> reveal modal)
     sound.playRise25D();
     if (packEl) {
       packEl.classList.remove("pack-ripping");
@@ -866,17 +883,48 @@ export class CardsUI {
       const grid = this.$("pack-reveal-grid");
       grid.innerHTML = "";
       const doneBtn = this.$("btn-pack-done");
-      doneBtn.disabled = true;
-      doneBtn.textContent = "Revelar Todas";
+      doneBtn.disabled = false;
+      doneBtn.textContent = t("packs.reveal_all");
       let revealed = 0;
+      const slots = [];
+
+      const revealSlot = (slot, eff, rarKey) => {
+        if (slot.classList.contains("revealed")) return;
+        slot.classList.add("revealed");
+        if (rarKey === "ssr") {
+          sound.playLegendReveal();
+          if (eff.kind === "unit") {
+            setTimeout(() => sound.playVoice(eff, "summon", { priority: true }), 350);
+          }
+          if (this.vfx) this.vfx.burstElement(slot, "legendary", 52);
+          const mc = this.$("modal-pack");
+          if (mc) {
+            mc.classList.remove("modal-shake");
+            void mc.offsetWidth;
+            mc.classList.add("modal-shake");
+          }
+        } else if (rarKey === "sr") {
+          sound.playPackFlip();
+          if (this.vfx) this.vfx.burstElement(slot, "amethyst", 28);
+        } else {
+          sound.playPackFlip();
+          if (this.vfx) this.vfx.burstElement(slot, "sapphire", rarKey === "spell" ? 26 : 16);
+        }
+        attachCardTilt(slot);
+        revealed += 1;
+        if (revealed >= res.results.length) {
+          doneBtn.textContent = t("packs.continue");
+          this.packRevealAll = null;
+        }
+      };
 
       res.results.forEach((item) => {
         const slot = document.createElement("div");
         const eff = cardState.getEffectiveCard(item.card.id);
         const rarKey = (eff.rarity || "R").toLowerCase();
         const tag = item.status === "new"
-          ? "NOVA!"
-          : (item.status === "levelup" ? `Nv.${item.newLevel}` : `+${item.bonusGold} ${ico("gold", "mini-ico")}`);
+          ? t("packs.new_tag")
+          : (item.status === "levelup" ? t("packs.level_tag", { lvl: item.newLevel }) : `+${item.bonusGold} ${ico("gold", "mini-ico")}`);
         slot.className = `flip-slot rar-${rarKey}`;
         slot.innerHTML = `
           <div class="reveal-beam"></div>
@@ -888,82 +936,78 @@ export class CardsUI {
             </div>
           </div>
         `;
-        slot.addEventListener("click", () => {
-          if (slot.classList.contains("revealed")) return;
-          slot.classList.add("revealed");
-          if (rarKey === "ssr") {
-            sound.playLegendReveal();
-            if (eff.kind === "unit") {
-              setTimeout(() => sound.playVoice(eff, "summon", { priority: true }), 350);
-            }
-            if (this.vfx) this.vfx.burstElement(slot, "legendary", 52);
-            const mc = this.$("modal-pack");
-            if (mc) {
-              mc.classList.remove("modal-shake");
-              void mc.offsetWidth;
-              mc.classList.add("modal-shake");
-            }
-          } else if (rarKey === "sr") {
-            sound.playPackFlip();
-            if (this.vfx) this.vfx.burstElement(slot, "amethyst", 28);
-          } else {
-            sound.playPackFlip();
-            if (this.vfx) this.vfx.burstElement(slot, "sapphire", rarKey === "spell" ? 26 : 16);
-          }
-          attachCardTilt(slot);
-          revealed += 1;
-          if (revealed >= res.results.length) {
-            doneBtn.disabled = false;
-            doneBtn.textContent = "Continuar";
-          }
-        });
+        slot.addEventListener("click", () => revealSlot(slot, eff, rarKey));
         grid.appendChild(slot);
+        slots.push({ slot, eff, rarKey });
       });
+
+      this.packRevealAll = () => {
+        const pending = slots.filter(s => !s.slot.classList.contains("revealed"));
+        if (pending.length === 0) return false;
+        pending.forEach((s, idx) => setTimeout(() => revealSlot(s.slot, s.eff, s.rarKey), idx * 90));
+        return true;
+      };
+
       this.openModal("modal-pack");
+      this.packOpening = false;
     }, 340);
   }
 
   async startDuel(arena) {
-    this.activeArena = arena;
-    this.prevPlayerHp = null;
-    this.prevEnemyHp = null;
-    this.prevTurnNum = null;
-    this.prevHandCount = 0;
-    if (this.vfx) this.vfx.pause();
-    sound.playBgm("battle", 650, true);
-    this.$("duel-screen").classList.remove("hidden");
-    this.$("enemy-cmd-avatar").src = resolveAsset(arena.commanderAvatar);
-    this.$("enemy-cmd-name").textContent = arena.commanderName;
-    this.$("enemy-hp-text").textContent = String(arena.commanderHp);
-    this.$("duel-hint").classList.add("hidden");
+    if (this.duelLoading) return;
+    this.duelLoading = true;
+    try {
+      this.activeArena = arena;
+      this.prevPlayerHp = null;
+      this.prevEnemyHp = null;
+      this.prevTurnNum = null;
+      this.prevHandCount = 0;
+      if (this.vfx) this.vfx.pause();
+      sound.playBgm("battle", 650, true);
+      const duelScreen = this.$("duel-screen");
+      duelScreen.classList.remove("hidden");
+      this.$("enemy-cmd-avatar").src = resolveAsset(arena.commanderAvatar);
+      this.$("enemy-cmd-name").textContent = arena.commanderName;
+      this.$("enemy-hp-text").textContent = String(arena.commanderHp);
+      this.$("duel-hint").classList.add("hidden");
 
-    const loader = this.$("duel-loader");
-    const loaderTxt = this.$("duel-loader-text");
-    loader.classList.remove("hidden");
-    loaderTxt.textContent = `Carregando ${arena.name}...`;
+      const loader = this.$("duel-loader");
+      const loaderTxt = this.$("duel-loader-text");
+      loader.classList.remove("hidden");
+      loaderTxt.textContent = t("duel.loading_arena", { arena: tArenaName(arena) });
 
-    const bundle = await preloadDuelAssets(arena, cardState.data.deck, arena.deck || [], (done, total) => {
-      loaderTxt.textContent = `Carregando cartas 2.5D (${done}/${total})...`;
-    });
-    loader.classList.add("hidden");
+      const bundle = await preloadDuelAssets(arena, cardState.data.deck, arena.deck || [], (done, total) => {
+        loaderTxt.textContent = t("duel.loading_cards", { done, total });
+      });
+      loader.classList.add("hidden");
 
-    this.engine.startDuel(arena, cardState.data.deck, bundle, {
-      onBanner: (txt) => {
-        const b = this.$("turn-banner");
-        b.textContent = txt;
-        b.classList.remove("hidden");
-        clearTimeout(this.bannerTimer);
-        this.bannerTimer = setTimeout(() => b.classList.add("hidden"), 1050);
-      },
-      onHint: (txt) => {
-        const h = this.$("duel-hint");
-        if (!txt) h.classList.add("hidden");
-        else { h.textContent = txt; h.classList.remove("hidden"); }
-      },
-      onEnemyCmdTargetable: (flag) => this.$("enemy-cmd-zone").classList.toggle("targetable", !!flag),
-      onState: (st) => this.updateDuelHud(st),
-      onDuelEnd: (win, ar) => this.showResult(win, ar)
-    });
+      // Abort if user quit or hid duel screen during async preload
+      if (duelScreen.classList.contains("hidden")) {
+        if (this.vfx) this.vfx.resume();
+        sound.playBgm("menu", 500, false);
+        return;
+      }
+
+      this.engine.startDuel(arena, cardState.data.deck, bundle, {
+        onBanner: (txt) => {
+          const b = this.$("turn-banner");
+          b.textContent = txt;
+          b.classList.remove("hidden");
+          clearTimeout(this.bannerTimer);
+          this.bannerTimer = setTimeout(() => b.classList.add("hidden"), 1050);
+        },
+        onHint: (txt) => {
+          const h = this.$("duel-hint");
+          if (!txt) h.classList.add("hidden");
+          else { h.textContent = txt; h.classList.remove("hidden"); }
+        },
+        onEnemyCmdTargetable: (flag) => this.$("enemy-cmd-zone").classList.toggle("targetable", !!flag),
+        onState: (st) => this.updateDuelHud(st),
+        onDuelEnd: (win, ar) => this.showResult(win, ar)
+      });
+    } finally {
+      this.duelLoading = false;
+    }
   }
 
   updateDuelHud(st) {
@@ -994,7 +1038,7 @@ export class CardsUI {
     this.$("enemy-mana-text").textContent = `${st.enemyMana}/${st.enemyMaxMana}`;
     this.$("player-mana-text").textContent = `${st.playerMana}/${st.playerMaxMana}`;
     this.$("player-deck-left").textContent = String(st.playerDeckLeft);
-    this.$("turn-badge").textContent = st.turn === "player" ? `TURNO ${st.turnNum}` : "INIMIGO";
+    this.$("turn-badge").textContent = st.turn === "player" ? t("duel.turn_badge", { num: st.turnNum }) : t("duel.enemy_badge");
     this.$("enemy-hand-backs").innerHTML = `<span class="mini-back"></span>`.repeat(Math.min(5, st.enemyHandCount));
 
     const pips = this.$("mana-pips");
@@ -1015,10 +1059,10 @@ export class CardsUI {
       const s = st.synergies || { items: [], spellPower: 0 };
       const pills = [];
       if (st.cardsPlayedThisTurn >= 1) {
-        pills.push(`<span class="syn-pill combo pulse">${ico("combo", "mini-ico")}COMBO ATIVO</span>`);
+        pills.push(`<span class="syn-pill combo pulse">${ico("combo", "mini-ico")}${t("duel.combo_active")}</span>`);
       }
       if (s.spellPower > 0) {
-        pills.push(`<span class="syn-pill sp">${ico("battlecry", "mini-ico")}+${s.spellPower} Magia</span>`);
+        pills.push(`<span class="syn-pill sp">${ico("battlecry", "mini-ico")}${t("duel.spell_power", { val: s.spellPower })}</span>`);
       }
       for (const it of (s.items || [])) {
         pills.push(`<span class="syn-pill ${it.kind}" style="--syn-c:${it.color}"><img src="${resolveAsset(it.icon)}" alt="">${it.label}${it.kind !== "bond" ? ` ${it.count}` : ""}</span>`);

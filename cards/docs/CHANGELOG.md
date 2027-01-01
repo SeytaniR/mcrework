@@ -1,5 +1,22 @@
 # Changelog — Magic Etheria
 
+## v5.2.0 — Correção Profunda de Bugs, IA Tática & Molduras Perfeitas
+- **Molduras e Placas de Nome (`frame_r.png`, `frame_sr.png`, `frame_spell.png`):** placas hexagonais metálicas esculpidas largas para alinhamento exato de nomes e palavras-chave, mantendo `frame_ssr.png` fiel ao estandarte dourado/carmesim.
+- **CSS Responsivo por Raridade (`styles.css`):** `container-type: inline-size` em `.tcg-card`, coordenadas por raridade para `.tcg-art-clip`, `.tcg-foil`, `.tcg-name-bar` e `.tcg-kw-box`, escala fluida `cqw` em orbes/ícones/badges e `.hand-card-slot` ampliado (`clamp(72px, 19.5vw, 84px)`). Cache-busting automático de `assets/frames/` em `src/db.js`.
+- **IA Tática Headless (`src/core/EnemyAI.js`):** escalonada por Ato (`0.55`–`1.0`), detecção exata de letal, obediência estrita a Provocar, quebra de Escudo Divino com unidade de menor ataque, combinação de Veneno contra tanques de HP alto, vantagem de Longo Alcance, conclusão de Vínculos/Sinergias e sequências inteligentes (invocar antes de buffar e ativar Combo).
+- **Correções Profundas de Bugs (`duelEngine.js`, `ui.js`, `locales/*.json`):**
+  - Adicionado `case "heal":` ausente em `executeSpell()` para **Cura Celestial** e suporte a `combo_buff` sem unidade em feitiços.
+  - Cancelamento seguro por geração (`duelGen`) e resolução de `tweens` pendentes em `clearLayers()`.
+  - Blindagem de `this.busy` com `try/finally` em `runAttackSequence()` e passagem direta em `triggerAttackAllOrEndTurn()`.
+  - `drawCard()` não descarta mais carta com mão cheia e reembaralha o baralho quando esgota (`deck_reshuffled`).
+  - Bloqueio de feitiços de buff no vazio pelo jogador (`hint_need_ally`).
+  - Guardas contra sprites destruídos (incluindo timeout de tint em `applyUnitDamage()`).
+  - `openPackFlow()`: trava contra duplo clique e botão **Revelar Todas** funcional.
+  - `openCardInspector()`: eliminado conflito entre `btn.onclick` e `addEventListener`.
+  - `startDuel()`: trava `duelLoading` contra duplo clique e aborta se a tela fechar durante o preload.
+  - Seleção automática do Ato atual do jogador em `init()`, limpeza de bursts ao fechar modais e localização completa das dicas/banners de duelo.
+- **Testes (`tests/run.js`):** novos testes unitários de `EnemyAI` e guarda de regressão garantindo cobertura de 100% dos `spellType`s de `cards_db.json`.
+
 ## v5.1.1 — Artes AAA Completas (25/25 Arenas)
 - Substituídas as 8 prévias estilizadas restantes (`pantanal_proibido`, `montanhas_yunlu`, `meilin_nevada`, `vale_demonio`, `terra_guardiao`, `terra_ilusoes`, `abismo_polar`, `antigas_ruinas`) pelas artes AAA oficiais enviadas em `1125x2000` (`9:16`).
 - Cada imagem foi reenquadrada individualmente para a proporção exata `7:9` do `DuelEngine` (`420x540`) e salva em `630x810` (`1.5x` retina), alinhando as fileiras `ENEMY_Y` e `PLAYER_Y` sobre a área plana de duelo de cada arena.

@@ -1,4 +1,4 @@
-// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.1.1)
+// Magic Etheria — Automated Repository Audit & Headless Core Unit Test Suite (v5.2.0)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -16,11 +16,18 @@ import {
 } from "../src/core/BattleRules.js";
 import { LocalMatchTransport } from "../src/net/MatchTransport.js";
 import { LocalStorageAdapter } from "../src/services/StorageAdapter.js";
+import {
+  getAiDifficulty,
+  chooseBestSlot,
+  scoreSpellPlay,
+  chooseNextPlay,
+  chooseNextAttack
+} from "../src/core/EnemyAI.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 
-const VERSION = "5.1.1";
+const VERSION = "5.2.0";
 let errors = 0;
 
 function check(label, fn) {
@@ -38,8 +45,8 @@ const jsFiles = [
   "src/db.js", "src/state.js", "src/audio.js", "src/assets.js",
   "src/vfx.js", "src/duelEngine.js", "src/ui.js", "src/main.js",
   "src/i18n.js", "src/core/SeededRng.js", "src/core/BattleRules.js",
-  "src/net/MatchTransport.js", "src/services/StorageAdapter.js",
-  "admin/admin.js", "tests/run.js"
+  "src/core/EnemyAI.js", "src/net/MatchTransport.js",
+  "src/services/StorageAdapter.js", "admin/admin.js", "tests/run.js"
 ];
 check(`ESM syntax (${jsFiles.length} files)`, () => {
   for (const jf of jsFiles) {
@@ -300,8 +307,107 @@ check("LocalMatchTransport & LocalStorageAdapter fallback", () => {
   assert.equal(store.get("k1"), null);
 });
 
+// 10. Regression guard: every spellType in cards_db.json is implemented in duelEngine.js
+check("DuelEngine handles 100% of spellTypes in cards_db.json", () => {
+  const engineSrc = fs.readFileSync(path.join(root, "src/duelEngine.js"), "utf8");
+  const spellTypes = [...new Set(db.cards.filter(c => c.kind === "spell").map(c => c.spellType))];
+  assert.ok(spellTypes.length >= 10, `Unexpected spellType count: ${spellTypes.length}`);
+  const missing = spellTypes.filter(st => !engineSrc.includes(`case "${st}":`));
+  assert.equal(missing.length, 0, `Unhandled spellTypes in duelEngine.js: ${missing.join(", ")}`);
+});
+
+// 11. Tactical EnemyAI unit tests
+check("EnemyAI: difficulty scaling & slot placement", () => {
+  assert.equal(getAiDifficulty({ act: 1 }), 0.55);
+  assert.equal(getAiDifficulty({ act: 2 }), 0.75);
+  assert.equal(getAiDifficulty({ act: 3 }), 0.90);
+  assert.equal(getAiDifficulty({ act: 4 }), 1.0);
+  assert.equal(chooseBestSlot([null, null, null, null], { role: "tank", keywords: ["taunt"] }), 1);
+  assert.equal(chooseBestSlot([null, null, null, null], { role: "marksman", keywords: ["ranged"] }), 0);
+});
+
+check("EnemyAI: never wastes empty-board buffs or full-HP heal", () => {
+  const emptyState = {
+    enemyMana: 6,
+    enemyBoard: [null, null, null, null],
+    playerBoard: [null, null, null, null],
+    enemyHp: 24,
+    enemyMaxHp: 24,
+    playerHp: 20,
+    enemyDeck: ["u1"],
+    maxHand: 5,
+    cardsPlayedThisTurn: 0
+  };
+  for (const st of ["shield", "buff_fury", "buff_venom", "buff_taunt", "heal"]) {
+    assert.equal(scoreSpellPlay({ kind: "spell", cost: 2, spellType: st }, emptyState).useless, true, `Should reject useless ${st}`);
+  }
+  emptyState.enemyHand = [{ id: "sp_s", kind: "spell", cost: 2, spellType: "shield" }];
+  assert.equal(chooseNextPlay(emptyState, 1.0), null);
+});
+
+check("EnemyAI: summons unit BEFORE casting board-wide buff", () => {
+  const st = {
+    enemyMana: 5,
+    enemyHand: [
+      { id: "sp_s", kind: "spell", cost: 2, spellType: "shield" },
+      { id: "u_b", kind: "unit", cost: 2, atk: 3, hp: 3, role: "bruiser", keywords: [] }
+    ],
+    enemyBoard: [null, null, null, null],
+    playerBoard: [null, null, null, null],
+    enemyHp: 20,
+    enemyMaxHp: 24,
+    playerHp: 20,
+    enemyDeck: ["x"],
+    maxHand: 5,
+    cardsPlayedThisTurn: 0
+  };
+  const pick = chooseNextPlay(st, 1.0);
+  assert.equal(pick.handIdx, 1, `Expected unit (idx 1) before shield spell, got ${pick.handIdx}`);
+});
+
+check("EnemyAI: exact lethal detection & strict Taunt obedience", () => {
+  const mk = (slotIdx, atk, hp, extra = {}) => ({
+    slotIdx, atk, hp, maxHp: hp, dead: false, frozen: false, attacksLeft: 1, shield: false, keywords: [], ...extra
+  });
+  const lethalState = {
+    enemyBoard: [mk(0, 4, 4), mk(1, 3, 3), null, null],
+    playerBoard: [mk(0, 2, 2), null, null, null],
+    enemyHp: 20, enemyMaxHp: 24, playerHp: 7
+  };
+  const lMove = chooseNextAttack(lethalState, 1.0);
+  assert.equal(lMove.targetType, "player_cmd");
+
+  const tauntState = {
+    enemyBoard: [mk(0, 8, 8), null, null, null],
+    playerBoard: [mk(0, 1, 5, { keywords: ["taunt"] }), mk(1, 5, 1), null, null],
+    enemyHp: 20, enemyMaxHp: 24, playerHp: 2
+  };
+  const tMove = chooseNextAttack(tauntState, 0.55);
+  assert.equal(tMove.targetType, "player");
+  assert.equal(tMove.targetSlot, 0);
+});
+
+check("EnemyAI: pops Divine Shield with low-ATK & matches Venom vs high-HP tank", () => {
+  const mk = (slotIdx, atk, hp, extra = {}) => ({
+    slotIdx, atk, hp, maxHp: hp, dead: false, frozen: false, attacksLeft: 1, shield: false, keywords: [], ...extra
+  });
+  const shieldState = {
+    enemyBoard: [mk(0, 6, 6), mk(1, 1, 2), null, null],
+    playerBoard: [mk(0, 2, 4, { shield: true, keywords: ["taunt"] }), null, null, null],
+    enemyHp: 20, enemyMaxHp: 24, playerHp: 20
+  };
+  assert.equal(chooseNextAttack(shieldState, 1.0).attSlot, 1, "Expected 1-ATK unit to pop Divine Shield");
+
+  const venomState = {
+    enemyBoard: [mk(0, 1, 2, { keywords: ["venom"] }), null, null, null],
+    playerBoard: [mk(0, 1, 1), mk(1, 3, 9), null, null],
+    enemyHp: 20, enemyMaxHp: 24, playerHp: 20
+  };
+  assert.equal(chooseNextAttack(venomState, 1.0).targetSlot, 1, "Expected Venom unit to target 9-HP tank");
+});
+
 if (errors > 0) {
   console.error(`\nFAILED: ${errors} check(s) failed.`);
   process.exit(1);
 }
-console.log("\nALL v5.1.1 AUDITS & UNIT TESTS PASSED!");
+console.log("\nALL v5.2.0 AUDITS & UNIT TESTS PASSED!");
