@@ -3,12 +3,12 @@ import {
   getEnabledCards, getCard, getArenas, getActs, getSeasonPass, getConfig, getSkills, getKeywordMeta,
   getFactions, getFactionMeta, getRoleSynergyMeta, getComboMeta, getBonds, getBondsForCard,
   resolveAsset, getRouteMode, ROLE_LABELS
-} from "./db.js?v=5.2.0";
-import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=5.2.0";
-import { cardState } from "./state.js?v=5.2.0";
-import { sound } from "./audio.js?v=5.2.0";
-import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=5.2.0";
-import { t, tRole, tCardName, tArenaName, setLocale, getLocale, applyDomI18n } from "./i18n.js?v=5.2.0";
+} from "./db.js?v=5.2.1";
+import { FRAMES_REL, ICONS_REL, preloadDuelAssets } from "./assets.js?v=5.2.1";
+import { cardState } from "./state.js?v=5.2.1";
+import { sound } from "./audio.js?v=5.2.1";
+import { UiVfxEngine, attachCardTilt } from "./vfx.js?v=5.2.1";
+import { t, tRole, tCardName, tArenaName, setLocale, getLocale, applyDomI18n } from "./i18n.js?v=5.2.1";
 
 function ico(key, cls = "inline-ico") {
   const rel = ICONS_REL[key];
@@ -48,9 +48,9 @@ export class CardsUI {
   $(id) { return document.getElementById(id); }
 
   init() {
-    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=5.2.0"), { volume: 0.42 });
-    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=5.2.0"), { volume: 0.46 });
-    sound.configureVoices(resolveAsset("assets/audio/voices/"), "5.2.0");
+    sound.registerBgm("menu", resolveAsset("assets/audio/bgm_menu.mp3?v=5.2.1"), { volume: 0.42 });
+    sound.registerBgm("battle", resolveAsset("assets/audio/bgm_battle.mp3?v=5.2.1"), { volume: 0.46 });
+    sound.configureVoices(resolveAsset("assets/audio/voices/"), "5.2.1");
     sound.setVoiceLocale(getLocale());
     sound.setMuted(cardState.data.muted);
     sound.setBgmMuted(!!cardState.data.bgmMuted);

@@ -1107,7 +1107,7 @@ button:disabled { opacity: 0.48; cursor: not-allowed; }
 }
 .hand-card-slot {
   width: clamp(72px, 19.5vw, 84px); margin: 0 -6px;
-  transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
+  transform: translateY(calc(var(--fan-y, 0px) - 10px)) rotate(var(--fan-rot, 0deg));
   transition: transform 0.16s ease, filter 0.16s ease; z-index: 1;
 }
 .hand-card-slot.playable .tcg-card { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.8)); }
